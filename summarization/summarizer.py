@@ -1,4 +1,5 @@
 import os
+import re
 import streamlit as st
 
 from config import OUTPUTS_SUMM, SUMMARIZER_MODEL
@@ -100,18 +101,35 @@ def _load_summarizer():
 
 
 def _chunk_text(text: str, max_chars: int = 3000) -> list:
-    sentences = text.replace("\n", " ").split(". ")
+    # Split on ". " and on the Bangla danda "। ", keeping the separator that
+    # ended each sentence. The last sentence always takes ". ".
+    parts = re.split(r"(\. |। )", text.replace("\n", " "))
+    sentences = zip(parts[::2], parts[1::2] + [". "])
+
     chunks, current = [], ""
-    for s in sentences:
-        candidate = current + s + ". "
+    for s, separator in sentences:
+        candidate = current + s + separator
         if len(candidate) > max_chars and current:
             chunks.append(current.strip())
-            current = s + ". "
+            current = s + separator
         else:
             current = candidate
     if current.strip():
         chunks.append(current.strip())
-    return chunks
+
+    # A long run without a separator is still one chunk here. Split it at the
+    # last whitespace within max_chars, or hard-cut if the window has none.
+    bounded = []
+    for chunk in chunks:
+        while len(chunk) > max_chars:
+            cut = next(
+                (i for i in range(max_chars, 0, -1) if chunk[i].isspace()),
+                max_chars,
+            )
+            bounded.append(chunk[:cut].rstrip())
+            chunk = chunk[cut:].lstrip()
+        bounded.append(chunk)
+    return bounded
 
 
 def generate_summary(
