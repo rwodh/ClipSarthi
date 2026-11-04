@@ -161,9 +161,11 @@ def run_pipeline(video_path: str) -> dict:
         name=video_name,
         category=prediction_result.get("category", ""),
     )
+    summary_error = None
     if not summary_result["success"]:
-        logger.error("Summary generation failed for: %s", video_name)
-        return summary_result
+        summary_error = summary_result.get("error") or "unknown summary error"
+        logger.error("Summary generation failed for %s: %s", video_name, summary_error)
+        summary_result = {"summary": "Summary could not be generated.", "domain": "default"}
 
     return {
         "success":         True,
@@ -172,6 +174,7 @@ def run_pipeline(video_path: str) -> dict:
         "audio_path":      audio_path,
         "transcript":      transcript,
         "summary":         summary_result["summary"],
+        "summary_error":   summary_error,
         "subtitle_path":   subtitle_path,
         "subtitle_error":  subtitle_error,
         "category":        prediction_result.get("category", "Unknown"),
