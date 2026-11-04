@@ -21,4 +21,5 @@ DATASET_PATH    = BASE_DIR / "data" / "media_dataset.csv"
 # ── Model names ────────────────────────────────────────────────────────────────
 WHISPER_MODEL      = "base"
 SUMMARIZER_MODEL   = "sshleifer/distilbart-cnn-12-6"
-SENTIMENT_MODEL    = "distilbert-base-uncased-finetuned-sst-2-english"
+SENTIMENT_MODEL    = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+SENTIMENT_MODEL_REVISION = "714eb0f"
