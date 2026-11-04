@@ -222,7 +222,7 @@ uv run pytest -q
 
 * Downstream NLP (summary, sentiment, keywords) is English-only
 * Bangla transcription with Whisper `base` is unreliable and often written in Latin script (see `research/`)
-* The category classifier was trained on 200 English headlines, with held-out accuracy 0.725 (n = 40; 95% CI 0.57–0.84)
+* The category classifier's vectoriser was fitted on 200 English headlines and the classifier was trained on 160 of them; held-out accuracy 0.725 on the remaining 40 (95% CI 0.57–0.84)
 
 ---
 
