@@ -1,0 +1,185 @@
+import os
+import streamlit as st
+
+from config import OUTPUTS_SUMM, SUMMARIZER_MODEL
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+# ── Domain configuration ───────────────────────────────────────────────────────
+# Controls summarization behaviour per content domain.
+# max_length/min_length are in tokens (roughly 1 token ≈ 0.75 words).
+# chunk_size is in characters.
+
+_DOMAIN_CONFIG = {
+    "education": {
+        "max_length": 150,
+        "min_length": 50,
+        "chunk_size": 3000,
+        "intro": "This educational content covers:",
+    },
+    "podcast": {
+        "max_length": 180,
+        "min_length": 60,
+        "chunk_size": 3500,   # larger chunks preserve conversational context
+        "intro": "In this podcast episode:",
+    },
+    "news": {
+        "max_length": 100,
+        "min_length": 30,
+        "chunk_size": 2000,   # dense content — smaller focused chunks
+        "intro": "Key points from this news segment:",
+    },
+    "interview": {
+        "max_length": 160,
+        "min_length": 50,
+        "chunk_size": 3000,
+        "intro": "Highlights from this interview:",
+    },
+    "entertainment": {
+        "max_length": 120,
+        "min_length": 40,
+        "chunk_size": 2500,
+        "intro": "This content covers:",
+    },
+}
+
+_DEFAULT_CONFIG = {
+    "max_length": 130,
+    "min_length": 30,
+    "chunk_size": 3000,
+    "intro": None,
+}
+
+# ── Category → domain mapping ──────────────────────────────────────────────────
+# Maps your ML model's category labels to domain config keys.
+# Add your model's actual category names here (case-insensitive).
+
+_CATEGORY_TO_DOMAIN = {
+    "education":     "education",
+    "tutorial":      "education",
+    "lecture":       "education",
+    "course":        "education",
+    "how-to":        "education",
+    "podcast":       "podcast",
+    "talk":          "podcast",
+    "discussion":    "podcast",
+    "commentary":    "podcast",
+    "news":          "news",
+    "report":        "news",
+    "documentary":   "news",
+    "breaking":      "news",
+    "interview":     "interview",
+    "q&a":           "interview",
+    "panel":         "interview",
+    "entertainment": "entertainment",
+    "music":         "entertainment",
+    "sports":        "entertainment",
+    "comedy":        "entertainment",
+    "gaming":        "entertainment",
+    "vlog":          "entertainment",
+}
+
+
+def _resolve_domain(category: str) -> str | None:
+    """Maps a predicted category label to a domain config key."""
+    return _CATEGORY_TO_DOMAIN.get(category.strip().lower())
+
+
+def _get_config(domain: str | None) -> dict:
+    """Returns the domain config, falling back to default if domain unknown."""
+    if domain and domain in _DOMAIN_CONFIG:
+        return _DOMAIN_CONFIG[domain]
+    return _DEFAULT_CONFIG
+
+
+@st.cache_resource
+def _load_summarizer():
+    from transformers import pipeline
+    return pipeline("summarization", model=SUMMARIZER_MODEL)
+
+
+def _chunk_text(text: str, max_chars: int = 3000) -> list:
+    sentences = text.replace("\n", " ").split(". ")
+    chunks, current = [], ""
+    for s in sentences:
+        candidate = current + s + ". "
+        if len(candidate) > max_chars and current:
+            chunks.append(current.strip())
+            current = s + ". "
+        else:
+            current = candidate
+    if current.strip():
+        chunks.append(current.strip())
+    return chunks
+
+
+def generate_summary(
+    text,
+    name="output",
+    category: str = "",
+    output_folder=str(OUTPUTS_SUMM)
+) -> dict:
+    """
+    Generates a domain-aware summary of the given text.
+
+    Args:
+        text:          Transcript text to summarize.
+        name:          Used for the output filename.
+        category:      Predicted ML category label (e.g. "Education", "News").
+                       Used to select the domain config. Optional.
+        output_folder: Where to save the summary file.
+    """
+
+    os.makedirs(output_folder, exist_ok=True)
+
+    domain = _resolve_domain(category) if category else None
+    config = _get_config(domain)
+
+    logger.info(
+        "Summarizing — category='%s'  domain='%s'  chunk_size=%d",
+        category or "—", domain or "default", config["chunk_size"]
+    )
+
+    try:
+        model  = _load_summarizer()
+        parts  = []
+        chunks = _chunk_text(text, max_chars=config["chunk_size"])
+
+        for chunk in chunks:
+            if len(chunk) > 80:
+                out = model(
+                    chunk,
+                    max_length=config["max_length"],
+                    min_length=config["min_length"],
+                    do_sample=False
+                )
+                parts.append(out[0]["summary_text"])
+
+        if not parts:
+            final_summary = "Summary could not be generated."
+        else:
+            body = " ".join(parts)
+            # Prepend domain intro line if one is defined
+            intro = config.get("intro")
+            final_summary = f"{intro}\n\n{body}" if intro else body
+
+        summary_path = os.path.join(output_folder, f"{name}_summary.txt")
+        with open(summary_path, "w", encoding="utf-8") as f:
+            f.write(final_summary)
+
+        logger.info(
+            "Summary complete — %d chunks → %d chars",
+            len(chunks), len(final_summary)
+        )
+
+        return {
+            "success":      True,
+            "summary":      final_summary,
+            "summary_path": summary_path,
+            "domain":       domain or "default",
+        }
+
+    except Exception as e:
+        logger.exception("Summary generation failed for: %s", name)
+        return {"success": False, "error": str(e)}

@@ -1,0 +1,248 @@
+{
+  "n_samples": 15,
+  "n_with_word_confidence": 15,
+  "mean_wer": 1.095352622654413,
+  "mean_cer": 0.9666362649049057,
+  "results": [
+    {
+      "clip_id": "cv_bn_000",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_000.wav",
+      "reference_text": "জার্মানির অনেক বেক করা খাবারগুলিতে বাদাম, হ্যাজনেলট এবং অন্যান্য বাদামের উপাদান পাওয়া যায়। পছন্দের কেকগুলি প্রায়শই একটি কাপ ভরা কফির সাথে ভাল মানায়।",
+      "hypothesis_text": "Jarmaneer on ek bekarak habargulite baadam haznelth evong onnanno baadam paojaay pohchand el kegulipraisha ek ki kabbhara kaffir shate baalowanay",
+      "wer": 1.0,
+      "cer": 0.9328859060402684,
+      "num_words_returned": 20,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Jarmaneer",
+        "start": 0.0,
+        "end": 1.32,
+        "probability": 0.43787250481545925
+      }
+    },
+    {
+      "clip_id": "cv_bn_001",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_001.wav",
+      "reference_text": "একজন শুধুমাত্র আশ্চর্য হতে পারে এই ভেবে যে যখন নতুন কিছু আসে তখন কী-বোর্ড কীরকম হবে।",
+      "hypothesis_text": "azons- Somebody Jane",
+      "wer": 1.0,
+      "cer": 0.9761904761904762,
+      "num_words_returned": 4,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " azons",
+        "start": 0.0,
+        "end": 1.32,
+        "probability": 0.00047987895959522575
+      }
+    },
+    {
+      "clip_id": "cv_bn_002",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_002.wav",
+      "reference_text": "হাইতিয়ান ইনস্টিটিউট ফর জাস্টিস অ্যান্ড ডেমোক্রেসি এর স্বতন্ত্র সমীক্ষাতে উল্লেখ করা হয়েছে যে নেপালি জাতিসংঘের শান্তিরক্ষা বাহিনী অজান্তেই হাইতিতে এই রোগটি নিয়ে এসেছিল।",
+      "hypothesis_text": "Haitian Institute for Justice & Democracy Airshatantroshomikhade ullekarahoe seje nepalijati shangher shantirakha bahini ojantai haitite e-rokti niye sechilo.",
+      "wer": 1.0,
+      "cer": 0.9230769230769231,
+      "num_words_returned": 19,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Haitian",
+        "start": 0.0,
+        "end": 1.46,
+        "probability": 0.4568932255109151
+      }
+    },
+    {
+      "clip_id": "cv_bn_003",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_003.wav",
+      "reference_text": "দুটি পয়েন্টের মাঝে দুজন ড্রাইভার এবং তাদের যানের মধ্যে যে চলন ও কথাবার্তা চলে সেই বিদ্যাকেই ট্রাফিক ফ্লো বলে।",
+      "hypothesis_text": "3.5. Arun Il eyeliner directly trance on her cheek,",
+      "wer": 1.0,
+      "cer": 0.926605504587156,
+      "num_words_returned": 10,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " 3",
+        "start": 0.0,
+        "end": 1.24,
+        "probability": 0.013322604820132256
+      }
+    },
+    {
+      "clip_id": "cv_bn_004",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_004.wav",
+      "reference_text": "পুলিশ সুপার চন্দ্র শেখর সোলঙ্কি জানিয়েছিলেন, অভিযুক্তরা মুখ ঢাকা অবস্থায় আদালতে হাজির হয়েছিল।",
+      "hypothesis_text": "Pulish Super Chondrashekar Shulz ki Jani Esilin, bhovijuktu Rammukh Dhakao Bostai, Adalote Haji Rohe Silo.",
+      "wer": 1.1538461538461537,
+      "cer": 1.021505376344086,
+      "num_words_returned": 15,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Pulish",
+        "start": 0.0,
+        "end": 1.28,
+        "probability": 0.3416500985622406
+      }
+    },
+    {
+      "clip_id": "cv_bn_005",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_005.wav",
+      "reference_text": "জাপানের পারমানবিক সংস্থার সূত্রে জানা গিয়েছে, প্ল্যান্টটিতে তেজস্ক্রিয় সিজিয়াম এবং আয়োডিন চিহ্নিত করা হয়েছে।",
+      "hypothesis_text": "ھاپانے پارمانو بھی چھا مستہ شکتے رے جانا گئے سے لانٹی تے تیجوش کی دوشی زیام ابھن آیوڑن چینی تو کرا ہوئے سے",
+      "wer": 1.6428571428571428,
+      "cer": 0.9259259259259259,
+      "num_words_returned": 23,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ھاپانے",
+        "start": 0.0,
+        "end": 1.32,
+        "probability": 0.22435865613321462
+      }
+    },
+    {
+      "clip_id": "cv_bn_006",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_006.wav",
+      "reference_text": "বার্সেলোনার সরকারী ভাষা হলো কাতালান এবং স্প্যানিশ। প্রায় অর্ধেক জনগোষ্ঠী কাতালান ভাষায় কথা বলে থাকে, বহু সংখ্যক মানুষ এই ভাষা বোঝে এবং কার্যত সবাই স্প্যানিশ ভাষা জানে।",
+      "hypothesis_text": "Barsalona Sarkaribhasa Halo Katalan, Ebon, Spanish, Bayardhid, Johnabushi, Katalan Bhasay, Kothabwal, Buhsangkok Manush, Eibhasa Bhujay, Ebon, Karjyoto, Savai, Spanish Bhasalon.",
+      "wer": 1.0,
+      "cer": 0.9763313609467456,
+      "num_words_returned": 20,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Barsalona",
+        "start": 0.0,
+        "end": 1.1,
+        "probability": 0.49700130708515644
+      }
+    },
+    {
+      "clip_id": "cv_bn_007",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_007.wav",
+      "reference_text": "আনুষ্ঠানিকভাবে ফকল্যান্ডস এর মুদ্রা হল ফকল্যান্ড পাউন্ড (এফকেপি) যার মান 1 ব্রিটিশ পাউন্ড (জিবিপি) এর সমান।",
+      "hypothesis_text": "Anastani Ghmave, Fokland's Air Mudrahalo, Fokland Pound, FKP, Jai Maan, Ad Bittish Pound, G B P Air Shaman.",
+      "wer": 1.125,
+      "cer": 0.9439252336448598,
+      "num_words_returned": 18,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Anastani",
+        "start": 0.0,
+        "end": 1.32,
+        "probability": 0.37019412716229755
+      }
+    },
+    {
+      "clip_id": "cv_bn_008",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_008.wav",
+      "reference_text": "\"তিনি আরো যোগ করেন \"\"যা তাদের উন্নয়নের স্তর, দায়িত্ব,  এবং সক্ষমতার সীমা ছাড়িয়ে যায় সেইসব বিষয়ে তাদের বাধ্য করা উচিৎ না।\"\"\"",
+      "hypothesis_text": "ywhite kid",
+      "wer": 1.0,
+      "cer": 0.991869918699187,
+      "num_words_returned": 2,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ywhite",
+        "start": 9.719999999999999,
+        "end": 11.12,
+        "probability": 0.00032401790986114065
+      }
+    },
+    {
+      "clip_id": "cv_bn_009",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_009.wav",
+      "reference_text": "যদিও এখনও পর্যন্ত পরীক্ষামূলক ভাবে একটি ভ্যাকসিন ইবোলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালোভাবে প্রকাশ হয়নি।",
+      "hypothesis_text": "Jodiya and Akunu, peoraωl 80ретl خمول stand up,Erg if they are shy, they will not get shy. Tap ck,",
+      "wer": 1.0,
+      "cer": 0.8922155688622755,
+      "num_words_returned": 20,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Jodiya",
+        "start": 0.0,
+        "end": 1.44,
+        "probability": 0.18800286141534647
+      }
+    },
+    {
+      "clip_id": "cv_bn_010",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_010.wav",
+      "reference_text": "সুন্দরবনকে ইউনেস্কোর ওয়ার্ল্ড হেরিটেজ সাইট হিসাবে ঘোষণা করা হয়েছে। ভারতীয় ভূখণ্ডের মধ্যে থাকা বনের অংশটিকে সুন্দরবন জাতীয় উদ্যান বলা হয়।",
+      "hypothesis_text": "ھündurban ke UNESCO World Heritage Site Hegebe Ghosuna Korahueche, Bharati Abhugande Modethaka Bonair Angshati ke ھündurban Jatiya Uddhan Bala Hai.",
+      "wer": 1.0,
+      "cer": 0.9642857142857143,
+      "num_words_returned": 20,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ھündurban",
+        "start": 0.0,
+        "end": 1.6,
+        "probability": 0.2838829070329666
+      }
+    },
+    {
+      "clip_id": "cv_bn_011",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_011.wav",
+      "reference_text": "আপনি যদি শুধুমাত্র শিপবোর্ডে করে উপকূলে যান তবে সেক্ষেত্রে আপনার আলাদা করে ভিসা লাগবে না (2009 অনুযায়ী)।",
+      "hypothesis_text": "ھاپنی جو دیشھ دمترو شبھڑ کرے اوبھکلے جان تو بے شکتے اپنے آراد کرے بیشہ لگنا دوی ہجان نوعی اونو جائی",
+      "wer": 1.2352941176470589,
+      "cer": 0.9038461538461539,
+      "num_words_returned": 21,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ھاپنی",
+        "start": 0.7200000000000011,
+        "end": 1.44,
+        "probability": 0.40578887052834034
+      }
+    },
+    {
+      "clip_id": "cv_bn_012",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_012.wav",
+      "reference_text": "ভ্রমণকারীদের তাদের অঞ্চলে প্রভাব সৃষ্টিকারী খারাপ আবহাওয়ার ঝুঁকি সম্পর্কে সচেতন হতে গভীর ভাবে পরামর্শ দেওয়া হচ্ছে কারণ এর ফলে আপনার ভ্রমণ সম্পর্কিত যে কোন পরিকল্পনা প্রভাবিত হতে পারে।",
+      "hypothesis_text": "Bromantkari deer, tadir onjale, vrbhaf sirishti kari kharab aohar, juke shampur ke shoche tono hote, govirbhaf paramashadeva hoche, karan airfale, apna bromant shampur ke toje kum paikal puhna, vrbhaf vito hoote pare.",
+      "wer": 1.1428571428571428,
+      "cer": 1.054054054054054,
+      "num_words_returned": 32,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " Bromantkari",
+        "start": 0.0,
+        "end": 1.38,
+        "probability": 0.37145071029663085
+      }
+    },
+    {
+      "clip_id": "cv_bn_013",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_013.wav",
+      "reference_text": "এই স্ফটিকগুলির গঠন আক্রান্ত পালিত পশুগুলির মূত্র থেকে পাওয়াগুলির সাথে মিলে যায় যখন অবলোহিত বর্ণালীবিক্ষণ যন্ত্রের ( FTIR ) দ্বারা তুলনা করা হয়।",
+      "hypothesis_text": "A sporty gully got on Akran to Palitosh posugular Mutrothi ke Paagulir shathe mile jaay Jahaan obolohe to bonna libi khan jaundhrer FTIR daratuluna kara hai",
+      "wer": 1.1304347826086956,
+      "cer": 0.9790209790209791,
+      "num_words_returned": 26,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " A",
+        "start": 0.0,
+        "end": 1.64,
+        "probability": 0.3167240023612976
+      }
+    },
+    {
+      "clip_id": "cv_bn_014",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_014.wav",
+      "reference_text": "ঐতিহ্যগতভাবে নৌবাহিনীর কাজ এটা নিশ্চিত করা ছিল যে আপনার দেশ যেন আপনার মানুষ এবং পণ্য স্থানান্তরের ক্ষমতা বজায় রাখে এবং একই সাথে আপনার শত্রু যেন তার লোক ও পণ্য স্থানান্তরের ক্ষমতায় হস্তক্ষেপের সম্মুখীন হয়।",
+      "hypothesis_text": "ʻoitit jyogotobhabe nōbahinir qāj ʻetan niścitou kara silo jēk ʻapnar dēvzeno ʻapnar manuʻ ʻebong ʻponno ʻistanantarer khamotā bhajairake ʻebong ʻebong ʻeqoʻiʻatē ʻapnar shotrūjeno ʻoʻ ʻoʻ ʻoʻ ʻponno ʻistanantarer khamotā ʻaʻ ʻostoke pēr shammokkin hāj.",
+      "wer": 1.0,
+      "cer": 1.0878048780487806,
+      "num_words_returned": 34,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ʻoitit",
+        "start": 0.0,
+        "end": 1.62,
+        "probability": 0.16912380730112395
+      }
+    }
+  ]
+}

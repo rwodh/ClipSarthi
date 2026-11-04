@@ -1,0 +1,248 @@
+{
+  "n_samples": 15,
+  "n_with_word_confidence": 15,
+  "mean_wer": 1.0166666666666666,
+  "mean_cer": 0.9629709859679687,
+  "results": [
+    {
+      "clip_id": "cv_bn_000",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_000.wav",
+      "reference_text": "জার্মানির অনেক বেক করা খাবারগুলিতে বাদাম, হ্যাজনেলট এবং অন্যান্য বাদামের উপাদান পাওয়া যায়। পছন্দের কেকগুলি প্রায়শই একটি কাপ ভরা কফির সাথে ভাল মানায়।",
+      "hypothesis_text": "Kazuya tort su pa spacious  ajud ١ sky  second  automotive with maleVision",
+      "wer": 1.0,
+      "cer": 0.9060402684563759,
+      "num_words_returned": 12,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": "  Kazuya",
+        "start": 0.94,
+        "end": 0.94,
+        "probability": 0.00014653956168331206
+      }
+    },
+    {
+      "clip_id": "cv_bn_001",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_001.wav",
+      "reference_text": "একজন শুধুমাত্র আশ্চর্য হতে পারে এই ভেবে যে যখন নতুন কিছু আসে তখন কী-বোর্ড কীরকম হবে।",
+      "hypothesis_text": "mattress                                                                     frequencies are different",
+      "wer": 1.0,
+      "cer": 1.0476190476190477,
+      "num_words_returned": 5,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": "  mattress",
+        "start": 0.8999999999999999,
+        "end": 1.06,
+        "probability": 6.273676262935624e-05
+      }
+    },
+    {
+      "clip_id": "cv_bn_002",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_002.wav",
+      "reference_text": "হাইতিয়ান ইনস্টিটিউট ফর জাস্টিস অ্যান্ড ডেমোক্রেসি এর স্বতন্ত্র সমীক্ষাতে উল্লেখ করা হয়েছে যে নেপালি জাতিসংঘের শান্তিরক্ষা বাহিনী অজান্তেই হাইতিতে এই রোগটি নিয়ে এসেছিল।",
+      "hypothesis_text": "లారియారికిలాయారినిలారినిని.",
+      "wer": 1.0,
+      "cer": 1.0,
+      "num_words_returned": 1,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " లారియారికిలాయారినిలారినిని.",
+        "start": 13.08,
+        "end": 14.48,
+        "probability": 0.46434558984243646
+      }
+    },
+    {
+      "clip_id": "cv_bn_003",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_003.wav",
+      "reference_text": "দুটি পয়েন্টের মাঝে দুজন ড্রাইভার এবং তাদের যানের মধ্যে যে চলন ও কথাবার্তা চলে সেই বিদ্যাকেই ট্রাফিক ফ্লো বলে।",
+      "hypothesis_text": "яти chuy squash",
+      "wer": 1.0,
+      "cer": 0.981651376146789,
+      "num_words_returned": 3,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": "яти",
+        "start": 0.0,
+        "end": 1.24,
+        "probability": 4.0143645492207725e-06
+      }
+    },
+    {
+      "clip_id": "cv_bn_004",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_004.wav",
+      "reference_text": "পুলিশ সুপার চন্দ্র শেখর সোলঙ্কি জানিয়েছিলেন, অভিযুক্তরা মুখ ঢাকা অবস্থায় আদালতে হাজির হয়েছিল।",
+      "hypothesis_text": "berger brother",
+      "wer": 1.0,
+      "cer": 0.989247311827957,
+      "num_words_returned": 2,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " berger",
+        "start": 3.8800000000000003,
+        "end": 5.28,
+        "probability": 0.2250158746028319
+      }
+    },
+    {
+      "clip_id": "cv_bn_005",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_005.wav",
+      "reference_text": "জাপানের পারমানবিক সংস্থার সূত্রে জানা গিয়েছে, প্ল্যান্টটিতে তেজস্ক্রিয় সিজিয়াম এবং আয়োডিন চিহ্নিত করা হয়েছে।",
+      "hypothesis_text": "uction üher вод Programs for translated grammar  parachute��를 os cultural activities fram  острza 風�� ive shak",
+      "wer": 1.1428571428571428,
+      "cer": 0.9629629629629629,
+      "num_words_returned": 17,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " uction",
+        "start": 0.0,
+        "end": 1.0,
+        "probability": 0.23503744446406927
+      }
+    },
+    {
+      "clip_id": "cv_bn_006",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_006.wav",
+      "reference_text": "বার্সেলোনার সরকারী ভাষা হলো কাতালান এবং স্প্যানিশ। প্রায় অর্ধেক জনগোষ্ঠী কাতালান ভাষায় কথা বলে থাকে, বহু সংখ্যক মানুষ এই ভাষা বোঝে এবং কার্যত সবাই স্প্যানিশ ভাষা জানে।",
+      "hypothesis_text": "acceptable ん Student Language ß ização中 Barb听 come中 And Spanish pha yodhej janagu shthi filibus yabong kajota Sa bai Sup that Spanish",
+      "wer": 1.0,
+      "cer": 0.893491124260355,
+      "num_words_returned": 22,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " acceptable",
+        "start": 0.0,
+        "end": 0.92,
+        "probability": 0.19856482826071442
+      }
+    },
+    {
+      "clip_id": "cv_bn_007",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_007.wav",
+      "reference_text": "আনুষ্ঠানিকভাবে ফকল্যান্ডস এর মুদ্রা হল ফকল্যান্ড পাউন্ড (এফকেপি) যার মান 1 ব্রিটিশ পাউন্ড (জিবিপি) এর সমান।",
+      "hypothesis_text": "ಆರಂಟಕٍ ವೂ್ಲು ಎರಭಳು ಌಾಯ್ದänger ಆಲಟಲರೂ JaimeText Rifallus заяв​",
+      "wer": 1.0,
+      "cer": 0.9345794392523364,
+      "num_words_returned": 8,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ಆರಂಟಕٍ",
+        "start": 0.0,
+        "end": 1.34,
+        "probability": 0.2840101963179636
+      }
+    },
+    {
+      "clip_id": "cv_bn_008",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_008.wav",
+      "reference_text": "\"তিনি আরো যোগ করেন \"\"যা তাদের উন্নয়নের স্তর, দায়িত্ব,  এবং সক্ষমতার সীমা ছাড়িয়ে যায় সেইসব বিষয়ে তাদের বাধ্য করা উচিৎ না।\"\"\"",
+      "hypothesis_text": "du goan",
+      "wer": 1.0,
+      "cer": 0.991869918699187,
+      "num_words_returned": 2,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " du",
+        "start": 0.0,
+        "end": 1.14,
+        "probability": 9.907515777740628e-05
+      }
+    },
+    {
+      "clip_id": "cv_bn_009",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_009.wav",
+      "reference_text": "যদিও এখনও পর্যন্ত পরীক্ষামূলক ভাবে একটি ভ্যাকসিন ইবোলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালোভাবে প্রকাশ হয়নি।",
+      "hypothesis_text": "zamaning my hor j가는 janing Australia school",
+      "wer": 1.0,
+      "cer": 0.9640718562874252,
+      "num_words_returned": 7,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " zamaning",
+        "start": 1.44,
+        "end": 2.84,
+        "probability": 7.597069270559587e-05
+      }
+    },
+    {
+      "clip_id": "cv_bn_010",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_010.wav",
+      "reference_text": "সুন্দরবনকে ইউনেস্কোর ওয়ার্ল্ড হেরিটেজ সাইট হিসাবে ঘোষণা করা হয়েছে। ভারতীয় ভূখণ্ডের মধ্যে থাকা বনের অংশটিকে সুন্দরবন জাতীয় উদ্যান বলা হয়।",
+      "hypothesis_text": "ocket w",
+      "wer": 1.0,
+      "cer": 0.9928571428571429,
+      "num_words_returned": 2,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ocket",
+        "start": 0.0,
+        "end": 1.76,
+        "probability": 0.22549492398138682
+      }
+    },
+    {
+      "clip_id": "cv_bn_011",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_011.wav",
+      "reference_text": "আপনি যদি শুধুমাত্র শিপবোর্ডে করে উপকূলে যান তবে সেক্ষেত্রে আপনার আলাদা করে ভিসা লাগবে না (2009 অনুযায়ী)।",
+      "hypothesis_text": "berger",
+      "wer": 1.0,
+      "cer": 1.0,
+      "num_words_returned": 1,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " berger",
+        "start": 2.0,
+        "end": 3.46,
+        "probability": 0.17311957996571437
+      }
+    },
+    {
+      "clip_id": "cv_bn_012",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_012.wav",
+      "reference_text": "ভ্রমণকারীদের তাদের অঞ্চলে প্রভাব সৃষ্টিকারী খারাপ আবহাওয়ার ঝুঁকি সম্পর্কে সচেতন হতে গভীর ভাবে পরামর্শ দেওয়া হচ্ছে কারণ এর ফলে আপনার ভ্রমণ সম্পর্কিত যে কোন পরিকল্পনা প্রভাবিত হতে পারে।",
+      "hypothesis_text": "ٹ써 पो पीएई Momain karidas tad ir aan chole probab siristikari members kharab ao hahar ।ए आप परा वामा च favorsam par ke shackton hote ।ए कन पर Іकल पानाए ।ी।",
+      "wer": 1.1071428571428572,
+      "cer": 0.8918918918918919,
+      "num_words_returned": 31,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " ٹ써",
+        "start": 0.0,
+        "end": 0.84,
+        "probability": 0.17318610107152685
+      }
+    },
+    {
+      "clip_id": "cv_bn_013",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_013.wav",
+      "reference_text": "এই স্ফটিকগুলির গঠন আক্রান্ত পালিত পশুগুলির মূত্র থেকে পাওয়াগুলির সাথে মিলে যায় যখন অবলোহিত বর্ণালীবিক্ষণ যন্ত্রের ( FTIR ) দ্বারা তুলনা করা হয়।",
+      "hypothesis_text": "జ੆ ���ੁ ੕ੋ ੂੂ੍਀ੋ਀ ༅਀༄ ੂੋ਀਀ੋੋੋ. ੂੋੂੋ਀ੰੋੋ਀ੇ ༅ੇੋੋ. ੍ੋ੔੕ੇੇੇੇੋੇੇੈ. ਀ੋੋੋੋੋੇ੔ੇੇੇੀੋੋੇੇੇੇੋੇੇੇੇ",
+      "wer": 1.0,
+      "cer": 0.9370629370629371,
+      "num_words_returned": 10,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " జ੆",
+        "start": 0.0,
+        "end": 1.74,
+        "probability": 0.2329106208247443
+      }
+    },
+    {
+      "clip_id": "cv_bn_014",
+      "audio_path": "C:\\WORKS\\PROJECTS\\ClipSarthi\\research\\data\\feasibility_samples\\cv_bn_014.wav",
+      "reference_text": "ঐতিহ্যগতভাবে নৌবাহিনীর কাজ এটা নিশ্চিত করা ছিল যে আপনার দেশ যেন আপনার মানুষ এবং পণ্য স্থানান্তরের ক্ষমতা বজায় রাখে এবং একই সাথে আপনার শত্রু যেন তার লোক ও পণ্য স্থানান্তরের ক্ষমতায় হস্তক্ষেপের সম্মুখীন হয়।",
+      "hypothesis_text": "តឬ វឪᝇ ឵ អឍ, វឍ, ហទ �まだ ឍភᠸ ឡ៊, ឍកម ឤ៍លះ.",
+      "wer": 1.0,
+      "cer": 0.9512195121951219,
+      "num_words_returned": 6,
+      "has_word_confidence": true,
+      "example_word_entry": {
+        "word": " តឬ",
+        "start": 0.0,
+        "end": 1.46,
+        "probability": 0.14374991847823063
+      }
+    }
+  ]
+}

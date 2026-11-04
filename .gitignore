@@ -1,0 +1,43 @@
+# .gitignore
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local tooling and machine files
+.vscode/
+.claude/settings.local.json
+desktop.ini
+project_tree*.txt
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Generated outputs
+/outputs/
+temp/
+
+# Media and datasets (never in git)
+research/data/
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.parquet
+
+# Archives (backups live outside the repo)
+*.zip
+*.7z

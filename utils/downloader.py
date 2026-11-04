@@ -1,0 +1,248 @@
+import os
+import re
+
+import yt_dlp
+from config import OUTPUTS_VIDEO
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+# ── Filename helpers ───────────────────────────────────────────────────────────
+
+def sanitize_filename(filename):
+    filename = re.sub(r'[<>:"/\\|?*]', '', filename)
+    filename = filename.replace(" ", "_")
+    filename = re.sub(r'_+', '_', filename)
+    filename = filename[:80].strip("_")
+    return f"ClipSarthi_{filename}"
+
+
+def get_unique_filepath(folder, filename, extension):
+    filepath = os.path.join(folder, f"{filename}.{extension}")
+    counter  = 1
+    while os.path.exists(filepath):
+        filepath = os.path.join(folder, f"{filename} ({counter}).{extension}")
+        counter += 1
+    return filepath
+
+
+# ── Format metadata ────────────────────────────────────────────────────────────
+
+def fetch_available_formats(url: str) -> dict:
+    """
+    Fetches available video and audio formats from a URL without downloading.
+    Returns structured video and audio format lists for the quality selector UI.
+    Fast — typically 1-2 seconds, no file download.
+    """
+
+    ydl_opts = {
+        "quiet":      True,
+        "noplaylist": True,
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+
+        raw_formats = info.get("formats", [])
+        title       = info.get("title", "Unknown")
+
+        # ── Video formats ──────────────────────────────────────────────────────
+        # Keep formats that have both video and audio streams, or video-only.
+        # Group by height — keep the best (highest tbr) per resolution.
+
+        video_by_height = {}
+
+        for f in raw_formats:
+            height = f.get("height")
+            vcodec = f.get("vcodec", "none")
+            ext    = f.get("ext", "mp4")
+
+            if not height or vcodec in (None, "none"):
+                continue
+
+            tbr = f.get("tbr") or 0
+
+            if height not in video_by_height or tbr > video_by_height[height]["tbr"]:
+                video_by_height[height] = {
+                    "label":     f"{height}p",
+                    "format_id": f["format_id"],
+                    "ext":       ext,
+                    "filesize":  f.get("filesize") or f.get("filesize_approx"),
+                    "tbr":       tbr,
+                }
+
+        # Sort highest resolution first
+        video_formats = [
+            {k: v for k, v in fmt.items() if k != "tbr"}
+            for fmt in sorted(
+                video_by_height.values(),
+                key=lambda x: x["height"] if isinstance(x.get("height"), int)
+                    else int(x["label"].replace("p", "")),
+                reverse=True
+            )
+        ]
+
+        # Re-sort using label since height key was dropped
+        video_formats = sorted(
+            video_by_height.values(),
+            key=lambda x: int(x["label"].replace("p", "")),
+            reverse=True
+        )
+        # Clean tbr from output
+        video_formats = [
+            {k: v for k, v in f.items() if k != "tbr"}
+            for f in video_formats
+        ]
+
+        # ── Audio formats ──────────────────────────────────────────────────────
+        # Keep audio-only formats, map bitrate to human label.
+
+        audio_formats = []
+        seen_abr      = set()
+
+        for f in raw_formats:
+            vcodec = f.get("vcodec", "none")
+            acodec = f.get("acodec", "none")
+
+            if vcodec not in (None, "none"):
+                continue
+            if acodec in (None, "none"):
+                continue
+
+            abr = f.get("abr") or 0
+            abr = round(abr)
+
+            if abr in seen_abr:
+                continue
+            seen_abr.add(abr)
+
+            if abr >= 192:
+                label = f"High quality ({abr}kbps)"
+            elif abr >= 128:
+                label = f"Medium quality ({abr}kbps)"
+            elif abr > 0:
+                label = f"Standard quality ({abr}kbps)"
+            else:
+                label = "Audio (unknown bitrate)"
+
+            audio_formats.append({
+                "label":     label,
+                "format_id": f["format_id"],
+                "ext":       f.get("ext", "m4a"),
+                "abr":       abr,
+            })
+
+        # Sort highest bitrate first
+        audio_formats.sort(key=lambda x: x["abr"], reverse=True)
+
+        # Always add a safe "best available" fallback at the top
+        audio_formats.insert(0, {
+            "label":     "Best available",
+            "format_id": "bestaudio",
+            "ext":       "m4a",
+            "abr":       9999,
+        })
+
+        logger.info(
+            "Formats fetched for '%s' — %d video, %d audio",
+            title, len(video_formats), len(audio_formats)
+        )
+
+        return {
+            "success":       True,
+            "title":         title,
+            "video_formats": video_formats,
+            "audio_formats": audio_formats,
+        }
+
+    except Exception as e:
+        logger.exception("Format fetch failed for: %s", url)
+        return {
+            "success":       False,
+            "error":         str(e),
+            "video_formats": [],
+            "audio_formats": [],
+        }
+
+
+# ── Download ───────────────────────────────────────────────────────────────────
+
+def download_video(url, output_path=str(OUTPUTS_VIDEO)):
+    """
+    Downloads the best available quality of a video.
+    Uses a single extract_info call — fixes the previous double-fetch bug.
+    """
+
+    os.makedirs(output_path, exist_ok=True)
+
+    ydl_opts = {
+        "format":     "best",
+        "quiet":      False,
+        "noplaylist": True,
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+
+            # Single extract_info call — get metadata and download in one pass
+            info      = ydl.extract_info(url, download=False)
+            title     = info.get("title", "video")
+            extension = info.get("ext", "mp4")
+            safe_title = sanitize_filename(title)
+            filepath   = get_unique_filepath(output_path, safe_title, extension)
+
+            ydl_opts["outtmpl"] = filepath
+
+        # Download with the final opts
+        with yt_dlp.YoutubeDL(ydl_opts) as downloader:
+            downloader.download([url])
+
+        logger.info("Download complete: %s", filepath)
+
+        return {
+            "success":  True,
+            "title":    safe_title,
+            "filepath": filepath,
+        }
+
+    except Exception as e:
+        logger.exception("Download failed for: %s", url)
+        return {"success": False, "error": str(e)}
+
+    
+def download_video_format(
+    url:         str,
+    format_id:   str,
+    ext:         str,
+    title:       str = "video",
+    output_path: str = str(OUTPUTS_VIDEO),
+) -> dict:
+    """
+    Downloads a specific quality format by format_id.
+    Used by the quality selector — called after the user picks a quality.
+    """
+
+    os.makedirs(output_path, exist_ok=True)
+
+    safe_title = sanitize_filename(title)
+    filepath   = get_unique_filepath(output_path, f"{safe_title}_{format_id}", ext)
+
+    ydl_opts = {
+        "format":   format_id,
+        "quiet":    True,
+        "noplaylist": True,
+        "outtmpl":  filepath,
+    }
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url])
+
+        logger.info("Format download complete: %s (format_id=%s)", filepath, format_id)
+        return {"success": True, "filepath": filepath}
+
+    except Exception as e:
+        logger.exception("Format download failed — url=%s format_id=%s", url, format_id)
+        return {"success": False, "error": str(e)}

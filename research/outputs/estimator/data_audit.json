@@ -1,0 +1,67 @@
+{
+  "parquet_path": "C:\\Users\\Anurudh\\.cache\\huggingface\\hub\\datasets--google--fleurs\\snapshots\\70bb2e84b976b7e960aa89f1c648e09c59f894dd\\parquet-data\\bn_in\\test-00000-of-00001.parquet",
+  "file_size_mb": 791.0,
+  "config": "bn_in",
+  "split": "test",
+  "num_rows": 920,
+  "num_row_groups": 1,
+  "rows_per_row_group": [
+    920
+  ],
+  "columns": [
+    "id",
+    "num_samples",
+    "path",
+    "audio",
+    "transcription",
+    "raw_transcription",
+    "gender",
+    "lang_id",
+    "language",
+    "lang_group_id"
+  ],
+  "audio_type": "struct<bytes: binary, path: string>",
+  "empty_raw_refs": 0,
+  "empty_norm_refs": 0,
+  "raw_vs_normalized_mismatch_rows": 51,
+  "unique_ids": 349,
+  "unique_reference_groups": 349,
+  "groups_with_multiple_clips": 328,
+  "max_group_size": 3,
+  "rows_in_multi_clip_groups": 899,
+  "pct_rows_in_multi_clip_groups": 97.7,
+  "reference_words": {
+    "n": 920,
+    "min": 6,
+    "median": 18.0,
+    "mean": 19.113,
+    "p90": 28,
+    "max": 52
+  },
+  "reference_chars": {
+    "n": 920,
+    "min": 40,
+    "median": 116.0,
+    "mean": 124.763,
+    "p90": 184,
+    "max": 330
+  },
+  "duration_s": {
+    "n": 920,
+    "min": 4.26,
+    "median": 12.78,
+    "mean": 13.435,
+    "p90": 19.32,
+    "max": 34.56
+  },
+  "total_hours": 3.43,
+  "gender_counts": {
+    "0": 920
+  },
+  "lang_id_counts": {
+    "8": 920
+  },
+  "refs_containing_latin_letters": 50,
+  "refs_containing_ascii_digits": 123,
+  "mean_bengali_char_share_in_refs": 0.996
+}

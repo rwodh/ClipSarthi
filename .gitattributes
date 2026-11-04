@@ -1,0 +1,7 @@
+# .gitattributes
+* text=auto
+*.pkl binary
+*.parquet binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
