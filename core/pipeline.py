@@ -147,7 +147,12 @@ def run_pipeline(video_path: str) -> dict:
     # STEP 5 — GENERATE SUBTITLES
     _set_step("Generating subtitles...")
     subtitle_path = os.path.join(str(OUTPUTS_SUBS), f"{video_name}.srt")
-    generate_srt(segments, subtitle_path)
+    subtitle_result = generate_srt(segments, subtitle_path)
+    subtitle_error = None
+    if not subtitle_result["success"]:
+        subtitle_error = subtitle_result.get("error") or "unknown subtitle error"
+        logger.warning("Subtitle generation failed for %s: %s", video_name, subtitle_error)
+        subtitle_path = None
 
     # STEP 6 — GENERATE SUMMARY
     _set_step("Generating AI summary...")
@@ -168,6 +173,7 @@ def run_pipeline(video_path: str) -> dict:
         "transcript":      transcript,
         "summary":         summary_result["summary"],
         "subtitle_path":   subtitle_path,
+        "subtitle_error":  subtitle_error,
         "category":        prediction_result.get("category", "Unknown"),
         "confidence":      prediction_result.get("confidence", 0),
         "top_predictions": prediction_result.get("top_predictions", []),

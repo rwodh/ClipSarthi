@@ -219,14 +219,18 @@ def render_results(results: dict):
         _render_audio_download(results)
 
     with col3:
-        with open(results["subtitle_path"], "rb") as f:
-            st.download_button(
-                label="📝 Subtitles",
-                data=f,
-                file_name=f"{results['video_name']}.srt",
-                mime="text/plain",
-                use_container_width=True
-            )
+        subtitle_path = results.get("subtitle_path")
+        if isinstance(subtitle_path, str) and os.path.isfile(subtitle_path):
+            with open(subtitle_path, "rb") as f:
+                st.download_button(
+                    label="📝 Subtitles",
+                    data=f,
+                    file_name=f"{results['video_name']}.srt",
+                    mime="text/plain",
+                    use_container_width=True
+                )
+        else:
+            st.caption("📝 Subtitles unavailable")
 
     with col4:
         st.download_button(
@@ -350,14 +354,18 @@ def render_batch_results(batch: dict):
                         use_container_width=True
                     )
             with dl3:
-                with open(result["subtitle_path"], "rb") as f:
-                    st.download_button(
-                        "📝 Subtitles", f,
-                        file_name=f"{result['video_name']}.srt",
-                        mime="text/plain",
-                        key=f"batch_subs_{i}",
-                        use_container_width=True
-                    )
+                subtitle_path = result.get("subtitle_path")
+                if isinstance(subtitle_path, str) and os.path.isfile(subtitle_path):
+                    with open(subtitle_path, "rb") as f:
+                        st.download_button(
+                            "📝 Subtitles", f,
+                            file_name=f"{result['video_name']}.srt",
+                            mime="text/plain",
+                            key=f"batch_subs_{i}",
+                            use_container_width=True
+                        )
+                else:
+                    st.caption("📝 Subtitles unavailable")
             with dl4:
                 st.download_button(
                     "📄 Transcript",
