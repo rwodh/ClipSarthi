@@ -56,7 +56,7 @@ _DEFAULT_CONFIG = {
 # Maps your ML model's category labels to domain config keys.
 # Add your model's actual category names here (case-insensitive).
 
-_CATEGORY_TO_DOMAIN = {
+_CATEGORY_TO_DOMAIN: dict[str, str | None] = {
     "education":     "education",
     "tutorial":      "education",
     "lecture":       "education",
@@ -79,6 +79,7 @@ _CATEGORY_TO_DOMAIN = {
     "comedy":        "entertainment",
     "gaming":        "entertainment",
     "vlog":          "entertainment",
+    "technology":    None,  # intentionally uses _DEFAULT_CONFIG until a tech profile exists
 }
 
 
