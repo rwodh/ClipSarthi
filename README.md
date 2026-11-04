@@ -20,7 +20,7 @@ The project focuses on providing a clean, efficient, and scalable workflow for v
 ### AI Transcription
 
 * Speech-to-text transcription using Whisper AI
-* Accurate multilingual transcription support
+* Multilingual transcription via Whisper (quality varies by language; see Known limitations)
 * Fast local processing pipeline
 
 ### Subtitle Generation
@@ -121,12 +121,21 @@ ClipSarthi/
 │   ├── summaries/
 │   ├── transcripts/
 │   └── videos/
+├── scripts/
+│   └── evaluate_classifier.py
 ├── subtitle/
 │   └── subtitle_generator.py
 ├── summarization/
 │   └── summarizer.py
-├── temp/
-│   └── test_classifier_regression.py
+├── tests/
+│   ├── fixtures/
+│   │   └── classifier_predictions.json
+│   ├── test_classifier_regression.py
+│   ├── test_downloader_formats.py
+│   ├── test_pipeline_resilience.py
+│   ├── test_sentiment_config.py
+│   ├── test_summary_domain.py
+│   └── test_text_chunking.py
 ├── transcription/
 │   └── transcriber.py
 ├── ui/
@@ -198,6 +207,22 @@ If that's not recognized, install FFmpeg for your OS (e.g. [gyan.dev builds](htt
 ```bash
 uv run streamlit run app.py
 ```
+
+---
+
+### Running tests
+
+```bash
+uv run pytest -q
+```
+
+---
+
+## Known limitations
+
+* Downstream NLP (summary, sentiment, keywords) is English-only
+* Bangla transcription with Whisper `base` is unreliable and often written in Latin script (see `research/`)
+* The category classifier was trained on 200 English headlines, with held-out accuracy 0.725 (n = 40; 95% CI 0.57–0.84)
 
 ---
 

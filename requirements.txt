@@ -1,6 +1,6 @@
 # This file is a human-readable compatibility export for non-uv setups.
 # The actual source of truth is pyproject.toml + uv.lock — see README.
-# To regenerate this file exactly: uv export --format requirements-txt -o requirements.txt
+# Hand-maintained list of top-level dependencies; pyproject.toml + uv.lock are authoritative.
 
 streamlit
 yt-dlp
@@ -20,6 +20,7 @@ numba>=0.59               # older numba pulls llvmlite versions that hard-block 
 spacy
 sentencepiece
 pysrt
+jiwer
 
 # Setup (recommended): see README.md — uses uv, not pip directly.
 # Manual fallback only: pip install -r requirements.txt
