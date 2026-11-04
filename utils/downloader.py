@@ -74,16 +74,6 @@ def fetch_available_formats(url: str) -> dict:
                 }
 
         # Sort highest resolution first
-        video_formats = [
-            {k: v for k, v in fmt.items() if k != "tbr"}
-            for fmt in sorted(
-                video_by_height.values(),
-                key=lambda x: x["height"] if isinstance(x.get("height"), int)
-                    else int(x["label"].replace("p", "")),
-                reverse=True
-            )
-        ]
-
         # Re-sort using label since height key was dropped
         video_formats = sorted(
             video_by_height.values(),
