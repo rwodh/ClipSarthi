@@ -1,0 +1,99 @@
+{
+  "n_per_subset": 100,
+  "threads": 4,
+  "versions": {
+    "python": "3.12.13",
+    "openai-whisper": "20250625",
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.8.5",
+    "torch": "2.12.1",
+    "jiwer": "4.0.0",
+    "numpy": "2.4.6"
+  },
+  "systems": {
+    "A": {
+      "name": "openai-whisper-base",
+      "load_s": 28.82425460000377,
+      "peak_ram_mb": 649.3984375,
+      "ram_before_load_mb": 32.125,
+      "subsets": {
+        "test-clean": {
+          "word_errors": 111,
+          "word_total": 2096,
+          "char_errors": 212,
+          "char_total": 11195,
+          "wer": 0.05295801526717557,
+          "cer": 0.018937025457793657,
+          "rtf": 0.3886203948014165,
+          "n": 100
+        },
+        "test-other": {
+          "word_errors": 227,
+          "word_total": 1655,
+          "char_errors": 529,
+          "char_total": 8388,
+          "wer": 0.13716012084592144,
+          "cer": 0.06306628516928946,
+          "rtf": 0.23147657096078977,
+          "n": 100
+        }
+      }
+    },
+    "B": {
+      "name": "faster-whisper-base-int8",
+      "load_s": 10.869493199999852,
+      "peak_ram_mb": 328.51953125,
+      "ram_before_load_mb": 32.05859375,
+      "subsets": {
+        "test-clean": {
+          "word_errors": 106,
+          "word_total": 2096,
+          "char_errors": 209,
+          "char_total": 11195,
+          "wer": 0.05057251908396947,
+          "cer": 0.018669048682447523,
+          "rtf": 0.2050904487896772,
+          "n": 100
+        },
+        "test-other": {
+          "word_errors": 230,
+          "word_total": 1655,
+          "char_errors": 522,
+          "char_total": 8388,
+          "wer": 0.13897280966767372,
+          "cer": 0.06223175965665236,
+          "rtf": 0.15269621361089178,
+          "n": 100
+        }
+      }
+    },
+    "C": {
+      "name": "faster-whisper-small-int8",
+      "load_s": 3.06332570000086,
+      "peak_ram_mb": 705.10546875,
+      "ram_before_load_mb": 32.07421875,
+      "subsets": {
+        "test-clean": {
+          "word_errors": 64,
+          "word_total": 2096,
+          "char_errors": 116,
+          "char_total": 11195,
+          "wer": 0.030534351145038167,
+          "cer": 0.010361768646717284,
+          "rtf": 0.34707416931822604,
+          "n": 100
+        },
+        "test-other": {
+          "word_errors": 135,
+          "word_total": 1655,
+          "char_errors": 289,
+          "char_total": 8388,
+          "wer": 0.08157099697885196,
+          "cer": 0.034453981878874586,
+          "rtf": 0.455446980802821,
+          "n": 100
+        }
+      }
+    }
+  }
+}
