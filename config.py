@@ -23,3 +23,8 @@ WHISPER_MODEL      = "base"
 SUMMARIZER_MODEL   = "sshleifer/distilbart-cnn-12-6"
 SENTIMENT_MODEL    = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
 SENTIMENT_MODEL_REVISION = "714eb0f"
+
+# ── Language support ────────────────────────────────────────────────────
+# Any language code not listed here is "unsupported".
+LANGUAGE_SUPPORT = {"en": "supported", "bn": "experimental"}
+LANGUAGE_NAMES   = {"en": "English", "bn": "Bangla"}
