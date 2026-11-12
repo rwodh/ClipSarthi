@@ -102,6 +102,7 @@ ClipSarthi/
 │
 ├── core/
 │   ├── file_manager.py
+│   ├── language.py
 │   └── pipeline.py
 ├── data/
 │   └── media_dataset.csv
@@ -132,6 +133,8 @@ ClipSarthi/
 │   │   └── classifier_predictions.json
 │   ├── test_classifier_regression.py
 │   ├── test_downloader_formats.py
+│   ├── test_language.py
+│   ├── test_language_gate.py
 │   ├── test_pipeline_resilience.py
 │   ├── test_sentiment_config.py
 │   ├── test_summary_domain.py
@@ -176,15 +179,7 @@ uv python pin 3.12
 uv sync
 ```
 
-This creates `.venv` with Python 3.12 and installs every dependency from `uv.lock`.
-
-### Download the spaCy language model
-
-Required separately from the rest of the dependencies — used by `nlp/keyword_extractor.py`:
-
-```bash
-uv run python -m spacy download en_core_web_sm
-```
+This creates `.venv` with Python 3.12 and installs every dependency from `uv.lock`, including the spaCy English model (`en_core_web_sm`) used by `nlp/keyword_extractor.py`.
 
 ---
 
@@ -215,6 +210,18 @@ uv run streamlit run app.py
 ```bash
 uv run pytest -q
 ```
+
+---
+
+## Language support
+
+| State | Languages | What you get |
+| --- | --- | --- |
+| Supported | English (`en`) | Transcript, subtitles, category, sentiment, keywords and summary |
+| Experimental | Bangla (`bn`) | Transcript and subtitles; accuracy has not been validated; no category, sentiment, keywords or summary |
+| Unsupported | Every other language | Transcript and subtitles as produced by the speech model, which may be unreliable; no category, sentiment, keywords or summary |
+
+The language is the one Whisper detects. Mixed-language (code-mixed) audio is not validated.
 
 ---
 
