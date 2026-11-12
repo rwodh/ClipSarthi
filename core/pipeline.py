@@ -5,6 +5,7 @@ from streamlit.runtime.scriptrunner import get_script_run_ctx
 
 from config import TEMP_DIR, OUTPUTS_VIDEO, OUTPUTS_AUDIO, OUTPUTS_TRANS, OUTPUTS_SUMM, OUTPUTS_SUBS
 from core.file_manager import cleanup_old_files
+from core.language import language_status
 from utils.logger import get_logger
 from utils.downloader import download_video
 from utils.audio_extractor import extract_audio
@@ -120,29 +121,49 @@ def run_pipeline(video_path: str) -> dict:
     word_count       = transcription_result.get("word_count", 0)
     processing_time  = transcription_result.get("processing_time", 0.0)
 
-    # STEP 3 — ML CATEGORY PREDICTION
-    _set_step("Predicting content category...")
-    prediction_result = predict_category(transcript)
-    if not prediction_result["success"]:
-        logger.warning("Category prediction failed — using defaults")
+    # LANGUAGE GATE — the category, sentiment, keyword and summary steps are
+    # English-only; any other language still gets transcript and subtitles.
+    lang_status = language_status(language)
+    nlp_skipped = lang_status != "supported"
+    if nlp_skipped:
+        logger.info(
+            "Language '%s' is %s — skipping category, sentiment, keywords and summary",
+            language, lang_status,
+        )
+
+    if nlp_skipped:
         prediction_result = {
             "success":         False,
             "category":        "Unknown",
             "confidence":      0,
-            "top_predictions": [{"category": "Unknown", "confidence": 0}],
+            "top_predictions": [],
         }
-
-    # STEP 4 — SENTIMENT ANALYSIS
-    _set_step("Analysing sentiment...")
-    sentiment_result = analyze_sentiment(transcript)
-    if not sentiment_result["success"]:
-        logger.warning("Sentiment analysis failed — using defaults")
         sentiment_result = {"success": False, "label": "Unknown", "score": 0}
+        keywords = []
+    else:
+        # STEP 3 — ML CATEGORY PREDICTION
+        _set_step("Predicting content category...")
+        prediction_result = predict_category(transcript)
+        if not prediction_result["success"]:
+            logger.warning("Category prediction failed — using defaults")
+            prediction_result = {
+                "success":         False,
+                "category":        "Unknown",
+                "confidence":      0,
+                "top_predictions": [{"category": "Unknown", "confidence": 0}],
+            }
 
-    # STEP 4b — KEYWORD EXTRACTION
-    _set_step("Extracting keywords...")
-    keyword_result = extract_keywords(transcript)
-    keywords = keyword_result.get("keywords", [])
+        # STEP 4 — SENTIMENT ANALYSIS
+        _set_step("Analysing sentiment...")
+        sentiment_result = analyze_sentiment(transcript)
+        if not sentiment_result["success"]:
+            logger.warning("Sentiment analysis failed — using defaults")
+            sentiment_result = {"success": False, "label": "Unknown", "score": 0}
+
+        # STEP 4b — KEYWORD EXTRACTION
+        _set_step("Extracting keywords...")
+        keyword_result = extract_keywords(transcript)
+        keywords = keyword_result.get("keywords", [])
 
     # STEP 5 — GENERATE SUBTITLES
     _set_step("Generating subtitles...")
@@ -155,17 +176,20 @@ def run_pipeline(video_path: str) -> dict:
         subtitle_path = None
 
     # STEP 6 — GENERATE SUMMARY
-    _set_step("Generating AI summary...")
-    summary_result = generate_summary(
-        transcript,
-        name=video_name,
-        category=prediction_result.get("category", ""),
-    )
     summary_error = None
-    if not summary_result["success"]:
-        summary_error = summary_result.get("error") or "unknown summary error"
-        logger.error("Summary generation failed for %s: %s", video_name, summary_error)
-        summary_result = {"summary": "Summary could not be generated.", "domain": "default"}
+    if nlp_skipped:
+        summary_result = {"summary": "", "domain": "none"}
+    else:
+        _set_step("Generating AI summary...")
+        summary_result = generate_summary(
+            transcript,
+            name=video_name,
+            category=prediction_result.get("category", ""),
+        )
+        if not summary_result["success"]:
+            summary_error = summary_result.get("error") or "unknown summary error"
+            logger.error("Summary generation failed for %s: %s", video_name, summary_error)
+            summary_result = {"summary": "Summary could not be generated.", "domain": "default"}
 
     return {
         "success":         True,
@@ -190,6 +214,8 @@ def run_pipeline(video_path: str) -> dict:
         "processing_time": processing_time,
         "keywords":        keywords,
         "summary_domain":  summary_result.get("domain", "default"),
+        "language_status": lang_status,
+        "nlp_skipped":     nlp_skipped,
     }
 
 

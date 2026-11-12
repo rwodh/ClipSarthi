@@ -171,10 +171,12 @@ def test_summary_and_subtitles_can_fail_together(stages, tmp_path):
     assert result["subtitle_path"] is None
 
 
-def test_result_keys_are_the_legacy_keys_plus_two(stages, tmp_path):
+def test_result_keys_are_the_legacy_keys_plus_four(stages, tmp_path):
     result = run_clip(tmp_path)
 
-    assert set(result) == LEGACY_KEYS | {"summary_error", "subtitle_error"}
+    assert set(result) == LEGACY_KEYS | {
+        "summary_error", "subtitle_error", "language_status", "nlp_skipped",
+    }
 
 
 def test_batch_with_mixed_outcomes(stages):
