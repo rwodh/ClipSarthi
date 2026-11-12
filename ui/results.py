@@ -1,6 +1,8 @@
 import os
 import streamlit as st
 
+from core.language import language_notice
+
 
 def _format_duration(seconds: float) -> str:
     """Converts seconds to a readable m:ss string."""
@@ -28,6 +30,18 @@ def _render_keywords(keywords: list):
             f"`{kw}`" for kw in keywords
         )
     )
+
+
+def _render_language_notice(result: dict):
+    """Shows why the English-only sections are hidden (info if experimental, warning otherwise)."""
+    status = result.get("language_status", "supported")
+    notice = language_notice(result.get("language"), status)
+    if notice is None:
+        return
+    if status == "experimental":
+        st.info(notice)
+    else:
+        st.warning(notice)
 
 
 def _render_metadata_row(result: dict):
@@ -181,27 +195,32 @@ def render_results(results: dict):
     # ── Transcription metadata ─────────────────────────────────────────────────
     _render_metadata_row(results)
 
+    nlp_skipped = results.get("nlp_skipped", False)
+    if nlp_skipped:
+        _render_language_notice(results)
+
     st.markdown("")
 
-    # ── Top-3 category predictions ─────────────────────────────────────────────
-    top_predictions = results.get("top_predictions", [])
+    if not nlp_skipped:
+        # ── Top-3 category predictions ─────────────────────────────────────────
+        top_predictions = results.get("top_predictions", [])
 
-    if top_predictions:
-        st.markdown("**Content Category Predictions**")
-        cols = st.columns(len(top_predictions))
-        for col, pred in zip(cols, top_predictions):
-            col.metric(
-                pred["category"],
-                f"{pred['confidence']}%",
-                help="Confidence score"
-            )
-    else:
-        col1, col2 = st.columns(2)
-        col1.metric("Predicted Category", results.get("category", "Unknown"))
-        col2.metric("Confidence Score",   f"{results.get('confidence', 0)}%")
+        if top_predictions:
+            st.markdown("**Content Category Predictions**")
+            cols = st.columns(len(top_predictions))
+            for col, pred in zip(cols, top_predictions):
+                col.metric(
+                    pred["category"],
+                    f"{pred['confidence']}%",
+                    help="Confidence score"
+                )
+        else:
+            col1, col2 = st.columns(2)
+            col1.metric("Predicted Category", results.get("category", "Unknown"))
+            col2.metric("Confidence Score",   f"{results.get('confidence', 0)}%")
 
-    # ── Keywords ───────────────────────────────────────────────────────────────
-    _render_keywords(results.get("keywords", []))
+        # ── Keywords ───────────────────────────────────────────────────────────
+        _render_keywords(results.get("keywords", []))
 
     # ── Transcript ─────────────────────────────────────────────────────────────
     with st.expander("📄 Transcript", expanded=False):
@@ -242,20 +261,28 @@ def render_results(results: dict):
         )
 
     # ── Summary ────────────────────────────────────────────────────────────────
-    with st.expander("🧠 AI Summary", expanded=True):
-        st.write(results["summary"])
+    if nlp_skipped:
+        st.caption("🧠 Summary not available for this language.")
+    else:
+        with st.expander("🧠 AI Summary", expanded=True):
+            st.write(results["summary"])
 
-    st.download_button(
-        label="Download Summary",
-        data=results["summary"],
-        file_name=f"{results['video_name']}_summary.txt",
-        mime="text/plain"
-    )
+        st.download_button(
+            label="Download Summary",
+            data=results["summary"],
+            file_name=f"{results['video_name']}_summary.txt",
+            mime="text/plain"
+        )
 
 
 def render_sentiment(sentiment: dict):
 
     if not sentiment:
+        return
+
+    # app.py stores the sentiment next to the results and calls this function
+    # separately; hide the section when the language gate skipped sentiment.
+    if (st.session_state.get("results") or {}).get("nlp_skipped", False):
         return
 
     st.markdown("---")
@@ -301,36 +328,44 @@ def render_batch_results(batch: dict):
 
     for i, result in enumerate(results, start=1):
 
+        nlp_skipped = result.get("nlp_skipped", False)
+        title_suffix = "" if nlp_skipped else f"  —  {result.get('category', '—')}"
+
         with st.expander(
-            f"✅ {i}. {result['video_name']}  —  {result.get('category', '—')}",
+            f"✅ {i}. {result['video_name']}{title_suffix}",
             expanded=False
         ):
             # Metadata row per video
             _render_metadata_row(result)
 
+            if nlp_skipped:
+                _render_language_notice(result)
+
             st.markdown("")
 
-            top_predictions = result.get("top_predictions", [])
-            sentiment_label = result.get("sentiment", {}).get("label", "—")
+            if not nlp_skipped:
+                top_predictions = result.get("top_predictions", [])
+                sentiment_label = result.get("sentiment", {}).get("label", "—")
 
-            if top_predictions:
-                pred_cols = st.columns(len(top_predictions) + 1)
-                for col, pred in zip(pred_cols, top_predictions):
-                    col.metric(pred["category"], f"{pred['confidence']}%")
-                pred_cols[-1].metric("Sentiment", sentiment_label)
-            else:
-                col1, col2, col3 = st.columns(3)
-                col1.metric("Category",   result.get("category", "—"))
-                col2.metric("Confidence", f"{result.get('confidence', 0)}%")
-                col3.metric("Sentiment",  sentiment_label)
+                if top_predictions:
+                    pred_cols = st.columns(len(top_predictions) + 1)
+                    for col, pred in zip(pred_cols, top_predictions):
+                        col.metric(pred["category"], f"{pred['confidence']}%")
+                    pred_cols[-1].metric("Sentiment", sentiment_label)
+                else:
+                    col1, col2, col3 = st.columns(3)
+                    col1.metric("Category",   result.get("category", "—"))
+                    col2.metric("Confidence", f"{result.get('confidence', 0)}%")
+                    col3.metric("Sentiment",  sentiment_label)
 
-            _render_keywords(result.get("keywords", []))
-            
+                _render_keywords(result.get("keywords", []))
+
             with st.expander("📄 Transcript", expanded=False):
                 st.write(result["transcript"])
 
-            with st.expander("🧠 Summary", expanded=False):
-                st.write(result["summary"])
+            if not nlp_skipped:
+                with st.expander("🧠 Summary", expanded=False):
+                    st.write(result["summary"])
 
             st.markdown("**Downloads**")
             dl1, dl2, dl3, dl4 = st.columns(4)
