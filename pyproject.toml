@@ -3,6 +3,7 @@ name = "clipsarthi"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "en-core-web-sm",
     "ffmpeg-python>=0.2.0",
     "jiwer>=4.0.0",
     "joblib>=1.5.3",
@@ -41,3 +42,6 @@ research = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths  = ["tests"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
