@@ -10,11 +10,14 @@ Summarisation is out of scope. The custom dataset is a separate track
 | Step | State |
 | --- | --- |
 | P1 data freeze | Done locally, committed |
-| Normaliser v1.0.0 (public track) | Frozen; see `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
-| Gold gate | Passed; see `../outputs/m2/gold_gate/GOLD_GATE.md` |
+| Normaliser v1.0.1 (public track) | Frozen; v1.0.0 replaced by amendment 1 before any model run. See `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
+| Gold gate | Passed on v1.0.1 (char and word classifiers); see `../outputs/m2/gold_gate/GOLD_GATE.md` |
 | Notebook 01 on Kaggle | Not run: waiting for a Kaggle API token |
 | Normaliser v1.1.0 (custom track) | Specified, not implemented, not frozen |
-| P2 (ASR runs) | Not started; needs approval |
+| P2 50-clip pilot | Approved; runs in a new session once the Kaggle token is in place. Spec in `HANDOFF.md` |
+| P2 full run | Not started; needs review of the pilot |
+
+A new session starts from `HANDOFF.md`.
 
 ## Layout
 
@@ -25,7 +28,8 @@ Summarisation is out of scope. The custom dataset is a separate track
 | `m2_common.py` | Normaliser (primary and strict views), pooled WER, code-point CER, grapheme CER, script share |
 | `m2_numparse.py` | Frozen lookup-table number parser (step e) |
 | `freeze.py` | Builds the manifest, folds, leakage check, repair actions and text-overlap checks |
-| `gold_gate.py` | Gold-transcript classifier against the majority baseline, with a sentence-clustered bootstrap |
+| `gold_gate.py` | Gold-transcript classifiers (char n-gram, primary; word, secondary) against the majority baseline, with a sentence-clustered bootstrap |
+| `number_audit.py` | Number spans converted and left unchanged in the references, and standalone নয় and লক্ষ, written to `../outputs/m2/p1/number_audit.json` |
 | `spotcheck.py` | Exports 20 audio-transcript pairs with a page to listen from |
 | `materialise.py` | Converts the manifest's audio to 16 kHz mono FLAC and verifies it against the manifest (Kaggle) |
 | `notebooks/01_data_freeze.ipynb` | Kaggle wrapper around `materialise.py` |
@@ -44,6 +48,7 @@ uv run pytest research/m2/tests -q
 uv run python -m research.m2.freeze_record     # are the frozen files unchanged?
 uv run python -m research.m2.freeze            # add --fetch to download missing raw files (about 530 MB)
 uv run python -m research.m2.gold_gate         # CPU, under a minute
+uv run python -m research.m2.number_audit      # parser counts on the references
 uv run python -m research.m2.spotcheck         # then open research/data/m2/spotcheck/index.html
 ```
 
