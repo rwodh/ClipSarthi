@@ -1,0 +1,129 @@
+{
+ "seed": "clipsarthi-m2-p1-v1",
+ "n_folds": 5,
+ "n_asr_dev_groups": 60,
+ "normaliser_version": "0.1.0-draft",
+ "normaliser_spec_sha256": "9090530f9491746ee95a0406e4359fd465ae4993042bc53cba4ab0b31a7cca52",
+ "manifest_sha256": "125709ed3cc514d49a4f22d74c2ff9d9eb940934cb81caa2971046379ce97b71",
+ "folds_sha256": "6d818bc936ed97339f394a166d46a6e3f15bed8765b0bce7a98e2c4f33a52a40",
+ "banglamuse": {
+  "archive_sha256": "8d7ed63385ad1458f45078d10c1145e9a78221d92b98728a198123764477fee6",
+  "audio_files_in_archive": 4735,
+  "spreadsheet_sentences": 1000,
+  "spreadsheet_blank_rows": 27,
+  "spreadsheet_rows_with_note": [
+   {
+    "sentence_no": 978,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 979,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 988,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 989,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 990,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 991,
+    "note": "changed"
+   },
+   {
+    "sentence_no": 996,
+    "note": "Changed"
+   },
+   {
+    "sentence_no": 997,
+    "note": "Changed"
+   }
+  ],
+  "labels": {
+   "positive": 500,
+   "negative": 500
+  },
+  "actions": {
+   "drop_duplicate_copy": 737,
+   "exclude_ambiguous": 2,
+   "keep": 3996
+  },
+  "files_per_folder": {
+   "f1_voice_folder": 1000,
+   "f2_voice_folder": 1000,
+   "m1_voice_folder": 1735,
+   "m2_voice_folder": 1000
+  },
+  "kept_per_speaker": {
+   "f1": 1000,
+   "f2": 1000,
+   "m1": 998,
+   "m2": 998
+  },
+  "content_vs_extension": {
+   "mp3 stored as .mp3": 4491,
+   "ogg stored as .mp3": 242,
+   "ogg stored as .ogg": 2
+  },
+  "kept_content": {
+   "mp3": 3752,
+   "ogg": 244
+  },
+  "kept_sample_rates": {
+   "16000": 244,
+   "44100": 2742,
+   "48000": 1010
+  },
+  "nominal_slots": 4000,
+  "usable_recordings": 3996,
+  "missing_slots": [
+   "0174_m1",
+   "0942_m1"
+  ],
+  "nonstandard_names_kept": [
+   "0747_f1.ogg",
+   "0859_f1.ogg",
+   "590_m2.mp3",
+   "591_m2.mp3",
+   "810_m2.mp3",
+   "895_m2.mp3"
+  ]
+ },
+ "sib_fleurs_bn": {
+  "repo": "WueNLP/sib-fleurs",
+  "config": "ben_Beng",
+  "revision": "cca3194c3b179faec8b67a05d1a8d4ab47390e7a",
+  "sentences": 989,
+  "recordings": 2137,
+  "orig_split_sentences": {
+   "train": 742,
+   "validation": 71,
+   "test": 176
+  },
+  "recordings_per_sentence": {
+   "1": 149,
+   "2": 532,
+   "3": 308
+  },
+  "labels": {
+   "entertainment": 92,
+   "geography": 83,
+   "health": 108,
+   "politics": 143,
+   "science/technology": 251,
+   "sports": 119,
+   "travel": 193
+  },
+  "recordings_by_fleurs_split": {
+   "dev": 187,
+   "test": 466,
+   "train": 1484
+  }
+ }
+}

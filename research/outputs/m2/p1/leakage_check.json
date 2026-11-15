@@ -1,0 +1,744 @@
+{
+ "banglamuse": {
+  "checks": {
+   "groups_in_more_than_one_fold": 0,
+   "groups_with_conflicting_labels": 0,
+   "strict_text_shared_across_folds": 0,
+   "primary_text_shared_across_folds": 0,
+   "token_multiset_shared_across_folds": 0,
+   "recordings_whose_fold_differs_from_group": 0,
+   "recordings_without_group": 0
+  },
+  "near_duplicates": {
+   "threshold_token_jaccard": 0.7,
+   "pairs": 58,
+   "pairs_in_different_folds": 52,
+   "pairs_with_opposite_labels": 13,
+   "note": "reported, not merged (same policy as Raihan et al. 2026)",
+   "list": [
+    {
+     "a": "muse_s0297",
+     "b": "muse_s0298",
+     "jaccard": 0.833,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0515",
+     "b": "muse_s0998",
+     "jaccard": 0.833,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0037",
+     "b": "muse_s0038",
+     "jaccard": 0.75,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0225",
+     "b": "muse_s0226",
+     "jaccard": 0.75,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0510",
+     "b": "muse_s0670",
+     "jaccard": 0.75,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0638",
+     "b": "muse_s0639",
+     "jaccard": 0.75,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0019",
+     "b": "muse_s0126",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0022",
+     "b": "muse_s0174",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0026",
+     "b": "muse_s0028",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0130",
+     "b": "muse_s0606",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0130",
+     "b": "muse_s0607",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0203",
+     "b": "muse_s0205",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0235",
+     "b": "muse_s0236",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0238",
+     "b": "muse_s0240",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0239",
+     "b": "muse_s0240",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0249",
+     "b": "muse_s0251",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0318",
+     "b": "muse_s0771",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0319",
+     "b": "muse_s0515",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0449",
+     "b": "muse_s0953",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0450",
+     "b": "muse_s0451",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0450",
+     "b": "muse_s0452",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0450",
+     "b": "muse_s0947",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0450",
+     "b": "muse_s0960",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0451",
+     "b": "muse_s0452",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0451",
+     "b": "muse_s0947",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0451",
+     "b": "muse_s0960",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0452",
+     "b": "muse_s0947",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0452",
+     "b": "muse_s0960",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0456",
+     "b": "muse_s0963",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0456",
+     "b": "muse_s0964",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": false
+    },
+    {
+     "a": "muse_s0505",
+     "b": "muse_s0506",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0506",
+     "b": "muse_s0507",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0551",
+     "b": "muse_s0557",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0602",
+     "b": "muse_s0607",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0606",
+     "b": "muse_s0607",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0634",
+     "b": "muse_s0664",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0636",
+     "b": "muse_s0637",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0654",
+     "b": "muse_s0655",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0654",
+     "b": "muse_s0676",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0658",
+     "b": "muse_s0659",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0665",
+     "b": "muse_s0666",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0676",
+     "b": "muse_s0987",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0691",
+     "b": "muse_s0692",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0703",
+     "b": "muse_s0708",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0703",
+     "b": "muse_s0709",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0703",
+     "b": "muse_s0710",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0708",
+     "b": "muse_s0709",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0708",
+     "b": "muse_s0710",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0709",
+     "b": "muse_s0710",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0722",
+     "b": "muse_s0723",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0771",
+     "b": "muse_s0774",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0785",
+     "b": "muse_s0787",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0839",
+     "b": "muse_s0840",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0844",
+     "b": "muse_s0845",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0947",
+     "b": "muse_s0960",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0950",
+     "b": "muse_s0958",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0962",
+     "b": "muse_s0972",
+     "jaccard": 0.714,
+     "same_fold": true,
+     "same_label": true
+    },
+    {
+     "a": "muse_s0963",
+     "b": "muse_s0964",
+     "jaccard": 0.714,
+     "same_fold": false,
+     "same_label": true
+    }
+   ]
+  },
+  "per_fold": [
+   {
+    "fold": 0,
+    "groups": 200,
+    "sentences": 200,
+    "recordings": 800,
+    "labels": {
+     "negative": 100,
+     "positive": 100
+    },
+    "speakers": [
+     "f1",
+     "f2",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "fold": 1,
+    "groups": 200,
+    "sentences": 201,
+    "recordings": 803,
+    "labels": {
+     "negative": 100,
+     "positive": 100
+    },
+    "speakers": [
+     "f1",
+     "f2",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "fold": 2,
+    "groups": 200,
+    "sentences": 201,
+    "recordings": 804,
+    "labels": {
+     "negative": 100,
+     "positive": 100
+    },
+    "speakers": [
+     "f1",
+     "f2",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "fold": 3,
+    "groups": 199,
+    "sentences": 199,
+    "recordings": 796,
+    "labels": {
+     "negative": 100,
+     "positive": 99
+    },
+    "speakers": [
+     "f1",
+     "f2",
+     "m1",
+     "m2"
+    ]
+   },
+   {
+    "fold": 4,
+    "groups": 199,
+    "sentences": 199,
+    "recordings": 793,
+    "labels": {
+     "negative": 99,
+     "positive": 100
+    },
+    "speakers": [
+     "f1",
+     "f2",
+     "m1",
+     "m2"
+    ]
+   }
+  ],
+  "summary": {
+   "dataset": "banglamuse",
+   "sentences": 1000,
+   "groups": 998,
+   "merged_groups": [
+    "muse_s0023 muse_s0176",
+    "muse_s0545 muse_s0546"
+   ],
+   "groups_without_recordings": [],
+   "recordings": 3996,
+   "hours": 4.08,
+   "duration_s_min_median_max": [
+    1.882,
+    3.503,
+    8.314
+   ],
+   "labels_by_group": {
+    "negative": 499,
+    "positive": 499
+   },
+   "labels_by_recording": {
+    "negative": 1999,
+    "positive": 1997
+   },
+   "majority_class_share_of_recordings": 0.5003,
+   "speakers": {
+    "f1": 1000,
+    "f2": 1000,
+    "m1": 998,
+    "m2": 998
+   },
+   "asr_dev_groups": 60,
+   "asr_dev_recordings": 244,
+   "asr_dev_labels": {
+    "negative": 30,
+    "positive": 30
+   },
+   "passed": true
+  }
+ },
+ "sib_fleurs_bn": {
+  "checks": {
+   "groups_in_more_than_one_fold": 0,
+   "groups_with_conflicting_labels": 0,
+   "strict_text_shared_across_folds": 0,
+   "primary_text_shared_across_folds": 0,
+   "token_multiset_shared_across_folds": 0,
+   "recordings_whose_fold_differs_from_group": 0,
+   "recordings_without_group": 0
+  },
+  "near_duplicates": {
+   "threshold_token_jaccard": 0.7,
+   "pairs": 0,
+   "pairs_in_different_folds": 0,
+   "pairs_with_opposite_labels": 0,
+   "note": "reported, not merged (same policy as Raihan et al. 2026)",
+   "list": []
+  },
+  "per_fold": [
+   {
+    "fold": 0,
+    "groups": 198,
+    "sentences": 198,
+    "recordings": 431,
+    "labels": {
+     "entertainment": 19,
+     "geography": 16,
+     "health": 22,
+     "politics": 29,
+     "science/technology": 50,
+     "sports": 24,
+     "travel": 38
+    },
+    "speakers": [
+     "fleurs_bn_1",
+     "fleurs_bn_2",
+     "fleurs_bn_3",
+     "fleurs_bn_4",
+     "fleurs_bn_5",
+     "fleurs_bn_6",
+     "fleurs_bn_7"
+    ]
+   },
+   {
+    "fold": 1,
+    "groups": 198,
+    "sentences": 198,
+    "recordings": 430,
+    "labels": {
+     "entertainment": 19,
+     "geography": 16,
+     "health": 22,
+     "politics": 28,
+     "science/technology": 51,
+     "sports": 23,
+     "travel": 39
+    },
+    "speakers": [
+     "fleurs_bn_1",
+     "fleurs_bn_2",
+     "fleurs_bn_3",
+     "fleurs_bn_4",
+     "fleurs_bn_5",
+     "fleurs_bn_6",
+     "fleurs_bn_7"
+    ]
+   },
+   {
+    "fold": 2,
+    "groups": 198,
+    "sentences": 198,
+    "recordings": 430,
+    "labels": {
+     "entertainment": 18,
+     "geography": 17,
+     "health": 22,
+     "politics": 28,
+     "science/technology": 50,
+     "sports": 24,
+     "travel": 39
+    },
+    "speakers": [
+     "fleurs_bn_1",
+     "fleurs_bn_2",
+     "fleurs_bn_3",
+     "fleurs_bn_4",
+     "fleurs_bn_5",
+     "fleurs_bn_6",
+     "fleurs_bn_7"
+    ]
+   },
+   {
+    "fold": 3,
+    "groups": 198,
+    "sentences": 198,
+    "recordings": 419,
+    "labels": {
+     "entertainment": 18,
+     "geography": 17,
+     "health": 21,
+     "politics": 29,
+     "science/technology": 50,
+     "sports": 24,
+     "travel": 39
+    },
+    "speakers": [
+     "fleurs_bn_1",
+     "fleurs_bn_2",
+     "fleurs_bn_3",
+     "fleurs_bn_4",
+     "fleurs_bn_5",
+     "fleurs_bn_6",
+     "fleurs_bn_7"
+    ]
+   },
+   {
+    "fold": 4,
+    "groups": 197,
+    "sentences": 197,
+    "recordings": 427,
+    "labels": {
+     "entertainment": 18,
+     "geography": 17,
+     "health": 21,
+     "politics": 29,
+     "science/technology": 50,
+     "sports": 24,
+     "travel": 38
+    },
+    "speakers": [
+     "fleurs_bn_1",
+     "fleurs_bn_2",
+     "fleurs_bn_3",
+     "fleurs_bn_4",
+     "fleurs_bn_5",
+     "fleurs_bn_6",
+     "fleurs_bn_7"
+    ]
+   }
+  ],
+  "summary": {
+   "dataset": "sib_fleurs_bn",
+   "sentences": 989,
+   "groups": 989,
+   "merged_groups": [],
+   "groups_without_recordings": [],
+   "recordings": 2137,
+   "hours": 7.74,
+   "duration_s_min_median_max": [
+    3.6,
+    12.24,
+    38.52
+   ],
+   "labels_by_group": {
+    "entertainment": 92,
+    "geography": 83,
+    "health": 108,
+    "politics": 143,
+    "science/technology": 251,
+    "sports": 119,
+    "travel": 193
+   },
+   "labels_by_recording": {
+    "entertainment": 191,
+    "geography": 187,
+    "health": 225,
+    "politics": 322,
+    "science/technology": 563,
+    "sports": 266,
+    "travel": 383
+   },
+   "majority_class_share_of_recordings": 0.2635,
+   "speakers": {
+    "fleurs_bn_1": 468,
+    "fleurs_bn_2": 447,
+    "fleurs_bn_3": 374,
+    "fleurs_bn_4": 204,
+    "fleurs_bn_5": 245,
+    "fleurs_bn_6": 234,
+    "fleurs_bn_7": 165
+   },
+   "asr_dev_groups": 60,
+   "asr_dev_recordings": 125,
+   "asr_dev_labels": {
+    "entertainment": 6,
+    "geography": 5,
+    "health": 6,
+    "politics": 9,
+    "science/technology": 15,
+    "sports": 7,
+    "travel": 12
+   },
+   "passed": true
+  }
+ }
+}

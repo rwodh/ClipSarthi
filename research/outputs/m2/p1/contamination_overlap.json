@@ -1,0 +1,25 @@
+{
+ "banglamuse": {
+  "sentences": 1000,
+  "openslr53_exact_sentence_matches": 0,
+  "openslr53_matching_sentence_ids": [],
+  "openslr53_distinct_transcripts": 109225
+ },
+ "sib_fleurs_bn": {
+  "sentences": 989,
+  "openslr53_exact_sentence_matches": 0,
+  "openslr53_matching_sentence_ids": [],
+  "openslr53_distinct_transcripts": 109225,
+  "sentences_by_fleurs_split": {
+   "dev": 71,
+   "test": 176,
+   "train": 742
+  },
+  "recordings_by_fleurs_split": {
+   "dev": 187,
+   "test": 466,
+   "train": 1484
+  }
+ },
+ "sentences_shared_between_the_two_datasets": 0
+}
