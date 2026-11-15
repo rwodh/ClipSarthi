@@ -8,7 +8,7 @@ Supported
   * Bangla or ASCII digits, optionally with valid grouping commas
     (1,000 / 12,34,567), optionally with a fused suffix (টা টি টায় টার জন)
   * Bangla number words 0-99 from a lookup table, fused hundreds (পাঁচশো),
-    হাজার লাখ কোটি শো শত, and আড়াই, দেড়, সাড়ে + n
+    হাজার লাখ লক্ষ কোটি শো শত, and আড়াই, দেড়, সাড়ে + n
   * English number words with hundred, thousand, lakh, million, crore, billion
   * digits as the coefficient of a multiplier word (১০ লাখ)
 
@@ -25,9 +25,12 @@ import unicodedata
 
 import regex
 
-PARSER_VERSION = "1.0.1"
+PARSER_VERSION = "1.0.2"
 # 1.0.1 (amendment 1): a fused counting suffix stays in the converted token,
 # NUM:<value>|<suffix>, so the number of tokens is unchanged (১৪টি -> NUM:14|টি).
+# 1.0.2 (amendment 2): লক্ষ is a multiplier (100,000) with the same rule as লাখ:
+# it is converted only after a number (কুড়ি লক্ষ -> NUM:2000000); on its own
+# (লক্ষ করুন, "notice") it stays as written and is logged as bare_multiplier.
 
 _NUKTA = {"ড়": "ড়", "ঢ়": "ঢ়", "য়": "য়"}
 
@@ -86,7 +89,8 @@ BN_UNITS = _table({
 BN_FUSED_STEMS = _table({"দু": 2})
 BN_HALVES = _table({"দেড়": 1.5, "আড়াই": 2.5})
 BN_SARE = nfc_nukta("সাড়ে")
-BN_MULT = _table({"শো": 100, "শত": 100, "হাজার": 1000, "লাখ": 100_000, "কোটি": 10_000_000})
+BN_MULT = _table({"শো": 100, "শত": 100, "হাজার": 1000, "লাখ": 100_000, "লক্ষ": 100_000,
+                  "কোটি": 10_000_000})
 BN_HUNDRED_SUFFIXES = ("শো", "শত", "শ")
 FUSED_SUFFIXES = tuple(nfc_nukta(s) for s in ("টায়", "টার", "টা", "টি", "জন"))
 

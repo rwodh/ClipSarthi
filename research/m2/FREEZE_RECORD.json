@@ -1,20 +1,20 @@
 {
  "frozen": {
-  "1.0.1": {
-   "frozen_at": "2026-11-15T16:50:01Z",
-   "note": "Amendment 1: v1.0.1 replaces v1.0.0 on the owner's decision of 2026-11-15, after the gold-gate review and before any ASR model run. Normaliser, parser and numeral test list re-frozen.",
+  "1.0.2": {
+   "frozen_at": "2026-11-15T16:57:18Z",
+   "note": "Amendment 2: v1.0.2 replaces v1.0.1 on the owner's decision of 2026-11-15, before any ASR model run. Normaliser, parser and numeral test list re-frozen.",
    "components": {
     "normaliser": {
      "file": "m2_common.py",
-     "sha256": "cb7c8cab49e40866fcfee2b4f83e39f9cad2fd79bb284682ddbc9b5e700efa1e"
+     "sha256": "819d2cfad3121577d772675972ab272094d2716af26d40ed9012a6ffb991a62a"
     },
     "parser": {
      "file": "m2_numparse.py",
-     "sha256": "f3023ea7fafa07a0b4414da356214cfd84c475267d2fb50548399b2593f1d4db"
+     "sha256": "fd16cb4780be8125b9ee06fb13d6ff27c677ea267f57149c05e71a1bec1f492d"
     },
     "numeral_test_list": {
      "file": "tests/numeral_cases.tsv",
-     "sha256": "b31f3211f8d034261184a8bb239237df99e192552c1e470e43f3db5ae0b9cfa7"
+     "sha256": "f4941864ab17aa3ae847947dfb9f3e0d1afcdeb9182f525896f8e4d04f7b2295"
     }
    }
   }
@@ -56,6 +56,38 @@
      "numeral_test_list": {
       "file": "tests/numeral_cases.tsv",
       "sha256": "03f8f5972cea9125d94898e6d0cd8f0ec73ba4c43c6e3637f28389a7061f0827"
+     }
+    }
+   }
+  },
+  {
+   "amendment": 2,
+   "made_at": "2026-11-15T16:57:18Z",
+   "replaces": "1.0.1",
+   "replaced_by": [
+    "1.0.2"
+   ],
+   "note": "Amendment 2: v1.0.2 replaces v1.0.1 on the owner's decision of 2026-11-15, before any ASR model run. Normaliser, parser and numeral test list re-frozen.",
+   "changes": [
+    "Step e: লক্ষ is parsed as lakh (100,000) with the same rule as লাখ: converted only after a number (কুড়ি লক্ষ -> NUM:2000000); on its own (লক্ষ করা, 'to notice') it stays as written and is logged as bare_multiplier, as a bare লাখ is.",
+    "নয় stays unconverted (ambiguous_word), unchanged from v1.0.0.",
+    "Numeral test list: 139 -> 152 cases (14 added: 13 for লক্ষ and 1 for the different word লক্ষ্য; the লক্ষ করুন case moved from 'not numbers' to bare_multiplier, so the net change is +13)."
+   ],
+   "previous": {
+    "frozen_at": "2026-11-15T16:50:01Z",
+    "note": "Amendment 1: v1.0.1 replaces v1.0.0 on the owner's decision of 2026-11-15, after the gold-gate review and before any ASR model run. Normaliser, parser and numeral test list re-frozen.",
+    "components": {
+     "normaliser": {
+      "file": "m2_common.py",
+      "sha256": "cb7c8cab49e40866fcfee2b4f83e39f9cad2fd79bb284682ddbc9b5e700efa1e"
+     },
+     "parser": {
+      "file": "m2_numparse.py",
+      "sha256": "f3023ea7fafa07a0b4414da356214cfd84c475267d2fb50548399b2593f1d4db"
+     },
+     "numeral_test_list": {
+      "file": "tests/numeral_cases.tsv",
+      "sha256": "b31f3211f8d034261184a8bb239237df99e192552c1e470e43f3db5ae0b9cfa7"
      }
     }
    }

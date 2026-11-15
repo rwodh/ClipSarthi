@@ -19,7 +19,7 @@ Classifiers, both kept for P3:
         pattern splits Bangla words at vowel signs (আমি -> আম).
 
 Shared settings (nothing is tuned here):
-  input text  strict view of the frozen normaliser (v1.0.1)
+  input text  strict view of the frozen normaliser (v1.0.2)
   training    one row per sentence; asr_dev groups stay in training
   testing     every recording of a held-out sentence, asr_dev groups excluded
   bootstrap   sentence groups resampled with all their recordings, 10,000 draws,

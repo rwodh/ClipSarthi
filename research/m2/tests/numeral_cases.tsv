@@ -1,5 +1,5 @@
-# Numeral test list for the frozen number parser (Phase C step e, v1.0.1).
-# v1.0.1: a fused suffix stays in the token (১৪টি -> NUM:14|টি); a suffix written as its own word stays separate (১৪ টি -> NUM:14 টি).
+# Numeral test list for the frozen number parser (Phase C step e, v1.0.2).
+# v1.0.2: লক্ষ is a multiplier like লাখ (after a number only). v1.0.1: a fused suffix stays in the token (১৪টি -> NUM:14|টি); a suffix written as its own word stays separate (১৪ টি -> NUM:14 টি).
 # Columns: input <TAB> expected primary-view output <TAB> expected unsupported reasons (comma-separated, in order).
 # A missing third column means every number span in the input is converted, or the input has none.
 # --- digits: supported
@@ -120,6 +120,20 @@ H5N1	h5n1	mixed_string
 পৌনে চার	পৌনে চার	fraction_word
 পঞ্চাশ শতাংশ	পঞ্চাশ শতাংশ	percentage
 two লাখ	two লাখ	mixed_language
+# --- লক্ষ (v1.0.2, amendment 2): lakh after a number, same rule as লাখ
+কুড়ি লক্ষ	NUM:2000000
+পাঁচ লক্ষ	NUM:500000
+৫ লক্ষ	NUM:500000
+১০ লক্ষ	NUM:1000000
+আড়াই লক্ষ	NUM:250000
+সাড়ে তিন লক্ষ	NUM:350000
+দুই কোটি পঞ্চাশ লক্ষ	NUM:25000000
+পঞ্চাশ লক্ষ টাকা	NUM:5000000 টাকা
+এক লক্ষ বিশ হাজার	NUM:120000
+লক্ষ করুন	লক্ষ করুন	bare_multiplier
+লক্ষ করা	লক্ষ করা	bare_multiplier
+লক্ষ লক্ষ গ্যালন	লক্ষ লক্ষ গ্যালন	bare_multiplier
+দুই লক্ষ দুই লক্ষ	দুই লক্ষ দুই লক্ষ	unparsable_sequence
 # --- English number words
 five	NUM:5
 Fifty	NUM:50
@@ -141,9 +155,9 @@ ten percent	ten percent	percentage
 5'ই আগস্ট	5ই আগস্ট	ordinal
 5'10	510	mixed_string
 # --- not numbers: untouched and not logged
+লক্ষ্য স্থির করুন	লক্ষ্য স্থির করুন
 একদিন তিনবার	একদিন তিনবার
 বার বার	বার বার
-লক্ষ করুন	লক্ষ করুন
 আটা কিনলাম	আটা কিনলাম
 দশক এবং বিশেষ	দশক এবং বিশেষ
 the point is	the point is

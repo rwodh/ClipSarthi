@@ -1,4 +1,4 @@
-"""Unit tests for the M2 normaliser (v1.0.1) and metrics. No models, no network."""
+"""Unit tests for the M2 normaliser (v1.0.2) and metrics. No models, no network."""
 import unicodedata
 
 import pytest
@@ -139,6 +139,23 @@ def test_apostrophes_are_deleted_and_other_punctuation_becomes_space():
         assert normalise(text, "strict") == normalise(text.replace("'", ""), "strict")
 
 
+def test_lakkho_is_lakh_only_after_a_number_and_matches_lakh():
+    # v1.0.2 (amendment 2): লক্ষ follows the same rule as লাখ.
+    for a, b in (("কুড়ি লক্ষ", "কুড়ি লাখ"), ("৫ লক্ষ", "৫ লাখ"), ("সাড়ে তিন লক্ষ", "সাড়ে তিন লাখ"),
+                 ("এক লক্ষ বিশ হাজার", "এক লাখ বিশ হাজার")):
+        assert normalise(a) == normalise(b) and normalise(a).startswith("NUM:")
+        assert pooled_error_rates([a], [b], "primary")["wer"] == 0.0
+        assert pooled_error_rates([a], [b], "strict")["wer"] > 0.0
+    assert normalise("কুড়ি লক্ষ বছর আগে") == "NUM:2000000 বছর আগে"
+    # the verb "to notice" is unchanged in both views; it is logged like a bare লাখ
+    for text in ("লক্ষ করা", "এটি লক্ষ করুন"):
+        assert normalise(text, "primary") == normalise(text, "strict")
+    _, log = normalise_with_log("এটি লক্ষ করুন")
+    assert [e["reason"] for e in log] == ["bare_multiplier"]
+    assert [e["reason"] for e in normalise_with_log("এটি লাখ করুন")[1]] == ["bare_multiplier"]
+    assert normalise("লক্ষ্য স্থির") == "লক্ষ্য স্থির"        # লক্ষ্য (aim) is a different word
+
+
 def test_bare_four_digit_numbers_in_the_year_band_are_not_unified():
     # Known cost of "never guess": 1000-2999 without a comma could be a year,
     # so it is left as written even when the other side has "1,000".
@@ -230,7 +247,7 @@ def test_length_mismatch_raises():
 
 def test_result_records_view_and_versions():
     r = pooled_error_rates(["কথা"], ["কথা"], "strict")
-    assert (r["view"], r["normaliser_version"], r["parser_version"]) == ("strict", "1.0.1", "1.0.1")
+    assert (r["view"], r["normaliser_version"], r["parser_version"]) == ("strict", "1.0.2", "1.0.2")
 
 
 # ------------------------------------------------------------ script share

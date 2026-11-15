@@ -23,9 +23,10 @@ HERE = Path(__file__).resolve().parent
 RECORD = HERE / "FREEZE_RECORD.json"
 
 # component name -> file, for the version currently in force on each track.
-# v1.0.1 replaced v1.0.0 (amendment 1, before any model run).
+# v1.0.1 replaced v1.0.0 (amendment 1) and v1.0.2 replaced v1.0.1 (amendment 2),
+# both before any model run.
 COMPONENTS = {
-    "1.0.1": {
+    "1.0.2": {
         "normaliser": "m2_common.py",
         "parser": "m2_numparse.py",
         "numeral_test_list": "tests/numeral_cases.tsv",

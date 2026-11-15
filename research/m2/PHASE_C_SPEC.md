@@ -5,14 +5,15 @@ Approved by the project owner on 15 November 2026. Versions:
 | Version | Track | Status |
 | --- | --- | --- |
 | v1.0.0 | Public datasets (SIB-Fleurs, BanglaMUSE) | Frozen on 15 November 2026; **replaced by v1.0.1** (amendment 1) the same day, before any model run. |
-| v1.0.1 | Public datasets | **Frozen, in force.** v1.0.0 plus amendment 1 (section 1a). See `FREEZE_RECORD.json`. |
+| v1.0.1 | Public datasets | Frozen the same day; **replaced by v1.0.2** (amendment 2), before any model run. |
+| v1.0.2 | Public datasets | **Frozen, in force.** v1.0.0 plus amendments 1 and 2 (sections 1a and 1b). See `FREEZE_RECORD.json`. |
 | v1.1.0 | Custom dataset | Specified below, **not implemented and not frozen**. Must be frozen before any model runs on custom data. |
 
 Any change after a freeze is a documented amendment made before running models.
 The freeze record holds a SHA-256 and a timestamp for the normaliser, the parser,
 the FIL list and the alias table; a replaced version stays in its `amendments` list.
 
-Sections 1, 1a and 3 are the owner's rules. Section 2 lists the
+Sections 1, 1a, 1b and 3 are the owner's rules. Section 2 lists the
 implementation decisions that the rules leave open; they are part of the freeze
 and are marked as the implementer's.
 
@@ -35,7 +36,7 @@ Both views are reported for the public track.
 
 **Step e, supported:**
 - Bangla or ASCII digits with valid grouping commas.
-- Bangla and English number words, including হাজার, লাখ, কোটি, শো, শত, আড়াই, দেড়, and সাড়ে + n.
+- Bangla and English number words, including হাজার, লাখ, কোটি, শো, শত, আড়াই, দেড়, and সাড়ে + n (and, from v1.0.2, লক্ষ as a spelling of লাখ).
 - Fused suffixes টা, টি, টায়, টার, জন.
 
 **Step e, unsupported:** years, phone numbers, decimals, ranges, ordinals, percentages and mixed strings.
@@ -72,10 +73,28 @@ Standalone নয়: 24 in SIB-Fleurs (12 in the clean subset), 22 meaning "is 
 2 meaning nine. Standalone লক্ষ: 3 in SIB-Fleurs (2 in the clean subset), all
 meaning lakh. None of either in BanglaMUSE.
 
-## 2. Implementation decisions (implementer's, frozen with v1.0.0, updated by amendment 1)
+## 1b. Amendment 2: v1.0.2 (owner's decision, 15 November 2026, before any model run)
+
+The owner approved parsing **লক্ষ as lakh**, only after a number and by the same rule
+as লাখ, and kept **নয় unchanged**. Rule: লক্ষ is a multiplier of 100,000 in the
+number-word table. `কুড়ি লক্ষ`, `৫ লক্ষ` and `সাড়ে তিন লক্ষ` convert, and give the
+same token as the same phrase with লাখ. On its own, as in `লক্ষ করা` ("to notice")
+or `লক্ষ করুন`, it stays as written and is logged as `bare_multiplier`, exactly as a
+bare লাখ is. লক্ষ্য ("aim") is a different word and is not touched. Words that follow
+a number are handled by the grammar of decision 8 (a run with no single reading is
+left unchanged and logged).
+
+Effect on the references (`number_audit.json`): SIB-Fleurs converted spans stay 531
+(`কুড়ি` was already converted by itself; `কুড়ি লক্ষ` is now one span, `NUM:2000000`);
+unchanged spans 189 → 190, the new one being `লক্ষ লক্ষ` (`bare_multiplier`
+13 → 14); clean subset 51 → 52 unchanged. BanglaMUSE is unchanged. Gold-gate
+predictions are identical to v1.0.1 (0 of 10,129 differ for either classifier), because
+the classifiers read the strict view, which does not use the number parser.
+
+## 2. Implementation decisions (implementer's, frozen with v1.0.0, updated by amendments 1 and 2)
 
 Code: `m2_common.py` (steps a to d, f, g, metrics) and `m2_numparse.py` (step e).
-Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases.tsv` (139 cases).
+Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases.tsv` (152 cases).
 
 1. **Step b direction.** After NFC, ড + ়, ঢ + ় and য + ় are recomposed to the single code points U+09DC, U+09DD and U+09DF. NFC alone always decomposes them. No other nukta sequence is changed.
 2. **Step d definition (v1.0.1).** Apostrophes are deleted: U+0027 `'`, U+2019 `’` (the usual typographic apostrophe) and U+02BC `ʼ`. Every other character in Unicode category P (punctuation) or S (symbol) is replaced by a space, so words separated only by punctuation are not glued together. This covers `।`, all other quote marks (including U+2018 `‘`), hyphens and dashes, brackets, `%`, and currency signs. Combining marks are never changed, so vowel signs stay attached. Because U+2019 is also a closing quote, a closing quote written with no space before the next word joins the two words; this is applied to both sides alike.
@@ -84,7 +103,7 @@ Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases
 4. **Step e runs before step d.** The parser must see grouping commas, decimal points, hyphens and percent signs to tell a supported number from an unsupported one. For a supported span the result is the same as the listed order would give. An unsupported span stays as written and then passes through steps d, f and g like any other text, so it is identical in both views.
 5. **Output of a converted span (v1.0.1).** One token, `NUM:<value>`. Integers are written in ASCII digits without separators. Half values are written with one decimal (`NUM:2.5`). A fused suffix stays in the token after a vertical bar: `১৪টি` and `চৌদ্দটি` both become `NUM:14|টি`. A suffix written as a separate word stays a separate word: `১৪ টি` becomes `NUM:14 টি`. Fused versus spaced is therefore a word-boundary difference, scored as an error in both views. A number written as several words (`দুই হাজার`) still becomes one token, which is what step e is for.
 6. **Valid grouping.** Western (`1,000`, `1,234,567`) and Indian (`1,00,000`, `12,34,567`) grouping, in one digit script. Anything else with commas is a mixed string.
-7. **Number-word tables.** Bangla 0 to 99 from a lookup table with common spelling variants (checked against an independent list); fused hundreds such as পাঁচশো, দুশো, দেড়শো; multipliers শো, শত, হাজার, লাখ, কোটি; English ones, tens, hundred, thousand, lakh, million, crore, billion. Digits may be the coefficient of a multiplier (`১০ লাখ`). লক্ষ is not in the approved list and is not parsed. বার is excluded because it also means "times".
+7. **Number-word tables.** Bangla 0 to 99 from a lookup table with common spelling variants (checked against an independent list); fused hundreds such as পাঁচশো, দুশো, দেড়শো; multipliers শো, শত, হাজার, লাখ, লক্ষ (v1.0.2), কোটি; English ones, tens, hundred, thousand, lakh, million, crore, billion. Digits may be the coefficient of a multiplier (`১০ লাখ`). বার is excluded because it also means "times".
 8. **Grammar.** A run of number words is converted only if it has exactly one reading with strictly decreasing magnitudes. Punctuation between two tokens ends a run.
 9. **How each unsupported class is recognised:**
 
@@ -104,7 +123,7 @@ Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases
 | `mixed_language` | Bangla and English number words in one run |
 | `unparsable_sequence` | A run with no single reading (`দুই তিন জন`, `nineteen seventy one`) |
 
-10. **Known costs of "never guess".** A quantity from 1000 to 2999 written without a comma is not unified with the same quantity written with a comma or in words. `একটি` becomes `NUM:1|টি` on both sides. `দুই শো` meaning "two shows" would be read as 200; this is applied to both sides alike. নয় meaning nine and লক্ষ meaning lakh are left as words (counts in `number_audit.json`).
+10. **Known costs of "never guess".** A quantity from 1000 to 2999 written without a comma is not unified with the same quantity written with a comma or in words. `একটি` becomes `NUM:1|টি` on both sides. `দুই শো` meaning "two shows" would be read as 200; this is applied to both sides alike. নয় meaning nine is left as a word (count in `number_audit.json`). A bare লক্ষ ("to notice") is logged as `bare_multiplier` like a bare লাখ, which makes the unchanged-span count slightly higher than a count of real numbers.
 11. **Idempotence.** A token that is already `NUM:<value>` or `NUM:<value>|<suffix>` passes through unchanged and is not logged.
 12. **CER details.** Both CERs count the space between words as one unit. WER is pooled: total errors divided by total reference tokens.
 

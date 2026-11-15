@@ -1,6 +1,6 @@
-"""Text normalisation and ASR metrics for ClipSarthi M2 (public track, v1.0.1).
+"""Text normalisation and ASR metrics for ClipSarthi M2 (public track, v1.0.2).
 
-Implements PHASE_C_SPEC.md, version 1.0.1 (v1.0.0 plus amendment 1). Frozen: see
+Implements PHASE_C_SPEC.md, version 1.0.2 (v1.0.0 plus amendments 1 and 2). Frozen: see
 FREEZE_RECORD.json. Any change is a documented amendment made before models are run.
 
 Steps, applied identically to references and hypotheses:
@@ -31,7 +31,7 @@ try:                                    # package import (local)
 except ImportError:                     # flat import (Kaggle input folder)
     import m2_numparse as numparse
 
-NORMALISER_VERSION = "1.0.1"
+NORMALISER_VERSION = "1.0.2"
 VIEWS = ("primary", "strict")
 NUM_PREFIX = "NUM:"
 

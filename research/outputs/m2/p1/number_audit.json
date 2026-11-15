@@ -1,6 +1,6 @@
 {
- "normaliser_version": "1.0.1",
- "parser_version": "1.0.1",
+ "normaliser_version": "1.0.2",
+ "parser_version": "1.0.2",
  "unit": "distinct reference sentence",
  "subsets": {
   "banglamuse": {
@@ -23,13 +23,13 @@
   "sib_fleurs_bn": {
    "sentences": 989,
    "converted_spans": 531,
-   "unchanged_spans": 189,
+   "unchanged_spans": 190,
    "unchanged_by_reason": {
     "year": 47,
     "mixed_string": 46,
     "year_like": 24,
     "ambiguous_word": 24,
-    "bare_multiplier": 13,
+    "bare_multiplier": 14,
     "range": 10,
     "percentage": 10,
     "decimal": 9,
@@ -47,8 +47,8 @@
      "হাজার হাজার",
      "শো",
      "শো",
-     "হাজার",
-     "হাজার হাজার"
+     "লক্ষ লক্ষ",
+     "হাজার"
     ],
     "decimal": [
      "২.৪",
@@ -224,13 +224,13 @@
   "sib_fleurs_bn/clean_subset": {
    "sentences": 247,
    "converted_spans": 129,
-   "unchanged_spans": 51,
+   "unchanged_spans": 52,
    "unchanged_by_reason": {
     "ambiguous_word": 12,
     "year": 9,
     "year_like": 8,
     "mixed_string": 8,
-    "bare_multiplier": 7,
+    "bare_multiplier": 8,
     "decimal": 2,
     "range": 2,
     "percentage": 2,
@@ -246,10 +246,10 @@
     ],
     "bare_multiplier": [
      "শো",
+     "লক্ষ লক্ষ",
      "হাজার",
      "হাজার হাজার",
-     "হাজার হাজার",
-     "শো।"
+     "হাজার হাজার"
     ],
     "decimal": [
      "২.৪",

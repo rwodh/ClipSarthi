@@ -2,7 +2,7 @@
 
 Overall: **PASSED** (decided by the char classifier on the gate sets: BanglaMUSE full and SIB-Fleurs full, primary folds). Word classifier, same rule: **passed**.
 
-Normaliser v1.0.1, strict view as classifier input.
+Normaliser v1.0.2, strict view as classifier input.
 
 | Set | Classifier | Recordings | Groups | Gold macro-F1 [95% CI] | Gold accuracy | Majority accuracy [95% CI] | Gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |

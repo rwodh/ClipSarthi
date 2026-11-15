@@ -10,8 +10,8 @@ Summarisation is out of scope. The custom dataset is a separate track
 | Step | State |
 | --- | --- |
 | P1 data freeze | Done locally, committed |
-| Normaliser v1.0.1 (public track) | Frozen; v1.0.0 replaced by amendment 1 before any model run. See `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
-| Gold gate | Passed on v1.0.1 (char and word classifiers); see `../outputs/m2/gold_gate/GOLD_GATE.md` |
+| Normaliser v1.0.2 (public track) | Frozen; v1.0.0 replaced by amendments 1 and 2 before any model run. See `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
+| Gold gate | Passed on v1.0.2 (char and word classifiers); see `../outputs/m2/gold_gate/GOLD_GATE.md` |
 | Notebook 01 on Kaggle | Not run: waiting for a Kaggle API token |
 | Normaliser v1.1.0 (custom track) | Specified, not implemented, not frozen |
 | P2 50-clip pilot | Approved; runs in a new session once the Kaggle token is in place. Spec in `HANDOFF.md` |
