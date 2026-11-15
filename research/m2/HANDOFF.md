@@ -68,7 +68,7 @@ slightly higher than a count of real numbers.
 | `18f7803` | Normaliser v1.0.0 frozen; P1 review corrections |
 | `3c8da1d` | Normaliser v1.0.1 (amendment 1); gold gate with char and word classifiers; number audit |
 | `f9fccc1` | `HANDOFF.md`, README status |
-| the commit after `f9fccc1` (`git log -1 -- research/m2/HANDOFF.md`) | Normaliser v1.0.2 (amendment 2); handoff update for P3 and the pilot defaults |
+| `6e4f705` | Normaliser v1.0.2 (amendment 2); handoff update for P3 and the pilot defaults |
 
 The branch was created from `research/h02-asr-bench`. **No merges and no push
 without the owner's approval.**
