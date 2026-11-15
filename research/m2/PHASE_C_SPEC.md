@@ -1,19 +1,20 @@
 # Phase C specification: text normalisation and scoring for M2
 
-Approved by the project owner on 15 November 2026. Two versions:
+Approved by the project owner on 15 November 2026. Versions:
 
 | Version | Track | Status |
 | --- | --- | --- |
-| v1.0.0 | Public datasets (SIB-Fleurs, BanglaMUSE) | **Frozen** on 15 November 2026, before P2. See `FREEZE_RECORD.json`. |
+| v1.0.0 | Public datasets (SIB-Fleurs, BanglaMUSE) | Frozen on 15 November 2026; **replaced by v1.0.1** (amendment 1) the same day, before any model run. |
+| v1.0.1 | Public datasets | **Frozen, in force.** v1.0.0 plus amendment 1 (section 1a). See `FREEZE_RECORD.json`. |
 | v1.1.0 | Custom dataset | Specified below, **not implemented and not frozen**. Must be frozen before any model runs on custom data. |
 
 Any change after a freeze is a documented amendment made before running models.
 The freeze record holds a SHA-256 and a timestamp for the normaliser, the parser,
-the FIL list and the alias table.
+the FIL list and the alias table; a replaced version stays in its `amendments` list.
 
-Section 1 and section 3 are the owner's rules. Section 2 lists the
-implementation decisions that the rules leave open; they are part of the v1.0.0
-freeze and are marked as the implementer's.
+Sections 1, 1a and 3 are the owner's rules. Section 2 lists the
+implementation decisions that the rules leave open; they are part of the freeze
+and are marked as the implementer's.
 
 ## 1. v1.0.0 rules (public track)
 
@@ -47,18 +48,41 @@ The parser is tested on a numeral test list before the freeze.
 normalisation with punctuation removal and no number canonicalisation, WER over
 whitespace tokens and CER over grapheme clusters. Its figures therefore correspond to
 our **strict view**, with **WER** and the **secondary (grapheme-cluster) CER**. The
-replication check compares strict-view WER with the published 0.687 and 0.276.
+replication check compares strict-view WER (published 0.687 and 0.276, tolerance
+±0.05) and strict-view grapheme CER with the paper. Everywhere else, code-point CER
+stays the main CER figure (confirmed by the owner on 15 November 2026).
 
-## 2. v1.0.0 implementation decisions (implementer's, frozen with v1.0.0)
+## 1a. Amendment 1: v1.0.1 (owner's decisions, 15 November 2026, before any model run)
+
+Reviewing the implementation decisions of v1.0.0, the owner accepted decisions 1, 3
+and 5 of the review list (step e before d; the 1000–2999 year band; নয় alone and
+লক্ষ not converted) and amended two:
+
+| Item | v1.0.0 | v1.0.1 |
+| --- | --- | --- |
+| Apostrophes (step d) | Became a space, like all punctuation (`don't` → `don t`) | **Deleted, the two sides join** (`don't` → `dont`, `দু'টি` → `দুটি`). All other punctuation still becomes a space. |
+| Fused counting suffix (step e) | Detached as its own token (`১৪টি` → `NUM:14 টি`) | **Kept in the same token**, `NUM:<value>\|<suffix>` (`১৪টি` → `NUM:14\|টি`), so the number of words does not change |
+| নয় and লক্ষ | Not converted | Still not converted; their standalone occurrences in the references are **counted and logged** (`research/outputs/m2/p1/number_audit.json`) |
+
+Effect on the references (distinct sentences, `number_audit.json`): SIB-Fleurs
+converted spans 528 → 531 and clean subset 128 → 129, because `দু'জন` and `দু'টি`
+now parse; unchanged spans stay 189, with two moving from `mixed_string` to
+`ordinal` (`5'ই`, `20'ই`). BanglaMUSE is unchanged (35 converted, 0 unchanged).
+Standalone নয়: 24 in SIB-Fleurs (12 in the clean subset), 22 meaning "is not" and
+2 meaning nine. Standalone লক্ষ: 3 in SIB-Fleurs (2 in the clean subset), all
+meaning lakh. None of either in BanglaMUSE.
+
+## 2. Implementation decisions (implementer's, frozen with v1.0.0, updated by amendment 1)
 
 Code: `m2_common.py` (steps a to d, f, g, metrics) and `m2_numparse.py` (step e).
-Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases.tsv` (134 cases).
+Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases.tsv` (139 cases).
 
 1. **Step b direction.** After NFC, ড + ়, ঢ + ় and য + ় are recomposed to the single code points U+09DC, U+09DD and U+09DF. NFC alone always decomposes them. No other nukta sequence is changed.
-2. **Step d definition.** Every character in Unicode category P (punctuation) or S (symbol) is replaced by a space, so words separated only by punctuation are not glued together. This covers `।`, all quote marks, apostrophes, hyphens and dashes, brackets, `%`, and currency signs. `don't` therefore becomes `don t`. Combining marks are never changed, so vowel signs stay attached.
+2. **Step d definition (v1.0.1).** Apostrophes are deleted: U+0027 `'`, U+2019 `’` (the usual typographic apostrophe) and U+02BC `ʼ`. Every other character in Unicode category P (punctuation) or S (symbol) is replaced by a space, so words separated only by punctuation are not glued together. This covers `।`, all other quote marks (including U+2018 `‘`), hyphens and dashes, brackets, `%`, and currency signs. Combining marks are never changed, so vowel signs stay attached. Because U+2019 is also a closing quote, a closing quote written with no space before the next word joins the two words; this is applied to both sides alike.
+   *Placement.* An apostrophe inside a word (letters on both sides, or a digit and a letter) is deleted before step e, so `দু'টি` is parsed like `দুটি` and `5'ই` is recognised as an ordinal. An apostrophe between two digits (`5'10`) is left for step d, so the parser sees it and logs a mixed string instead of reading `510`. The final text is the same as deleting every apostrophe in step d.
 3. **Step f scope.** Only Latin-script letters are lowercased.
 4. **Step e runs before step d.** The parser must see grouping commas, decimal points, hyphens and percent signs to tell a supported number from an unsupported one. For a supported span the result is the same as the listed order would give. An unsupported span stays as written and then passes through steps d, f and g like any other text, so it is identical in both views.
-5. **Output of a converted span.** One token, `NUM:<value>`. Integers are written in ASCII digits without separators. Half values are written with one decimal (`NUM:2.5`). A fused suffix is detached as its own token: `১৪টি`, `১৪ টি` and `চৌদ্দটি` all become `NUM:14 টি`.
+5. **Output of a converted span (v1.0.1).** One token, `NUM:<value>`. Integers are written in ASCII digits without separators. Half values are written with one decimal (`NUM:2.5`). A fused suffix stays in the token after a vertical bar: `১৪টি` and `চৌদ্দটি` both become `NUM:14|টি`. A suffix written as a separate word stays a separate word: `১৪ টি` becomes `NUM:14 টি`. Fused versus spaced is therefore a word-boundary difference, scored as an error in both views. A number written as several words (`দুই হাজার`) still becomes one token, which is what step e is for.
 6. **Valid grouping.** Western (`1,000`, `1,234,567`) and Indian (`1,00,000`, `12,34,567`) grouping, in one digit script. Anything else with commas is a mixed string.
 7. **Number-word tables.** Bangla 0 to 99 from a lookup table with common spelling variants (checked against an independent list); fused hundreds such as পাঁচশো, দুশো, দেড়শো; multipliers শো, শত, হাজার, লাখ, কোটি; English ones, tens, hundred, thousand, lakh, million, crore, billion. Digits may be the coefficient of a multiplier (`১০ লাখ`). লক্ষ is not in the approved list and is not parsed. বার is excluded because it also means "times".
 8. **Grammar.** A run of number words is converted only if it has exactly one reading with strictly decreasing magnitudes. Punctuation between two tokens ends a run.
@@ -80,8 +104,8 @@ Tests: `tests/test_m2_common.py`, `tests/test_numparse.py`, `tests/numeral_cases
 | `mixed_language` | Bangla and English number words in one run |
 | `unparsable_sequence` | A run with no single reading (`দুই তিন জন`, `nineteen seventy one`) |
 
-10. **Known costs of "never guess".** A quantity from 1000 to 2999 written without a comma is not unified with the same quantity written with a comma or in words. `একটি` becomes two tokens (`NUM:1 টি`) on both sides. `দুই শো` meaning "two shows" would be read as 200; this is applied to both sides alike.
-11. **Idempotence.** A token that is already `NUM:<value>` passes through unchanged and is not logged.
+10. **Known costs of "never guess".** A quantity from 1000 to 2999 written without a comma is not unified with the same quantity written with a comma or in words. `একটি` becomes `NUM:1|টি` on both sides. `দুই শো` meaning "two shows" would be read as 200; this is applied to both sides alike. নয় meaning nine and লক্ষ meaning lakh are left as words (counts in `number_audit.json`).
+11. **Idempotence.** A token that is already `NUM:<value>` or `NUM:<value>|<suffix>` passes through unchanged and is not logged.
 12. **CER details.** Both CERs count the space between words as one unit. WER is pooled: total errors divided by total reference tokens.
 
 ## 3. v1.1.0 rules (custom track; to be implemented and frozen later)

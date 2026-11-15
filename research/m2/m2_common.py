@@ -1,14 +1,16 @@
-"""Text normalisation and ASR metrics for ClipSarthi M2 (public track, v1.0.0).
+"""Text normalisation and ASR metrics for ClipSarthi M2 (public track, v1.0.1).
 
-Implements PHASE_C_SPEC.md, version 1.0.0. Frozen: see FREEZE_RECORD.json. Any
-change is a documented amendment made before models are run.
+Implements PHASE_C_SPEC.md, version 1.0.1 (v1.0.0 plus amendment 1). Frozen: see
+FREEZE_RECORD.json. Any change is a documented amendment made before models are run.
 
 Steps, applied identically to references and hypotheses:
   a  NFC
   b  consistent nukta composition (ড় ঢ় য়)
   c  remove ZWJ / ZWNJ
-  d  strip punctuation (including the danda, quotes and hyphens)
-  e  NUM canonicalisation: number spans -> NUM:<value>      (primary view only)
+  d  strip punctuation (including the danda, quotes and hyphens); apostrophes
+     are deleted (the two sides join), all other punctuation becomes a space
+  e  NUM canonicalisation: number spans -> NUM:<value>, with a fused counting
+     suffix kept in the same token (NUM:14|টি)                (primary view only)
   f  lowercase Latin
   g  collapse whitespace
 
@@ -29,23 +31,40 @@ try:                                    # package import (local)
 except ImportError:                     # flat import (Kaggle input folder)
     import m2_numparse as numparse
 
-NORMALISER_VERSION = "1.0.0"
+NORMALISER_VERSION = "1.0.1"
 VIEWS = ("primary", "strict")
 NUM_PREFIX = "NUM:"
 
 _ZW = str.maketrans("", "", "‌‍")
 _LATIN_RUN = regex.compile(r"\p{Script=Latin}+")
+# Apostrophes: U+0027 APOSTROPHE, U+2019 RIGHT SINGLE QUOTATION MARK (the usual
+# typographic apostrophe), U+02BC MODIFIER LETTER APOSTROPHE. Other quote marks,
+# including U+2018, are ordinary punctuation and become spaces.
+APOSTROPHES = "'’ʼ"
+_APOS_DELETE = str.maketrans("", "", APOSTROPHES)
+# An apostrophe inside a word, except between two digits (5'10 is not one number).
+_APOS_IN_WORD = regex.compile(
+    rf"(?<=[\p{{L}}\p{{M}}])[{APOSTROPHES}](?=[\p{{L}}\p{{M}}\p{{Nd}}])"
+    rf"|(?<=\p{{Nd}})[{APOSTROPHES}](?=[\p{{L}}\p{{M}}])")
 
 
 # ---------------------------------------------------------------- normaliser
 def _steps_abc(text: str) -> str:
-    return numparse.nfc_nukta(text).translate(_ZW)
+    """a, b, c, and the in-word part of d's apostrophe rule.
+
+    Apostrophes inside a word are deleted here, before the number parser, so
+    দু'টি is read like দুটি. Every other apostrophe is deleted in step d. The
+    text that comes out is the same as deleting all apostrophes in step d.
+    """
+    return _APOS_IN_WORD.sub("", numparse.nfc_nukta(text).translate(_ZW))
 
 
 def _steps_dfg(text: str) -> str:
-    """d: every punctuation or symbol character (Unicode P*, S*) becomes a space.
-    Combining marks are never touched, so Bangla vowel signs stay attached.
+    """d: apostrophes are deleted; every other punctuation or symbol character
+    (Unicode P*, S*) becomes a space. Combining marks are never touched, so
+    Bangla vowel signs stay attached.
     f: Latin letters are lowercased. g: whitespace is collapsed."""
+    text = text.translate(_APOS_DELETE)
     text = "".join(" " if unicodedata.category(ch)[0] in "PS" else ch for ch in text)
     text = _LATIN_RUN.sub(lambda m: m.group().lower(), text)
     return " ".join(text.split())
@@ -57,7 +76,8 @@ def normalise_with_log(text: str | None, view: str = "primary") -> tuple[str, li
     Step e runs before step d inside the primary view, because the parser has to
     see grouping commas, decimal points, hyphens and percent signs to tell a
     supported number from an unsupported one. A converted span becomes the
-    single token ``NUM:<value>``; an unsupported span stays as written and then
+    single token ``NUM:<value>`` or, with a fused counting suffix,
+    ``NUM:<value>|<suffix>``; an unsupported span stays as written and then
     goes through steps d, f and g like any other text.
     """
     if view not in VIEWS:

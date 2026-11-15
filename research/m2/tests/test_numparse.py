@@ -110,7 +110,7 @@ def test_log_records_span_and_value():
     out, log = mc.normalise_with_log("মোট ১৯,৫০০ জন এবং ২০০৯ সালে ৫০% ছাড়")
     assert out == np_.nfc_nukta("মোট NUM:19500 জন এবং ২০০৯ সালে ৫০ ছাড়")
     assert log == [
-        {"type": "converted", "span": "১৯,৫০০", "value": "19500"},
+        {"type": "converted", "span": "১৯,৫০০", "value": "19500", "suffix": ""},
         {"type": "unsupported", "reason": "year", "span": "২০০৯"},
         {"type": "unsupported", "reason": "percentage", "span": "৫০%"},
     ]

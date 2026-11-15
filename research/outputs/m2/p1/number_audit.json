@@ -1,0 +1,361 @@
+{
+ "normaliser_version": "1.0.1",
+ "parser_version": "1.0.1",
+ "unit": "distinct reference sentence",
+ "subsets": {
+  "banglamuse": {
+   "sentences": 1000,
+   "converted_spans": 35,
+   "unchanged_spans": 0,
+   "unchanged_by_reason": {},
+   "unchanged_examples": {},
+   "standalone_nay": {
+    "standalone_tokens": 0,
+    "sentences": 0,
+    "contexts": []
+   },
+   "standalone_lakkho": {
+    "standalone_tokens": 0,
+    "sentences": 0,
+    "contexts": []
+   }
+  },
+  "sib_fleurs_bn": {
+   "sentences": 989,
+   "converted_spans": 531,
+   "unchanged_spans": 189,
+   "unchanged_by_reason": {
+    "year": 47,
+    "mixed_string": 46,
+    "year_like": 24,
+    "ambiguous_word": 24,
+    "bare_multiplier": 13,
+    "range": 10,
+    "percentage": 10,
+    "decimal": 9,
+    "ordinal": 6
+   },
+   "unchanged_examples": {
+    "ambiguous_word": [
+     "নয়",
+     "নয়।",
+     "নয়",
+     "নয়",
+     "নয়),"
+    ],
+    "bare_multiplier": [
+     "হাজার হাজার",
+     "শো",
+     "শো",
+     "হাজার",
+     "হাজার হাজার"
+    ],
+    "decimal": [
+     "২.৪",
+     "৫.০",
+     "12.8",
+     "৩.৭",
+     "6.34"
+    ],
+    "mixed_string": [
+     "৮০২.১১এন",
+     "802.11a,",
+     "802.11b",
+     "802.11g",
+     "600এমবিট"
+    ],
+    "ordinal": [
+     "16ই",
+     "5ই",
+     "7ম",
+     "৮ই",
+     "৬০তম,"
+    ],
+    "percentage": [
+     "90",
+     "8",
+     "34",
+     "29",
+     "31"
+    ],
+    "range": [
+     "26-00",
+     "৭-২",
+     "6-6",
+     "(১৬৪৪-১৯১২)",
+     "(1894-1895)"
+    ],
+    "year": [
+     "1960",
+     "২০০৫",
+     "1969",
+     "2000",
+     "১৯৮৮"
+    ],
+    "year_like": [
+     "2017",
+     "1976",
+     "1977",
+     "1981",
+     "1978;"
+    ]
+   },
+   "standalone_nay": {
+    "standalone_tokens": 24,
+    "sentences": 23,
+    "contexts": [
+     {
+      "sentence_id": "sib_s1029",
+      "context": "হলেও নমুনায় ছোট পাখি নয় বরং প্রাপ্তবয়স্কদের পালকই দেখা"
+     },
+     {
+      "sentence_id": "sib_s1033",
+      "context": "আর অন্য কিছু দ্বারা নয়"
+     },
+     {
+      "sentence_id": "sib_s1158",
+      "context": "বৃহত্তর গুহাগুলির মতো স্থির নয় যা প্রায়শই স্থির তাপমাত্রা"
+     },
+     {
+      "sentence_id": "sib_s1294",
+      "context": "মারটেলি গতকাল নয় সদস্যের একটি নতুন অস্থায়ী"
+     },
+     {
+      "sentence_id": "sib_s1362",
+      "context": "তবে অন্যান্য বড় বিড়াল নয় এবং শিকারদের প্রতি এরা"
+     },
+     {
+      "sentence_id": "sib_s1365",
+      "context": "পূর্ণ কণ্ঠস্বরের গর্জনের মতো নয় বরং গরগর করা ও"
+     },
+     {
+      "sentence_id": "sib_s1504",
+      "context": "যখন সম্পূর্ণরূপে মানুষ নয় এমন প্রাণীদের দ্বারা প্রতিপালিত"
+     },
+     {
+      "sentence_id": "sib_s1589",
+      "context": "শুধুমাত্র এটিই নয় বরং পরীক্ষা নিরীক্ষা হল"
+     },
+     {
+      "sentence_id": "sib_s1731",
+      "context": "বনগুলি শুধুমাত্র ম্যানগ্রোভ জলাভূমিই নয় এগুলোর মধ্যে রয়েছে লুপ্তপ্রায়"
+     },
+     {
+      "sentence_id": "sib_s1775",
+      "context": "এটি কোনও যৌগিক বিয়ার নয় কিন্তু আনন্দদায়ক এবং সতেজকর"
+     },
+     {
+      "sentence_id": "sib_s1812",
+      "context": "জুলাই ২০২০ পর্যন্ত প্রসারিত নয় যখন অলিম্পিক গেমস হওয়ার"
+     },
+     {
+      "sentence_id": "sib_s1851",
+      "context": "একে অপরের সঙ্গে জড়িত নয় দ্বিতীয়টি খাড়া ভুখণ্ডে করতে"
+     },
+     {
+      "sentence_id": "sib_s1922",
+      "context": "বার্লিন সমুদ্রের নিকটবর্তী কোথাও নয় এবং শহরটিতে ভ্রমণের খরচ"
+     },
+     {
+      "sentence_id": "sib_s1922",
+      "context": "খরচ ক্রুজের দামের অন্তর্ভুক্ত নয়"
+     },
+     {
+      "sentence_id": "sib_s219",
+      "context": "মহিলাদের লড়াই করা উচিত নয় এটি হলো আমার মতামত"
+     },
+     {
+      "sentence_id": "sib_s368",
+      "context": "ট্রাইসেরাটোপসের দাঁত কেবলমাত্র পাতা নয় খুব শক্ত শাখা প্রশাখাযুক্ত"
+     },
+     {
+      "sentence_id": "sib_s509",
+      "context": "এটি কোনো শেখার অক্ষমতা নয় বরং শেখার ব্যাধি এটি"
+     },
+     {
+      "sentence_id": "sib_s547",
+      "context": "মূল আক্রমণকারী দলটি ট্রেনটনের নয় মাইল উত্তরে নদীটি অতিক্রম"
+     },
+     {
+      "sentence_id": "sib_s564",
+      "context": "হতাশা এবং ভয় নয় শুধুমাত্র বিপর্যয়ের প্রভাবগুলি নিয়মিত"
+     },
+     {
+      "sentence_id": "sib_s704",
+      "context": "উদ্বেগের কারণ হওয়া উচিত নয় যেহেতু পর্যটকরা প্রায়শই গাড়ি"
+     },
+     {
+      "sentence_id": "sib_s865",
+      "context": "বিরক্তিকর হলেও সেভাবে বিপজ্জনক নয়"
+     },
+     {
+      "sentence_id": "sib_s906",
+      "context": "শ্রেয় তারা কেবলমাত্র http নয় সমস্ত ইন্টারনেট ট্র্যাফিককে পুনরায়"
+     },
+     {
+      "sentence_id": "sib_s960",
+      "context": "বিমানটি কেবল একমাত্র বিকল্প নয় নিচে দেখুন"
+     },
+     {
+      "sentence_id": "sib_s989",
+      "context": "হিমবাহগুলি স্থির নয় পাহাড় থেকে নীচে প্রবহমান"
+     }
+    ]
+   },
+   "standalone_lakkho": {
+    "standalone_tokens": 3,
+    "sentences": 2,
+    "contexts": [
+     {
+      "sentence_id": "sib_s1332",
+      "context": "রুটে উড়তে এবং প্রতিবছর লক্ষ লক্ষ গ্যালন জ্বালানি সাশ্রয়"
+     },
+     {
+      "sentence_id": "sib_s1332",
+      "context": "উড়তে এবং প্রতিবছর লক্ষ লক্ষ গ্যালন জ্বালানি সাশ্রয় করতে"
+     },
+     {
+      "sentence_id": "sib_s1559",
+      "context": "হাঁটতে শুরু করল কুড়ি লক্ষ বছর আগে যখন থেকে"
+     }
+    ]
+   }
+  },
+  "sib_fleurs_bn/clean_subset": {
+   "sentences": 247,
+   "converted_spans": 129,
+   "unchanged_spans": 51,
+   "unchanged_by_reason": {
+    "ambiguous_word": 12,
+    "year": 9,
+    "year_like": 8,
+    "mixed_string": 8,
+    "bare_multiplier": 7,
+    "decimal": 2,
+    "range": 2,
+    "percentage": 2,
+    "ordinal": 1
+   },
+   "unchanged_examples": {
+    "ambiguous_word": [
+     "নয়",
+     "নয়",
+     "নয়",
+     "নয়),",
+     "নয়,"
+    ],
+    "bare_multiplier": [
+     "শো",
+     "হাজার",
+     "হাজার হাজার",
+     "হাজার হাজার",
+     "শো।"
+    ],
+    "decimal": [
+     "২.৪",
+     "৫.০"
+    ],
+    "mixed_string": [
+     "৮০২.১১এন",
+     "802.11a,",
+     "802.11b",
+     "802.11g",
+     "F1"
+    ],
+    "ordinal": [
+     "7ম"
+    ],
+    "percentage": [
+     "8",
+     "20"
+    ],
+    "range": [
+     "6-6",
+     "(১০-৬০"
+    ],
+    "year": [
+     "1960",
+     "২০০৫",
+     "2000",
+     "১৯৮৮",
+     "2007"
+    ],
+    "year_like": [
+     "1978;",
+     "1970;",
+     "1979;",
+     "1979।",
+     "1800"
+    ]
+   },
+   "standalone_nay": {
+    "standalone_tokens": 12,
+    "sentences": 11,
+    "contexts": [
+     {
+      "sentence_id": "sib_s1029",
+      "context": "হলেও নমুনায় ছোট পাখি নয় বরং প্রাপ্তবয়স্কদের পালকই দেখা"
+     },
+     {
+      "sentence_id": "sib_s1158",
+      "context": "বৃহত্তর গুহাগুলির মতো স্থির নয় যা প্রায়শই স্থির তাপমাত্রা"
+     },
+     {
+      "sentence_id": "sib_s1294",
+      "context": "মারটেলি গতকাল নয় সদস্যের একটি নতুন অস্থায়ী"
+     },
+     {
+      "sentence_id": "sib_s1362",
+      "context": "তবে অন্যান্য বড় বিড়াল নয় এবং শিকারদের প্রতি এরা"
+     },
+     {
+      "sentence_id": "sib_s1365",
+      "context": "পূর্ণ কণ্ঠস্বরের গর্জনের মতো নয় বরং গরগর করা ও"
+     },
+     {
+      "sentence_id": "sib_s1589",
+      "context": "শুধুমাত্র এটিই নয় বরং পরীক্ষা নিরীক্ষা হল"
+     },
+     {
+      "sentence_id": "sib_s1731",
+      "context": "বনগুলি শুধুমাত্র ম্যানগ্রোভ জলাভূমিই নয় এগুলোর মধ্যে রয়েছে লুপ্তপ্রায়"
+     },
+     {
+      "sentence_id": "sib_s1775",
+      "context": "এটি কোনও যৌগিক বিয়ার নয় কিন্তু আনন্দদায়ক এবং সতেজকর"
+     },
+     {
+      "sentence_id": "sib_s1812",
+      "context": "জুলাই ২০২০ পর্যন্ত প্রসারিত নয় যখন অলিম্পিক গেমস হওয়ার"
+     },
+     {
+      "sentence_id": "sib_s1851",
+      "context": "একে অপরের সঙ্গে জড়িত নয় দ্বিতীয়টি খাড়া ভুখণ্ডে করতে"
+     },
+     {
+      "sentence_id": "sib_s1922",
+      "context": "বার্লিন সমুদ্রের নিকটবর্তী কোথাও নয় এবং শহরটিতে ভ্রমণের খরচ"
+     },
+     {
+      "sentence_id": "sib_s1922",
+      "context": "খরচ ক্রুজের দামের অন্তর্ভুক্ত নয়"
+     }
+    ]
+   },
+   "standalone_lakkho": {
+    "standalone_tokens": 2,
+    "sentences": 1,
+    "contexts": [
+     {
+      "sentence_id": "sib_s1332",
+      "context": "রুটে উড়তে এবং প্রতিবছর লক্ষ লক্ষ গ্যালন জ্বালানি সাশ্রয়"
+     },
+     {
+      "sentence_id": "sib_s1332",
+      "context": "উড়তে এবং প্রতিবছর লক্ষ লক্ষ গ্যালন জ্বালানি সাশ্রয় করতে"
+     }
+    ]
+   }
+  }
+ }
+}

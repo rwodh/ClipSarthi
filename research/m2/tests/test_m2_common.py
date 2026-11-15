@@ -1,4 +1,4 @@
-"""Unit tests for the M2 normaliser (v1.0.0) and metrics. No models, no network."""
+"""Unit tests for the M2 normaliser (v1.0.1) and metrics. No models, no network."""
 import unicodedata
 
 import pytest
@@ -102,12 +102,41 @@ def test_views_differ_only_by_number_canonicalisation():
 
 
 def test_primary_unifies_digit_script_and_number_words_strict_does_not():
-    ref, hyp = ["মোট ১৪ টি বই"], ["মোট চৌদ্দটি বই"]
+    ref, hyp = ["মোট ১৪টি বই"], ["মোট চৌদ্দটি বই"]
     assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.0
     assert pooled_error_rates(ref, hyp, "strict")["wer"] > 0.0
+    ref, hyp = ["মোট ১৪ টি বই"], ["মোট চৌদ্দ টি বই"]
+    assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.0
     ref, hyp = ["১২,০০০ টাকা"], ["12000 টাকা"]
     assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.0
     assert pooled_error_rates(ref, hyp, "strict")["wer"] > 0.0
+
+
+def test_fused_suffix_stays_in_one_token_so_token_counts_do_not_change():
+    # v1.0.1: NUM:<value>|<suffix>. A fused suffix is one word in both views.
+    for text in ("১৪টি বই", "চৌদ্দটি বই", "দুজন এলেন", "নয়টায় আসবেন"):
+        assert len(normalise(text, "primary").split()) == len(normalise(text, "strict").split())
+    assert normalise("চৌদ্দটি বই") == "NUM:14|টি বই"
+    # A number of several words is still one token, by design of step e.
+    assert normalise("সাড়ে পাঁচটায় আসবেন") == mc.numparse.nfc_nukta("NUM:5.5|টায় আসবেন")
+    # Written with a space, the suffix is a separate word, as in the strict view;
+    # fused versus spaced is therefore a word-boundary difference in both views.
+    assert normalise("১৪ টি বই") == "NUM:14 টি বই"
+    assert pooled_error_rates(["১৪ টি বই"], ["১৪টি বই"], "primary")["word_errors"] == 2
+    assert pooled_error_rates(["১৪ টি বই"], ["১৪টি বই"], "strict")["word_errors"] == 2
+
+
+def test_apostrophes_are_deleted_and_other_punctuation_becomes_space():
+    assert normalise("Don't stop", "strict") == "dont stop"
+    assert normalise("হ'ল") == normalise("হ’ল") == normalise("হʼল") == "হল"
+    assert normalise("'মুক্ত বায়ু'") == normalise("মুক্ত বায়ু")
+    assert normalise("কী-বোর্ড") == "কী বোর্ড"                 # a hyphen still splits
+    assert normalise("‘কথা’") == "কথা"                       # U+2018 is a quote mark
+    # in a word, the apostrophe goes before the number parser runs
+    assert normalise("দু'টি গোল") == normalise("দুটি গোল") == "NUM:2|টি গোল"
+    # both views give the same text apart from step e
+    for text in ("দু'জন হাসপাতালে", "5'ই আগস্ট", "5'10\"", "ড্রাইভারস' চ্যাম্পিয়নশিপ"):
+        assert normalise(text, "strict") == normalise(text.replace("'", ""), "strict")
 
 
 def test_bare_four_digit_numbers_in_the_year_band_are_not_unified():
@@ -201,7 +230,7 @@ def test_length_mismatch_raises():
 
 def test_result_records_view_and_versions():
     r = pooled_error_rates(["কথা"], ["কথা"], "strict")
-    assert (r["view"], r["normaliser_version"], r["parser_version"]) == ("strict", "1.0.0", "1.0.0")
+    assert (r["view"], r["normaliser_version"], r["parser_version"]) == ("strict", "1.0.1", "1.0.1")
 
 
 # ------------------------------------------------------------ script share

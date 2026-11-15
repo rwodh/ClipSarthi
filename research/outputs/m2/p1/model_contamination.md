@@ -10,7 +10,7 @@ Checked on 15 November 2026. "Card" means the model's Hugging Face model card at
 | BanglaMUSE | BanglaMUSE itself (published December 2025). |
 | Either | Text that repeats our evaluation sentences, for example OpenSLR 53 transcripts. |
 
-Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentences, **none** matches any of the 109,251 distinct OpenSLR 53 transcripts after strict normalisation. None matches any of the 560,972 distinct Common Voice Bangla prompt sentences either. The two evaluation sets share no sentence with each other.
+Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentences, **none** matches any of the 109,242 distinct OpenSLR 53 transcripts after strict normalisation (normaliser v1.0.1). None matches any of the 560,969 distinct Common Voice Bangla prompt sentences either. The two evaluation sets share no sentence with each other.
 
 ## Model table
 
@@ -44,7 +44,7 @@ Sources: the model card, the project README (`github.com/saiful9379/BanglaASR`),
 | Model created | June 2023 |
 | FLEURS, OpenSLR 53, BanglaMUSE | None of them is named as training data. BanglaMUSE was published in December 2025, after the model. |
 
-Measured overlap with our evaluation text: Common Voice clips are readings of sentences from the project's Bangla prompt pool (`server/data/bn` in the Common Voice repository, last changed in February 2023, before the model was made). The pool has 560,972 distinct sentences after strict normalisation. **None of our 1,989 evaluation sentences is in it** (`contamination_overlap.json`). The fine-tuning text therefore cannot contain our sentences, whichever Common Voice version was used.
+Measured overlap with our evaluation text: Common Voice clips are readings of sentences from the project's Bangla prompt pool (`server/data/bn` in the Common Voice repository, last changed in February 2023, before the model was made). The pool has 560,969 distinct sentences after strict normalisation. **None of our 1,989 evaluation sentences is in it** (`contamination_overlap.json`). The fine-tuning text therefore cannot contain our sentences, whichever Common Voice version was used.
 
 ## Notes
 

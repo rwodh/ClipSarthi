@@ -1,16 +1,17 @@
-# Numeral test list for the frozen number parser (Phase C step e, v1.0.0).
+# Numeral test list for the frozen number parser (Phase C step e, v1.0.1).
+# v1.0.1: a fused suffix stays in the token (১৪টি -> NUM:14|টি); a suffix written as its own word stays separate (১৪ টি -> NUM:14 টি).
 # Columns: input <TAB> expected primary-view output <TAB> expected unsupported reasons (comma-separated, in order).
 # A missing third column means every number span in the input is converted, or the input has none.
 # --- digits: supported
 ৫	NUM:5
 5	NUM:5
 ১৪ টি	NUM:14 টি
-১৪টি	NUM:14 টি
-14টি	NUM:14 টি
-৯টার সময়	NUM:9 টার সময়
-২টায়	NUM:2 টায়
-৫জন	NUM:5 জন
-১০টা	NUM:10 টা
+১৪টি	NUM:14|টি
+14টি	NUM:14|টি
+৯টার সময়	NUM:9|টার সময়
+২টায়	NUM:2|টায়
+৫জন	NUM:5|জন
+১০টা	NUM:10|টা
 ১,০০০	NUM:1000
 1,000	NUM:1000
 ১৯,৫০০ বর্গকিলোমিটার	NUM:19500 বর্গকিলোমিটার
@@ -56,12 +57,12 @@ H5N1	h5n1	mixed_string
 ১০০এমবিট	১০০এমবিট	mixed_string
 # --- Bangla number words: supported
 পাঁচ	NUM:5
-চৌদ্দটি	NUM:14 টি
-একটি বই	NUM:1 টি বই
-দুটি	NUM:2 টি
-দুজন	NUM:2 জন
-তিনজন	NUM:3 জন
-নয়টি	NUM:9 টি
+চৌদ্দটি	NUM:14|টি
+একটি বই	NUM:1|টি বই
+দুটি	NUM:2|টি
+দুজন	NUM:2|জন
+তিনজন	NUM:3|জন
+নয়টি	NUM:9|টি
 বিশ	NUM:20
 কুড়ি	NUM:20
 পনের	NUM:15
@@ -95,7 +96,7 @@ H5N1	h5n1	mixed_string
 সাড়ে তিনশো	NUM:350
 দেড়শো	NUM:150
 আড়াইশো	NUM:250
-সাড়ে পাঁচটা	NUM:5.5 টা
+সাড়ে পাঁচটা	NUM:5.5|টা
 শূন্য	NUM:0
 বারো টা	NUM:12 টা
 পাঁচ, দশ	NUM:5 NUM:10
@@ -133,6 +134,12 @@ two crore fifty lakh	NUM:25000000
 nineteen seventy one	nineteen seventy one	unparsable_sequence
 hundred	hundred	bare_multiplier
 ten percent	ten percent	percentage
+# --- apostrophes (v1.0.1): deleted, the two sides join; inside a word this happens before the parser
+দু'টি	NUM:2|টি
+দু’জন	NUM:2|জন
+'৫০'	NUM:50
+5'ই আগস্ট	5ই আগস্ট	ordinal
+5'10	510	mixed_string
 # --- not numbers: untouched and not logged
 একদিন তিনবার	একদিন তিনবার
 বার বার	বার বার

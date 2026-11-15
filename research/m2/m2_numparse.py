@@ -25,7 +25,9 @@ import unicodedata
 
 import regex
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.0.1"
+# 1.0.1 (amendment 1): a fused counting suffix stays in the converted token,
+# NUM:<value>|<suffix>, so the number of tokens is unchanged (১৪টি -> NUM:14|টি).
 
 _NUKTA = {"ড়": "ড়", "ঢ়": "ঢ়", "য়": "য়"}
 
@@ -111,8 +113,8 @@ ORDINAL_SUFFIXES = tuple(nfc_nukta(s) for s in (
 _BN_DIGITS = "০১২৩৪৫৬৭৮৯"
 _TO_ASCII = str.maketrans(_BN_DIGITS, "0123456789")
 _ANY_DIGIT = regex.compile(r"[0-9০-৯]")
-_NUM_TOKEN = regex.compile(r"NUM:[0-9]+(?:\.5)?")
 _SUFFIX_ALT = "|".join(FUSED_SUFFIXES)
+_NUM_TOKEN = regex.compile(rf"NUM:[0-9]+(?:\.5)?(?:\|(?:{_SUFFIX_ALT}))?")
 _ORDINAL_ALT = "|".join(ORDINAL_SUFFIXES)
 
 
@@ -287,11 +289,17 @@ def _format(value) -> str | None:
     return None
 
 
+def _with_suffix(value: str, suffix: str) -> str:
+    return f"{value}|{suffix}" if suffix else value
+
+
 def canonicalise(text: str) -> tuple[list[tuple[str, str]], list[dict]]:
     """Split ``text`` (already through steps a-c) into items and a log.
 
     Items are ("text", token) for unchanged tokens and ("num", value) for a
-    converted span. A fused counting suffix follows as its own text item.
+    converted span. A fused counting suffix stays in the same item as
+    ``<value>|<suffix>`` (``১৪টি`` -> ``14|টি``); a suffix written as a separate
+    word stays a separate text item (``১৪ টি`` -> ``14``, ``টি``).
     The log has one entry per number span: converted, or unsupported + reason.
     """
     raw = text.split()
@@ -369,10 +377,9 @@ def canonicalise(text: str) -> tuple[list[tuple[str, str]], list[dict]]:
                     keep(i, i + 1, reason)
                 else:
                     value = str(tok["info"]["value"])
-                    items.append(("num", value))
-                    if tok["info"]["suffix"]:
-                        items.append(("text", tok["info"]["suffix"]))
-                    events.append({"type": "converted", "span": tok["raw"], "value": value})
+                    items.append(("num", _with_suffix(value, tok["info"]["suffix"])))
+                    events.append({"type": "converted", "span": tok["raw"], "value": value,
+                                   "suffix": tok["info"]["suffix"]})
             elif kind == "unsupported":
                 keep(i, i + 1, tok["info"]["reason"])
             elif kind == "num_token":
@@ -434,10 +441,8 @@ def canonicalise(text: str) -> tuple[list[tuple[str, str]], list[dict]]:
         if reason:
             keep(i, end, reason)
         else:
-            items.append(("num", value))
-            if suffix:
-                items.append(("text", suffix))
-            events.append({"type": "converted", "value": value,
+            items.append(("num", _with_suffix(value, suffix)))
+            events.append({"type": "converted", "value": value, "suffix": suffix,
                            "span": " ".join(t["raw"] for t in span)})
         i = end
     return items, events
