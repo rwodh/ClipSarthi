@@ -10,7 +10,7 @@ Checked on 15 November 2026. "Card" means the model's Hugging Face model card at
 | BanglaMUSE | BanglaMUSE itself (published December 2025). |
 | Either | Text that repeats our evaluation sentences, for example OpenSLR 53 transcripts. |
 
-Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentences, **none** matches any of the 109,225 distinct OpenSLR 53 transcripts after strict normalisation. The two evaluation sets share no sentence with each other.
+Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentences, **none** matches any of the 109,251 distinct OpenSLR 53 transcripts after strict normalisation. None matches any of the 560,972 distinct Common Voice Bangla prompt sentences either. The two evaluation sets share no sentence with each other.
 
 ## Model table
 
@@ -20,7 +20,7 @@ Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentenc
 | `openai/whisper-large-v3` (`06f233fe`) | 1M h weakly labelled plus 4M h pseudo-labelled by large-v2; no datasets named | Not named | Not named | Predates it | Apache-2.0 | **Unknown, cannot be ruled out.** |
 | `openai/whisper-large-v3-turbo` (`41f01f3f`) | "Training Data: No information provided"; a pruned, fine-tuned large-v3 | Not named | Not named | Predates it | MIT | **Unknown, cannot be ruled out.** |
 | `arijitx/wav2vec2-xls-r-300m-bengali` (`45ed7c70`) | Fine-tuned on OpenSLR 53 (first 95%); optional 5-gram LM from IndicCorp | No | **Yes** | Predates it | Apache-2.0 | **Flagged, usable.** Trained on OpenSLR 53, but zero sentence overlap with our sets. Use without the LM. |
-| `bangla-speech-processing/BanglaASR` (`89c3a1b9`) | Whisper-small fine-tuned on Common Voice Bangla (about 40k train clips) | No | No | Predates it | MIT | **Clean per card** (inherits the Whisper unknown). |
+| `bangla-speech-processing/BanglaASR` (`89c3a1b9`) | `openai/whisper-small` fine-tuned on Mozilla Common Voice Bangla only: 40k training clips, 7k validation clips. Details below the table. | No | No | Predates it | MIT | **Clean: zero sentence overlap measured** (inherits the Whisper unknown from its base model). |
 | `bengaliAI/tugstugi_bengaliai-asr_whisper-medium` (`da605cc1`) | **Card is empty** (licence line only) | Undocumented | Undocumented | Predates it | Apache-2.0 | **Hold.** Training data must be confirmed from the authors' competition write-up before use. |
 | `facebook/mms-1b-all` (`3d33597e`) | Card lists `google/fleurs`; fine-tuned on 1,162 languages | **Yes** | Not named | Predates it | CC BY-NC 4.0 | **Contaminated on SIB-Fleurs.** Exclude, or score only on the 653 recordings from FLEURS dev and test. Not usable in the product (non-commercial). |
 | `facebook/seamless-m4t-v2-large` (`5f8cc790`) | Not itemised on the card; FLEURS used for evaluation | Not named | Not named | Predates it | CC BY-NC 4.0 | **Unknown.** Research reference only (non-commercial). |
@@ -30,20 +30,38 @@ Measured overlap (`contamination_overlap.json`): of our 1,989 evaluation sentenc
 
 "Predates it" means the model repository was last changed before BanglaMUSE was published (December 2025), according to the last-modified date from the Hugging Face API. The latest of these is `hishab/titu_stt_bn_fastconformer` (November 2024). The one exception is `ai4bharat/indic-conformer-600m-multilingual`, last changed in October 2026.
 
+## BanglaASR Whisper-small: training data
+
+Sources: the model card, the project README (`github.com/saiful9379/BanglaASR`), and `config.json` and `trainer_state.json` in the model repository.
+
+| Item | Value |
+| --- | --- |
+| Base model | `openai/whisper-small` (244M parameters) |
+| Fine-tuning data | Mozilla Common Voice Bangla, 40k training clips and 7k validation clips. The card describes the source as "around 400 hours"; the Common Voice version is not stated. |
+| Other data | None stated |
+| Training | 12,000 steps planned; the published checkpoint is step 10,500 (about 7.4 epochs) |
+| Reported WER | 4.58% on its own Common Voice validation clips (4.55 in `trainer_state.json`). This is not comparable with our numbers. |
+| Model created | June 2023 |
+| FLEURS, OpenSLR 53, BanglaMUSE | None of them is named as training data. BanglaMUSE was published in December 2025, after the model. |
+
+Measured overlap with our evaluation text: Common Voice clips are readings of sentences from the project's Bangla prompt pool (`server/data/bn` in the Common Voice repository, last changed in February 2023, before the model was made). The pool has 560,972 distinct sentences after strict normalisation. **None of our 1,989 evaluation sentences is in it** (`contamination_overlap.json`). The fine-tuning text therefore cannot contain our sentences, whichever Common Voice version was used.
+
 ## Notes
 
 - **Whisper and FLEURS.** OpenAI's paper reports FLEURS as a zero-shot evaluation set (from memory, not from the card). That is a statement of intent, not proof that no FLEURS audio or text is in web-scale training data. All Whisper-family results on SIB-Fleurs should carry this caveat. BanglaMUSE is newer than every Whisper checkpoint, so it is the cleaner test for them.
 - **SIB-Fleurs ships its own ASR output** from Whisper large-v3 and SeamlessM4T v2. These are useful as a sanity check of our numbers, with the same caveats.
 - **Reporting rule.** Every ASR result table carries the contamination column above. For SIB-Fleurs, WER is also reported separately for recordings from FLEURS train and from FLEURS dev plus test; a model that is much better on the train part is suspect. The manifest column `fleurs_split` supports this.
 
-## Proposed P2 line-up (for approval)
+## P2 line-up (approved on 15 November 2026)
 
-| Role | Model | Why |
-| --- | --- | --- |
-| App baseline | `openai/whisper-base` | What ClipSarthi runs today |
-| Replication | `openai/whisper-large-v3` | Published BanglaMUSE WER 0.687 |
-| Replication | `arijitx/wav2vec2-xls-r-300m-bengali` | Published BanglaMUSE WER 0.276 |
-| Product candidate | `openai/whisper-large-v3-turbo` | Smaller and faster than large-v3, permissive licence |
-| Product candidate | `bangla-speech-processing/BanglaASR` | Whisper-small size, Bangla fine-tune, permissive licence |
+Run order as approved. If the GPU quota is short, large-v3 is dropped first. P2 starts with a 50-clip pilot.
+
+| Order | Model | Role | Contamination |
+| --- | --- | --- | --- |
+| 1 | `openai/whisper-base` | App baseline: what ClipSarthi runs today | Unknown, cannot be ruled out |
+| 2 | `openai/whisper-large-v3-turbo` | Product candidate | Unknown, cannot be ruled out |
+| 3 | `arijitx/wav2vec2-xls-r-300m-bengali` | Replication: published BanglaMUSE WER 0.276 | Flagged (OpenSLR 53), zero overlap measured |
+| 4 | `bangla-speech-processing/BanglaASR` | Product candidate, Whisper-small size | Clean, zero overlap measured |
+| 5 | `openai/whisper-large-v3` | Replication: published BanglaMUSE WER 0.687 | Unknown, cannot be ruled out |
 
 Held back: `tugstugi` Whisper-medium (undocumented training data). Excluded from the main results: MMS (FLEURS-trained, non-commercial).

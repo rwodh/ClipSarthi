@@ -1,119 +1,141 @@
-"""Unit tests for the M2 normaliser and metrics. No models, no network."""
-import copy
+"""Unit tests for the M2 normaliser (v1.0.0) and metrics. No models, no network."""
 import unicodedata
 
 import pytest
 
 from research.m2 import m2_common as mc
 from research.m2.m2_common import (
-    graphemes, normalise, pooled_error_rates, script_share, utterance_errors,
+    graphemes, normalise, normalise_with_log, pooled_error_rates, script_share, utterance_errors,
 )
 
-# "ami banglay kotha boli" - 4 words, 8 combining marks
+# "ami banglay kotha boli" - 4 words
 BN = "আমি বাংলায় কথা বলি"
 
 
 def _marks(s):
-    return [c for c in unicodedata.normalize("NFC", s) if unicodedata.category(c)[0] == "M"]
+    return [c for c in s if unicodedata.category(c)[0] == "M"]
 
 
-# ------------------------------------------------------------ vowel signs
-@pytest.mark.parametrize("profile", mc.PROFILES)
-def test_bangla_vowel_signs_survive(profile):
-    out = normalise(BN, profile)
-    assert out.split() == unicodedata.normalize("NFC", BN).split()
+# ---------------------------------------------------------- a: NFC, vowel signs
+@pytest.mark.parametrize("view", mc.VIEWS)
+def test_bangla_vowel_signs_survive(view):
+    out = normalise(BN, view)
     assert len(out.split()) == 4
-    assert _marks(out) == _marks(BN)
+    # every combining mark of the input is still there (the nukta of য় is
+    # folded into the precomposed letter by step b, so compare without it)
+    assert [m for m in _marks(out)] == [m for m in _marks(unicodedata.normalize("NFC", BN)) if m != "়"]
 
 
 def test_whisper_basic_normaliser_failure_is_not_reproduced():
     # Whisper's BasicTextNormalizer turns these 4 words into 6 fragments.
     assert len(normalise(BN, "strict").split()) == 4
-    for sign in ("া", "ি", "ে", "ো", "্", "ং", "ঁ", "়"):
+    for sign in ("া", "ি", "ে", "ো", "্", "ং", "ঁ"):
         word = "ক" + sign + "ক"
         assert normalise(word, "strict") == unicodedata.normalize("NFC", word)
 
 
-# -------------------------------------------------------- unicode forms
-def test_precomposed_and_decomposed_forms_are_equal():
-    assert normalise("য়") == normalise("য়")                 # yya
+def test_two_part_vowel_signs_compare_equal():
     assert normalise("কো") == normalise("কো")               # o-kar
-    assert normalise("ড়") == normalise("ড়")                 # rra
+    assert normalise("কৌ") == normalise("কৌ")               # ou-kar
 
 
-def test_zero_width_characters_are_deleted():
+# ------------------------------------------------------- b: nukta composition
+@pytest.mark.parametrize("composed,decomposed", [
+    ("ড়", "ড়"),      # ড়
+    ("ঢ়", "ঢ়"),      # ঢ়
+    ("য়", "য়"),      # য়
+])
+def test_nukta_letters_end_up_as_one_precomposed_code_point(composed, decomposed):
+    for view in mc.VIEWS:
+        assert normalise("ক" + composed + "ক", view) == "ক" + composed + "ক"
+        assert normalise("ক" + decomposed + "ক", view) == "ক" + composed + "ক"
+
+
+def test_nukta_form_does_not_change_scores():
+    ref = "বাংলায় বড় বাড়ি"
+    hyp = "বাংলায় বড় বাড়ি"
+    r = pooled_error_rates([ref], [hyp], "strict")
+    assert r["wer"] == 0.0 and r["cer"] == 0.0 and r["cer_grapheme"] == 0.0
+
+
+# -------------------------------------------------------------- c: ZWJ / ZWNJ
+def test_zwj_and_zwnj_are_removed():
     assert normalise("র‍্য") == normalise("র্য")
     assert normalise("ক‌খ") == "কখ"
-    assert normalise("﻿কথা") == "কথা"
 
 
-# ----------------------------------------------------------- base rules
-def test_punctuation_and_danda_become_spaces():
+# -------------------------------------------------------------- d: punctuation
+def test_punctuation_danda_quotes_and_hyphens_become_spaces():
     assert normalise("কথা। বলি, তুমি?") == "কথা বলি তুমি"
     assert normalise("কী-বোর্ড (এফকেপি)") == "কী বোর্ড এফকেপি"
+    assert normalise("\"কথা\" “বলি” 'তুমি'") == "কথা বলি তুমি"
+    assert normalise("কথা—বলি–তুমি") == "কথা বলি তুমি"
+    assert normalise("কথা।বলি") == "কথা বলি"          # no space in the source
+
+
+# ------------------------------------------------------- f, g: Latin, whitespace
+def test_latin_is_lowercased_and_whitespace_collapsed():
+    assert normalise("আমি Machine Learning পড়ি") == normalise("আমি machine learning পড়ি")
+    assert normalise("Open The FILE", "strict") == "open the file"
     assert normalise("  কথা \n\t বলি  ") == "কথা বলি"
 
 
-def test_latin_is_lowercased_and_apostrophes_deleted():
-    assert normalise("Don't open the FILE") == "dont open the file"
-    assert normalise("আমি Machine Learning পড়ি") == "আমি machine learning পড়ি"
-
-
 def test_idempotent_and_handles_none():
-    for p in mc.PROFILES:
-        once = normalise("কথা। 1,000 টাকা [FIL] Don't", p)
-        assert normalise(once, p) == once
-    assert normalise(None) == ""
-    assert normalise("") == ""
+    for v in mc.VIEWS:
+        once = normalise("কথা। ১,০০০ টাকা ২০০৯ সালে Don't \"বলি\"", v)
+        assert normalise(once, v) == once
+    assert normalise(None) == "" and normalise("") == ""
 
 
-def test_unknown_profile_raises():
+def test_unknown_view_raises():
     with pytest.raises(ValueError):
         normalise("x", "loose")
 
 
-# ------------------------------------------------------------- FIL removal
-@pytest.mark.parametrize("profile", mc.PROFILES)
-def test_fil_is_removed_only_as_an_exact_token(profile):
-    assert normalise("আমি [FIL] যাব", profile) == "আমি যাব"
-    assert normalise("আমি [fil] যাব <FIL>", profile) == "আমি যাব"
-    # not exact tokens: nothing is removed
-    assert normalise("open the FILE", profile) == "open the file"
-    assert normalise("ফিল করি", profile) == "ফিল করি"
-    assert normalise("x[FIL]y", profile) == "x fil y"
+# ------------------------------------------------------ e: primary versus strict
+def test_views_differ_only_by_number_canonicalisation():
+    text = "মোট ১,০০০ টাকা এবং পাঁচ জন"
+    assert normalise(text, "primary") == "মোট NUM:1000 টাকা এবং NUM:5 জন"
+    assert normalise(text, "strict") == "মোট ১ ০০০ টাকা এবং পাঁচ জন"
+    plain = "আমি বাংলায় কথা বলি।"
+    assert normalise(plain, "primary") == normalise(plain, "strict")
 
 
-def test_fil_only_utterance_becomes_empty():
-    assert normalise("[FIL]") == ""
-    assert normalise("[FIL] [FIL]", "strict") == ""
-
-
-# --------------------------------------------------- primary versus strict
-def test_number_canonicalisation_is_primary_only():
-    assert normalise("২০০৯ সালে", "primary") == normalise("2009 সালে", "primary") == "2009 সালে"
-    assert normalise("২০০৯ সালে", "strict") != normalise("2009 সালে", "strict")
-    assert normalise("1,000 টাকা", "primary") == "1000 টাকা"
-    assert normalise("1,000 টাকা", "strict") == "1 000 টাকা"
-    assert normalise("২.৫ কেজি", "primary") == "2.5 কেজি"
-    assert normalise("2.5 কেজি", "strict") == "2 5 কেজি"
-    # a full stop after a number is still punctuation
-    assert normalise("সাল 2009. পরে", "primary") == "সাল 2009 পরে"
-    # commas that are not thousands separators stay separators
-    assert normalise("1,2,3", "primary") == "1 2 3"
-
-
-def test_aliases_are_primary_only_and_whole_token():
-    spec = copy.deepcopy(mc.SPEC)
-    spec["aliases"] = {"কম্পিউটার": "computer"}
-    assert normalise("আমার কম্পিউটার", "primary", spec) == "আমার computer"
-    assert normalise("আমার কম্পিউটার", "strict", spec) == "আমার কম্পিউটার"
-    assert normalise("কম্পিউটারে", "primary", spec) == "কম্পিউটারে"
-
-
-def test_primary_wer_is_never_above_strict_for_digit_script_differences():
-    ref, hyp = ["২০০৯ সালে ১,০০০ টাকা"], ["2009 সালে 1000 টাকা"]
+def test_primary_unifies_digit_script_and_number_words_strict_does_not():
+    ref, hyp = ["মোট ১৪ টি বই"], ["মোট চৌদ্দটি বই"]
     assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.0
     assert pooled_error_rates(ref, hyp, "strict")["wer"] > 0.0
+    ref, hyp = ["১২,০০০ টাকা"], ["12000 টাকা"]
+    assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.0
+    assert pooled_error_rates(ref, hyp, "strict")["wer"] > 0.0
+
+
+def test_bare_four_digit_numbers_in_the_year_band_are_not_unified():
+    # Known cost of "never guess": 1000-2999 without a comma could be a year,
+    # so it is left as written even when the other side has "1,000".
+    r = pooled_error_rates(["১,০০০ টাকা"], ["1000 টাকা"], "primary")
+    assert r["wer"] == 0.5
+    assert r["hyp_numbers"]["unsupported_by_reason"] == {"year_like": 1}
+
+
+def test_unsupported_numbers_are_not_unified_in_either_view():
+    ref, hyp = ["২০০৯ সালে"], ["2009 সালে"]              # a year: never guessed
+    assert pooled_error_rates(ref, hyp, "primary")["wer"] == 0.5
+    assert pooled_error_rates(ref, hyp, "strict")["wer"] == 0.5
+
+
+def test_number_log_is_counted_per_side():
+    r = pooled_error_rates(["১৪ টি বই ২০০৯ সালে", "৫০% ছাড়"], ["চৌদ্দটি বই", "পঞ্চাশ শতাংশ ছাড়"])
+    assert r["ref_numbers"] == {"converted": 1, "unsupported": 2,
+                                "unsupported_by_reason": {"year": 1, "percentage": 1}}
+    assert r["hyp_numbers"] == {"converted": 1, "unsupported": 1,
+                                "unsupported_by_reason": {"percentage": 1}}
+    s = pooled_error_rates(["১৪ টি"], ["চৌদ্দটি"], "strict")
+    assert s["ref_numbers"]["converted"] == 0 and s["hyp_numbers"]["unsupported"] == 0
+
+
+def test_log_is_empty_in_strict_view():
+    assert normalise_with_log("১৪ টি", "strict") == ("১৪ টি", [])
 
 
 # ---------------------------------------------------------------- metrics
@@ -124,35 +146,52 @@ def test_one_substitution_in_four_words():
 
 
 def test_pooled_is_total_errors_over_total_words():
-    refs = ["এক দুই তিন চার", "পাঁচ"]
-    hyps = ["এক দুই তিন চার", "ছয়"]
+    refs = ["আমি ভাত খাই না", "যাও"]
+    hyps = ["আমি ভাত খাই না", "খাও"]
     r = pooled_error_rates(refs, hyps)
     assert r["word_errors"] == 1 and r["word_total"] == 5
     assert r["wer"] == pytest.approx(0.2)          # mean of per-utterance WER would be 0.5
 
 
 def test_empty_hypothesis_and_empty_reference():
-    r = pooled_error_rates(["এক দুই তিন"], [""])
-    assert r["wer"] == 1.0 and r["cer"] == 1.0 and r["word_del"] == 3
-    r = pooled_error_rates([""], ["এক দুই"])
+    r = pooled_error_rates(["আমি ভাত খাই"], [""])
+    assert r["wer"] == 1.0 and r["cer"] == 1.0 and r["cer_grapheme"] == 1.0 and r["word_del"] == 3
+    r = pooled_error_rates([""], ["আমি ভাত"])
     assert r["word_ins"] == 2 and r["word_total"] == 0 and r["wer"] == 0.0
+    assert r["char_ins"] == len("আমি ভাত")
 
 
 def test_deletion_and_insertion_counts():
-    e = utterance_errors("এক দুই তিন", "এক তিন")
+    e = utterance_errors("আমি ভাত খাই", "আমি খাই")
     assert (e["word_sub"], e["word_del"], e["word_ins"]) == (0, 1, 0)
-    e = utterance_errors("এক তিন", "এক দুই তিন")
+    e = utterance_errors("আমি খাই", "আমি ভাত খাই")
     assert (e["word_sub"], e["word_del"], e["word_ins"]) == (0, 0, 1)
 
 
-def test_cer_counts_grapheme_clusters_not_code_points():
+def test_primary_cer_is_code_points_and_secondary_is_grapheme_clusters():
     assert graphemes("কি") == ["কি"] and len("কি") == 2
     assert len(graphemes("ক্ষ")) == 1 and len("ক্ষ") == 3
     e = utterance_errors("কি", "কী")
-    assert (e["char_sub"], e["char_total"]) == (1, 1)
+    assert (e["char_sub"], e["char_total"]) == (1, 2)            # code points
+    assert (e["grapheme_sub"], e["grapheme_total"]) == (1, 1)    # clusters
+    r = pooled_error_rates(["কি"], ["কী"])
+    assert r["cer"] == 0.5 and r["cer_grapheme"] == 1.0
+
+
+def test_cer_counts_the_space_between_words():
     e = utterance_errors("কথা বলি", "কথা বল")
-    assert e["char_total"] == 5                     # ka, tha+aa, space, ba, la+i
-    assert e["char_sub"] == 1
+    assert e["char_total"] == len("কথা বলি") == 7
+    assert e["grapheme_total"] == 5                              # ka, tha+aa, space, ba, la+i
+    assert e["char_del"] + e["char_sub"] == 1
+
+
+def test_code_point_cer_matches_jiwer_directly():
+    import jiwer
+
+    ref, hyp = "আমি বাংলায় কথা বলি", "আমি বাংলা কথা বলছি"
+    r, h = normalise(ref, "strict"), normalise(hyp, "strict")
+    assert pooled_error_rates([ref], [hyp], "strict")["cer"] == pytest.approx(jiwer.cer(r, h))
+    assert pooled_error_rates([ref], [hyp], "strict")["wer"] == pytest.approx(jiwer.wer(r, h))
 
 
 def test_length_mismatch_raises():
@@ -160,11 +199,9 @@ def test_length_mismatch_raises():
         pooled_error_rates(["a"], [])
 
 
-def test_result_records_profile_version_and_spec_hash():
-    r = pooled_error_rates(["এক"], ["এক"], "strict")
-    assert r["profile"] == "strict"
-    assert r["normaliser_version"] == mc.NORMALISER_VERSION
-    assert r["spec_sha256"] == mc.SPEC_SHA256
+def test_result_records_view_and_versions():
+    r = pooled_error_rates(["কথা"], ["কথা"], "strict")
+    assert (r["view"], r["normaliser_version"], r["parser_version"]) == ("strict", "1.0.0", "1.0.0")
 
 
 # ------------------------------------------------------------ script share
@@ -181,13 +218,11 @@ def test_script_share():
     assert script_share(None)["n_letters"] == 0
 
 
-# ------------------------------------------------------------ version pin
-def test_spec_is_pinned():
-    # Changing any rule table changes this hash. Update it only together with
-    # NORMALISER_VERSION and NORMALISER.md.
-    assert mc.NORMALISER_VERSION == "0.1.0-draft"
-    assert mc.SPEC_SHA256 == mc.spec_sha256(mc.SPEC)
-    assert mc.SPEC_SHA256 == PINNED_SPEC_SHA256
+# ------------------------------------------------------------ freeze record
+def test_frozen_files_match_the_freeze_record():
+    # Fails as soon as the normaliser, the parser or the numeral test list is
+    # edited. A change needs a documented amendment:
+    #   python -m research.m2.freeze_record --write --note "..."
+    from research.m2 import freeze_record
 
-
-PINNED_SPEC_SHA256 = "9090530f9491746ee95a0406e4359fd465ae4993042bc53cba4ab0b31a7cca52"
+    assert freeze_record.verify() == []

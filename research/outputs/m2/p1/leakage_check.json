@@ -7,7 +7,9 @@
    "primary_text_shared_across_folds": 0,
    "token_multiset_shared_across_folds": 0,
    "recordings_whose_fold_differs_from_group": 0,
-   "recordings_without_group": 0
+   "recordings_without_group": 0,
+   "asr_dev_recordings_in_reported_test": 0,
+   "groups_split_between_asr_dev_and_reported_test": 0
   },
   "near_duplicates": {
    "threshold_token_jaccard": 0.7,
@@ -544,6 +546,54 @@
     "positive": 30
    },
    "passed": true
+  },
+  "asr_dev": {
+   "policy": "asr_dev groups stay in the classifier training folds; ASR decoding settings are chosen on them only; no reported test result may include them",
+   "groups": 60,
+   "recordings": 244,
+   "recordings_per_fold": {
+    "0": 68,
+    "1": 44,
+    "2": 64,
+    "3": 36,
+    "4": 32
+   },
+   "reported_test_recordings": 3752,
+   "reported_test_groups": 938,
+   "reported_test_recordings_per_fold": {
+    "0": 732,
+    "1": 759,
+    "2": 740,
+    "3": 760,
+    "4": 761
+   },
+   "asr_dev_groups_in_reported_test": 0,
+   "asr_dev_recordings_in_reported_test": 0,
+   "groups_split_between_asr_dev_and_reported_test": 0,
+   "majority_class_share_of_reported_test_recordings": 0.5003
+  },
+  "near_duplicate_sensitivity": {
+   "purpose": "one sensitivity run: sentences sharing at least 70% of their words are forced into the same fold",
+   "groups": 951,
+   "primary_groups": 998,
+   "group_sizes": {
+    "1": 916,
+    "2": 26,
+    "3": 5,
+    "4": 3,
+    "5": 1
+   },
+   "groups_with_both_labels": 6,
+   "near_duplicate_pairs_in_different_folds": 0,
+   "groups_in_more_than_one_fold": 0,
+   "sentences_per_fold": {
+    "0": 202,
+    "1": 198,
+    "2": 204,
+    "3": 197,
+    "4": 199
+   },
+   "note": "near_duplicate_pairs_in_different_folds counts pairs between different merged groups; it is zero when the merge is complete"
   }
  },
  "sib_fleurs_bn": {
@@ -554,7 +604,9 @@
    "primary_text_shared_across_folds": 0,
    "token_multiset_shared_across_folds": 0,
    "recordings_whose_fold_differs_from_group": 0,
-   "recordings_without_group": 0
+   "recordings_without_group": 0,
+   "asr_dev_recordings_in_reported_test": 0,
+   "groups_split_between_asr_dev_and_reported_test": 0
   },
   "near_duplicates": {
    "threshold_token_jaccard": 0.7,
@@ -739,6 +791,55 @@
     "travel": 12
    },
    "passed": true
+  },
+  "asr_dev": {
+   "policy": "asr_dev groups stay in the classifier training folds; ASR decoding settings are chosen on them only; no reported test result may include them",
+   "groups": 60,
+   "recordings": 125,
+   "recordings_per_fold": {
+    "0": 30,
+    "1": 19,
+    "2": 26,
+    "3": 25,
+    "4": 25
+   },
+   "reported_test_recordings": 2012,
+   "reported_test_groups": 929,
+   "reported_test_recordings_per_fold": {
+    "0": 401,
+    "1": 411,
+    "2": 404,
+    "3": 394,
+    "4": 402
+   },
+   "asr_dev_groups_in_reported_test": 0,
+   "asr_dev_recordings_in_reported_test": 0,
+   "groups_split_between_asr_dev_and_reported_test": 0,
+   "majority_class_share_of_reported_test_recordings": 0.2639
+  },
+  "clean_subset": {
+   "definition": "recordings whose sentence is in the FLEURS dev or test split (not in FLEURS train)",
+   "sentences": 247,
+   "recordings": 653,
+   "reported_test_sentences": 230,
+   "reported_test_recordings": 610,
+   "reported_test_recordings_per_fold": {
+    "0": 130,
+    "1": 142,
+    "2": 106,
+    "3": 104,
+    "4": 128
+   },
+   "reported_test_labels_by_recording": {
+    "entertainment": 51,
+    "geography": 58,
+    "health": 57,
+    "politics": 106,
+    "science/technology": 180,
+    "sports": 70,
+    "travel": 88
+   },
+   "majority_class_share_of_reported_test_recordings": 0.2951
   }
  }
 }

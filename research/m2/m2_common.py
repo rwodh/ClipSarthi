@@ -1,120 +1,83 @@
-"""Shared text normalisation and ASR metrics for ClipSarthi M2.
+"""Text normalisation and ASR metrics for ClipSarthi M2 (public track, v1.0.0).
 
-One self-contained file on purpose: the Kaggle notebooks attach this exact file,
-so local tests and Kaggle runs score with identical rules. It imports nothing
-from the app and nothing from research.eval.
+Implements PHASE_C_SPEC.md, version 1.0.0. Frozen: see FREEZE_RECORD.json. Any
+change is a documented amendment made before models are run.
 
-Two scoring profiles (see NORMALISER.md for the rules and their status):
+Steps, applied identically to references and hypotheses:
+  a  NFC
+  b  consistent nukta composition (ড় ঢ় য়)
+  c  remove ZWJ / ZWNJ
+  d  strip punctuation (including the danda, quotes and hyphens)
+  e  NUM canonicalisation: number spans -> NUM:<value>      (primary view only)
+  f  lowercase Latin
+  g  collapse whitespace
 
-  strict   base rules only
-  primary  base rules + number canonicalisation + alias mapping
+Views: ``primary`` = a-g, ``strict`` = the same without e.
 
-Filler tags are removed in both profiles, by exact token match only.
-
-Third-party imports: ``regex`` (grapheme clusters) and ``jiwer`` (alignment).
+The Kaggle notebooks attach this file and m2_numparse.py unchanged, so local
+tests and Kaggle runs score with the same rules. Nothing is imported from the
+app or from research.eval. Third-party imports: ``regex`` and ``jiwer``.
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import unicodedata
 
 import regex
 
-# --------------------------------------------------------------------- spec
-# The rule tables are data, so a rule change is a visible diff and changes
-# SPEC_SHA256 (pinned in tests/test_m2_common.py).
-#
-# STATUS: DRAFT. `fil_tokens`, `aliases` and the scope of number
-# canonicalisation must be copied from the approved Phase C document before
-# this is frozen as 1.0.0. See NORMALISER.md, "Open items".
-NORMALISER_VERSION = "0.1.0-draft"
+try:                                    # package import (local)
+    from research.m2 import m2_numparse as numparse
+except ImportError:                     # flat import (Kaggle input folder)
+    import m2_numparse as numparse
 
-SPEC: dict = {
-    "version": NORMALISER_VERSION,
-    # Tokens removed when the whole whitespace token equals one of these
-    # (compared case-insensitively, before punctuation is touched).
-    "fil_tokens": ["[FIL]", "<FIL>"],
-    # primary only: token -> canonical token, applied after the base rules.
-    "aliases": {},
-    # primary only: digits written in these scripts become ASCII digits.
-    "digit_map": {
-        "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
-        "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
-    },
-    # Deleted (not replaced by a space) so that "don't" stays one token.
-    "apostrophes": ["'", "’", "‘", "ʼ"],
-}
+NORMALISER_VERSION = "1.0.0"
+VIEWS = ("primary", "strict")
+NUM_PREFIX = "NUM:"
 
-PROFILES = ("primary", "strict")
+_ZW = str.maketrans("", "", "‌‍")
+_LATIN_RUN = regex.compile(r"\p{Script=Latin}+")
 
-
-def spec_sha256(spec: dict | None = None) -> str:
-    """Hash of the rule tables. Stored with every result that used them."""
-    blob = json.dumps(spec or SPEC, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
-
-
-SPEC_SHA256 = spec_sha256()
 
 # ---------------------------------------------------------------- normaliser
-_DIGIT_GROUP = regex.compile(r"(?<=\d),(?=\d{3}(?!\d))")  # 1,000 -> 1000
-_DECIMAL_POINT = regex.compile(r"(?<=\d)\.(?=\d)")
-_DECIMAL_SENTINEL = ""  # private-use code point; never in real text
+def _steps_abc(text: str) -> str:
+    return numparse.nfc_nukta(text).translate(_ZW)
 
 
-def _base_chars(text: str, apostrophes: frozenset[str]) -> str:
-    """Punctuation and symbols to spaces; format characters deleted.
+def _steps_dfg(text: str) -> str:
+    """d: every punctuation or symbol character (Unicode P*, S*) becomes a space.
+    Combining marks are never touched, so Bangla vowel signs stay attached.
+    f: Latin letters are lowercased. g: whitespace is collapsed."""
+    text = "".join(" " if unicodedata.category(ch)[0] in "PS" else ch for ch in text)
+    text = _LATIN_RUN.sub(lambda m: m.group().lower(), text)
+    return " ".join(text.split())
 
-    Combining marks (category M*) are never touched: Bangla vowel signs,
-    hasanta, nukta, anusvara and chandrabindu are all marks, and removing them
-    (as Whisper's BasicTextNormalizer does) splits words into fragments.
+
+def normalise_with_log(text: str | None, view: str = "primary") -> tuple[str, list[dict]]:
+    """Normalised text plus the number-parser log (empty in the strict view).
+
+    Step e runs before step d inside the primary view, because the parser has to
+    see grouping commas, decimal points, hyphens and percent signs to tell a
+    supported number from an unsupported one. A converted span becomes the
+    single token ``NUM:<value>``; an unsupported span stays as written and then
+    goes through steps d, f and g like any other text.
     """
+    if view not in VIEWS:
+        raise ValueError(f"view must be one of {VIEWS}, got {view!r}")
+    text = _steps_abc(text or "")
+    if view == "strict":
+        return _steps_dfg(text), []
+    items, events = numparse.canonicalise(text)
     out = []
-    for ch in text:
-        if ch in apostrophes:
-            continue
-        cat = unicodedata.category(ch)
-        if cat == "Cf":            # ZWJ, ZWNJ, BOM, soft hyphen
-            continue
-        if cat[0] in "PSZ" or cat == "Cc":
-            out.append(" ")
+    for kind, value in items:
+        if kind == "num":
+            out.append(NUM_PREFIX + value)
         else:
-            out.append(ch)
-    return "".join(out)
+            out.extend(_steps_dfg(value).split())
+    return " ".join(out), events
 
 
-def normalise(text: str | None, profile: str = "primary", spec: dict | None = None) -> str:
+def normalise(text: str | None, view: str = "primary") -> str:
     """Normalise one reference or hypothesis. Apply to both sides, always."""
-    if profile not in PROFILES:
-        raise ValueError(f"profile must be one of {PROFILES}, got {profile!r}")
-    spec = spec or SPEC
-    text = unicodedata.normalize("NFC", text or "")
-
-    # 1. Filler tags: exact whitespace-token match, before punctuation rules
-    #    (the tags themselves contain brackets).
-    fil = {t.casefold() for t in spec["fil_tokens"]}
-    if fil:
-        text = " ".join(t for t in text.split() if t.casefold() not in fil)
-
-    # 2. Number canonicalisation (primary only): one digit script, no
-    #    thousands separators, decimal point kept inside a number.
-    if profile == "primary":
-        text = text.translate(str.maketrans(spec["digit_map"]))
-        text = _DIGIT_GROUP.sub("", text)
-        text = _DECIMAL_POINT.sub(_DECIMAL_SENTINEL, text)
-
-    # 3. Base rules: lowercase Latin, punctuation/symbols to space.
-    text = _base_chars(text.lower(), frozenset(spec["apostrophes"]))
-    text = text.replace(_DECIMAL_SENTINEL, ".")
-    tokens = text.split()
-
-    # 4. Aliases (primary only): whole-token replacement.
-    if profile == "primary" and spec["aliases"]:
-        aliases = spec["aliases"]
-        tokens = [aliases.get(t, t) for t in tokens]
-
-    return unicodedata.normalize("NFC", " ".join(tokens))
+    return normalise_with_log(text, view)[0]
 
 
 def graphemes(text: str) -> list[str]:
@@ -123,68 +86,109 @@ def graphemes(text: str) -> list[str]:
 
 
 # -------------------------------------------------------------------- metrics
-_SPACE = "▁"  # stands for a space when scoring characters
+_SPACE = "▁"
 
 
 def _edit_counts(ref_items: list[str], hyp_items: list[str]) -> tuple[int, int, int]:
-    """(substitutions, deletions, insertions) between two token lists."""
+    """(substitutions, deletions, insertions) between two item lists, via jiwer."""
     if not ref_items:
         return 0, 0, len(hyp_items)
     if not hyp_items:
         return 0, len(ref_items), 0
     import jiwer
 
-    # Map each distinct item to a single private token so jiwer's whitespace
-    # tokenisation cannot split or merge anything.
     vocab: dict[str, str] = {}
+
     def enc(items):
         return " ".join(vocab.setdefault(i, f"t{len(vocab)}") for i in items)
+
     out = jiwer.process_words(enc(ref_items), enc(hyp_items))
     return out.substitutions, out.deletions, out.insertions
 
 
-def utterance_errors(reference: str, hypothesis: str, profile: str = "primary",
-                     spec: dict | None = None) -> dict:
+def _char_counts(ref: str, hyp: str) -> tuple[int, int, int]:
+    """Code-point edits via jiwer.process_characters (spaces between words count)."""
+    if not ref:
+        return 0, 0, len(hyp)
+    if not hyp:
+        return 0, len(ref), 0
+    import jiwer
+
+    out = jiwer.process_characters(ref, hyp)
+    return out.substitutions, out.deletions, out.insertions
+
+
+def _log_counts(events: list[dict]) -> dict:
+    out = {"converted": 0, "unsupported": 0, "unsupported_by_reason": {}}
+    for e in events:
+        if e["type"] == "converted":
+            out["converted"] += 1
+        else:
+            out["unsupported"] += 1
+            by = out["unsupported_by_reason"]
+            by[e["reason"]] = by.get(e["reason"], 0) + 1
+    return out
+
+
+def utterance_errors(reference: str, hypothesis: str, view: str = "primary") -> dict:
     """Error counts for one pair. Inputs are raw text; both sides are normalised."""
-    r = normalise(reference, profile, spec)
-    h = normalise(hypothesis, profile, spec)
-    r_w, h_w = r.split(), h.split()
-    r_c = [_SPACE if g == " " else g for g in graphemes(r)]
-    h_c = [_SPACE if g == " " else g for g in graphemes(h)]
-    ws, wd, wi = _edit_counts(r_w, h_w)
-    cs, cd, ci = _edit_counts(r_c, h_c)
+    r, r_log = normalise_with_log(reference, view)
+    h, h_log = normalise_with_log(hypothesis, view)
+    ws, wd, wi = _edit_counts(r.split(), h.split())
+    cs, cd, ci = _char_counts(r, h)
+    r_g = [_SPACE if g == " " else g for g in graphemes(r)]
+    h_g = [_SPACE if g == " " else g for g in graphemes(h)]
+    gs, gd, gi = _edit_counts(r_g, h_g)
     return {
-        "word_sub": ws, "word_del": wd, "word_ins": wi, "word_total": len(r_w),
-        "char_sub": cs, "char_del": cd, "char_ins": ci, "char_total": len(r_c),
+        "word_sub": ws, "word_del": wd, "word_ins": wi, "word_total": len(r.split()),
+        "char_sub": cs, "char_del": cd, "char_ins": ci, "char_total": len(r),
+        "grapheme_sub": gs, "grapheme_del": gd, "grapheme_ins": gi, "grapheme_total": len(r_g),
+        "ref_numbers": _log_counts(r_log), "hyp_numbers": _log_counts(h_log),
     }
 
 
-def pooled_error_rates(refs: list[str], hyps: list[str], profile: str = "primary",
-                       spec: dict | None = None) -> dict:
-    """Pooled WER and grapheme CER: total errors / total reference units.
+_COUNT_KEYS = ("word_sub", "word_del", "word_ins", "word_total",
+               "char_sub", "char_del", "char_ins", "char_total",
+               "grapheme_sub", "grapheme_del", "grapheme_ins", "grapheme_total")
 
-    WER is over whitespace tokens. CER is over extended grapheme clusters and
-    counts the space between words as one unit.
+
+def pooled_error_rates(refs: list[str], hyps: list[str], view: str = "primary") -> dict:
+    """Pooled error rates: total errors / total reference units.
+
+    wer            whitespace tokens
+    cer            code points, via jiwer (primary CER)
+    cer_grapheme   extended grapheme clusters (secondary CER)
+    Both CERs count the space between words as one unit.
+    ``ref_numbers`` / ``hyp_numbers`` count number spans converted to NUM and
+    spans left unchanged, by reason (always zero in the strict view).
     """
     if len(refs) != len(hyps):
         raise ValueError("refs and hyps must have the same length")
-    tot = dict.fromkeys(
-        ("word_sub", "word_del", "word_ins", "word_total",
-         "char_sub", "char_del", "char_ins", "char_total"), 0)
+    tot = dict.fromkeys(_COUNT_KEYS, 0)
+    numbers = {"ref_numbers": _log_counts([]), "hyp_numbers": _log_counts([])}
     for r, h in zip(refs, hyps):
-        for k, v in utterance_errors(r, h, profile, spec).items():
-            tot[k] += v
+        e = utterance_errors(r, h, view)
+        for k in _COUNT_KEYS:
+            tot[k] += e[k]
+        for side in numbers:
+            numbers[side]["converted"] += e[side]["converted"]
+            numbers[side]["unsupported"] += e[side]["unsupported"]
+            for reason, c in e[side]["unsupported_by_reason"].items():
+                by = numbers[side]["unsupported_by_reason"]
+                by[reason] = by.get(reason, 0) + c
     w_err = tot["word_sub"] + tot["word_del"] + tot["word_ins"]
     c_err = tot["char_sub"] + tot["char_del"] + tot["char_ins"]
+    g_err = tot["grapheme_sub"] + tot["grapheme_del"] + tot["grapheme_ins"]
     return {
         **tot,
-        "word_errors": w_err,
-        "char_errors": c_err,
+        "word_errors": w_err, "char_errors": c_err, "grapheme_errors": g_err,
         "wer": w_err / tot["word_total"] if tot["word_total"] else 0.0,
         "cer": c_err / tot["char_total"] if tot["char_total"] else 0.0,
-        "profile": profile,
-        "normaliser_version": (spec or SPEC)["version"],
-        "spec_sha256": spec_sha256(spec),
+        "cer_grapheme": g_err / tot["grapheme_total"] if tot["grapheme_total"] else 0.0,
+        **numbers,
+        "view": view,
+        "normaliser_version": NORMALISER_VERSION,
+        "parser_version": numparse.PARSER_VERSION,
     }
 
 

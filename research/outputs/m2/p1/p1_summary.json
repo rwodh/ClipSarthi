@@ -2,10 +2,10 @@
  "seed": "clipsarthi-m2-p1-v1",
  "n_folds": 5,
  "n_asr_dev_groups": 60,
- "normaliser_version": "0.1.0-draft",
- "normaliser_spec_sha256": "9090530f9491746ee95a0406e4359fd465ae4993042bc53cba4ab0b31a7cca52",
+ "normaliser_version": "1.0.0",
  "manifest_sha256": "125709ed3cc514d49a4f22d74c2ff9d9eb940934cb81caa2971046379ce97b71",
  "folds_sha256": "6d818bc936ed97339f394a166d46a6e3f15bed8765b0bce7a98e2c4f33a52a40",
+ "folds_neardup_sensitivity_sha256": "c74f73f612894246427533e6524b3bb120856f35909b0cb79d4146aa23800f20",
  "banglamuse": {
   "archive_sha256": "8d7ed63385ad1458f45078d10c1145e9a78221d92b98728a198123764477fee6",
   "audio_files_in_archive": 4735,

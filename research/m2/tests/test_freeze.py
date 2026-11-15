@@ -170,3 +170,27 @@ def test_near_duplicates_are_reported_but_do_not_fail_the_check():
     nd = leakage_report(sentences, [], n_folds=2)["near_duplicates"]
     assert (nd["pairs"], nd["pairs_in_different_folds"], nd["pairs_with_opposite_labels"]) == (1, 1, 1)
     assert leakage_passed(leakage_report(sentences, [], n_folds=2))
+
+
+# ------------------------------------------------- reported-test and subsets
+def test_reported_test_excludes_asr_dev_and_clean_subset_is_fleurs_dev_and_test():
+    from research.m2.freeze import is_clean_subset, is_reported_test
+
+    assert is_reported_test({"asr_dev": 0}) and is_reported_test({"asr_dev": "0"})
+    assert not is_reported_test({"asr_dev": 1}) and not is_reported_test({"asr_dev": "1"})
+    assert is_clean_subset({"dataset": "sib_fleurs_bn", "fleurs_split": "dev"})
+    assert is_clean_subset({"dataset": "sib_fleurs_bn", "fleurs_split": "test"})
+    assert not is_clean_subset({"dataset": "sib_fleurs_bn", "fleurs_split": "train"})
+    assert not is_clean_subset({"dataset": "banglamuse", "fleurs_split": ""})
+
+
+def test_near_duplicate_groups_are_connected_components():
+    from research.m2.freeze import near_duplicate_groups
+
+    sentences = [{"sentence_id": f"s{i}", "group_id": g}
+                 for i, g in enumerate(["g0", "g1", "g1", "g3", "g4", "g5"])]
+    pairs = [{"a": "s0", "b": "s1"}, {"a": "s2", "b": "s3"}]        # chains s0-s1=s2-s3
+    nd = near_duplicate_groups(sentences, pairs)
+    assert nd == {"s0": "s0", "s1": "s0", "s2": "s0", "s3": "s0", "s4": "s4", "s5": "s5"}
+    assert near_duplicate_groups(sentences, []) == {
+        "s0": "s0", "s1": "s1", "s2": "s1", "s3": "s3", "s4": "s4", "s5": "s5"}

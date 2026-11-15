@@ -1,0 +1,30 @@
+{
+ "frozen": {
+  "1.0.0": {
+   "frozen_at": "2026-11-15T14:45:08Z",
+   "note": "v1.0.0 freeze of the public-track normaliser, number parser and numeral test list, as approved in PHASE_C_SPEC.md on 2026-11-15, before any ASR model run",
+   "components": {
+    "normaliser": {
+     "file": "m2_common.py",
+     "sha256": "dc5c6c165979432bda5748e3d204c706b3b98b6374d33850e7f02c1cae76b783"
+    },
+    "parser": {
+     "file": "m2_numparse.py",
+     "sha256": "5cae5be1c9f0e06ed07fc3664b1f416e573d1fc36e5680f7a31de191bfe89ae3"
+    },
+    "numeral_test_list": {
+     "file": "tests/numeral_cases.tsv",
+     "sha256": "03f8f5972cea9125d94898e6d0cd8f0ec73ba4c43c6e3637f28389a7061f0827"
+    }
+   }
+  }
+ },
+ "pending": {
+  "1.1.0": {
+   "fil_list": "not frozen: custom track, defined in PHASE_C_SPEC.md section 3",
+   "alias_table": "not frozen: built from the custom-dataset references before any ASR run",
+   "markup_parser": "not implemented"
+  }
+ },
+ "amendments": []
+}

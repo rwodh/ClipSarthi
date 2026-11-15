@@ -1,0 +1,143 @@
+# Numeral test list for the frozen number parser (Phase C step e, v1.0.0).
+# Columns: input <TAB> expected primary-view output <TAB> expected unsupported reasons (comma-separated, in order).
+# A missing third column means every number span in the input is converted, or the input has none.
+# --- digits: supported
+৫	NUM:5
+5	NUM:5
+১৪ টি	NUM:14 টি
+১৪টি	NUM:14 টি
+14টি	NUM:14 টি
+৯টার সময়	NUM:9 টার সময়
+২টায়	NUM:2 টায়
+৫জন	NUM:5 জন
+১০টা	NUM:10 টা
+১,০০০	NUM:1000
+1,000	NUM:1000
+১৯,৫০০ বর্গকিলোমিটার	NUM:19500 বর্গকিলোমিটার
+১,০০,০০০	NUM:100000
+12,34,567	NUM:1234567
+1,234,567	NUM:1234567
+¥9,999	NUM:9999
+(৯৯৯)	NUM:999
+৫০০।	NUM:500
+~৩০০	NUM:300
+৩৫০০	NUM:3500
+১২৩৪৫	NUM:12345
+৯৯৯	NUM:999
+# --- digits: unsupported, left unchanged
+২০০৯	২০০৯	year_like
+1971	1971	year_like
+২০০৯ সালে	২০০৯ সালে	year
+৩৫০০ সালে	৩৫০০ সালে	year
+সন ১৪২৫	সন ১৪২৫	year
+২.৫	২ ৫	decimal
+3.14	3 14	decimal
+১০-১৫	১০ ১৫	range
+(2008-2010)	2008 2010	range
+৫০%	৫০	percentage
+৫০ শতাংশ	৫০ শতাংশ	percentage
+২.৫%	২ ৫	percentage
+৫ম	৫ম	ordinal
+২১শে	২১শে	ordinal
+১লা	১লা	ordinal
+21st	21st	ordinal
+২০তম	২০তম	ordinal
+০১৭১২৩৪৫৬৭৮	০১৭১২৩৪৫৬৭৮	phone_or_code
+01712345678	01712345678	phone_or_code
+০৫	০৫	phone_or_code
+১২৩৪৫৬৭	১২৩৪৫৬৭	phone_or_code
+১,২,৩	১ ২ ৩	mixed_string
+12,34	12 34	mixed_string
+কোভিড-১৯	কোভিড ১৯	mixed_string
+H5N1	h5n1	mixed_string
+১০:৩০	১০ ৩০	mixed_string
+১2	১2	mixed_string
+৩জি	৩জি	mixed_string
+১০০এমবিট	১০০এমবিট	mixed_string
+# --- Bangla number words: supported
+পাঁচ	NUM:5
+চৌদ্দটি	NUM:14 টি
+একটি বই	NUM:1 টি বই
+দুটি	NUM:2 টি
+দুজন	NUM:2 জন
+তিনজন	NUM:3 জন
+নয়টি	NUM:9 টি
+বিশ	NUM:20
+কুড়ি	NUM:20
+পনের	NUM:15
+পনেরো	NUM:15
+নিরানব্বই	NUM:99
+একশো	NUM:100
+একশ	NUM:100
+পাঁচশত	NUM:500
+পাঁচ শো	NUM:500
+পাঁচ শত	NUM:500
+দুশো	NUM:200
+উনিশশো একাত্তর	NUM:1971
+দুই হাজার নয়	NUM:2009
+এক হাজার	NUM:1000
+তিন হাজার পাঁচশো	NUM:3500
+বারো হাজার তিনশত পঁয়তাল্লিশ	NUM:12345
+এক লাখ	NUM:100000
+বারো লাখ চৌত্রিশ হাজার পাঁচশত সাতষট্টি	NUM:1234567
+দুই কোটি পঞ্চাশ লাখ	NUM:25000000
+একশো কোটি	NUM:1000000000
+১০ লাখ	NUM:1000000
+৫০০ কোটি	NUM:5000000000
+২০০০ কোটি	NUM:20000000000
+২ হাজার	NUM:2000
+দেড়	NUM:1.5
+আড়াই	NUM:2.5
+দেড় হাজার	NUM:1500
+আড়াই লাখ	NUM:250000
+সাড়ে তিন	NUM:3.5
+সাড়ে তিন হাজার	NUM:3500
+সাড়ে তিনশো	NUM:350
+দেড়শো	NUM:150
+আড়াইশো	NUM:250
+সাড়ে পাঁচটা	NUM:5.5 টা
+শূন্য	NUM:0
+বারো টা	NUM:12 টা
+পাঁচ, দশ	NUM:5 NUM:10
+তিন পয়েন্ট পেয়েছে	NUM:3 পয়েন্ট পেয়েছে
+# --- Bangla number words: unsupported, left unchanged
+ভালো নয়	ভালো নয়	ambiguous_word
+দুই হাজার, নয়	NUM:2000 নয়	ambiguous_word
+উনিশশো একাত্তর সালে	উনিশশো একাত্তর সালে	year
+হাজার হাজার মানুষ	হাজার হাজার মানুষ	bare_multiplier
+কোটি টাকা	কোটি টাকা	bare_multiplier
+শত শত	শত শত	bare_multiplier
+টক শো	টক শো	bare_multiplier
+দুই তিন জন	দুই তিন জন	unparsable_sequence
+এক লাখ দুই লাখ	এক লাখ দুই লাখ	unparsable_sequence
+সাড়ে	সাড়ে	unparsable_sequence
+শূন্য পাঁচ	শূন্য পাঁচ	unparsable_sequence
+দুই দশমিক পাঁচ	দুই দশমিক পাঁচ	decimal
+৫ দশমিক ৩	৫ দশমিক ৩	decimal
+২.৫ কোটি	২ ৫ কোটি	decimal,bare_multiplier
+সোয়া তিন	সোয়া তিন	fraction_word
+পৌনে চার	পৌনে চার	fraction_word
+পঞ্চাশ শতাংশ	পঞ্চাশ শতাংশ	percentage
+two লাখ	two লাখ	mixed_language
+# --- English number words
+five	NUM:5
+Fifty	NUM:50
+twenty one	NUM:21
+twenty-one	NUM:21
+one hundred and five	NUM:105
+two thousand nine	NUM:2009
+nineteen hundred	NUM:1900
+three million	NUM:3000000
+5 million	NUM:5000000
+two crore fifty lakh	NUM:25000000
+nineteen seventy one	nineteen seventy one	unparsable_sequence
+hundred	hundred	bare_multiplier
+ten percent	ten percent	percentage
+# --- not numbers: untouched and not logged
+একদিন তিনবার	একদিন তিনবার
+বার বার	বার বার
+লক্ষ করুন	লক্ষ করুন
+আটা কিনলাম	আটা কিনলাম
+দশক এবং বিশেষ	দশক এবং বিশেষ
+the point is	the point is
+একই একটু	একই একটু

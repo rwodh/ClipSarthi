@@ -53,6 +53,9 @@ SIB_LABELS = ["science/technology", "travel", "politics", "sports", "health",
 
 FLEURS_DIR = RAW / "fleurs_bn_in"
 OPENSLR53_TSV = RAW / "openslr53" / "utt_spk_text.tsv"
+COMMON_VOICE_BN_DIR = RAW / "common_voice_bn"
+COMMON_VOICE_BN_FILES = ("sentence-collector.txt", "wiki.bn.txt")
+COMMON_VOICE_BN_URL = "https://raw.githubusercontent.com/common-voice/common-voice/main/server/data/bn/"
 UA = {"User-Agent": "Mozilla/5.0 (research-client)"}
 
 
@@ -250,6 +253,45 @@ def leakage_passed(report: dict) -> bool:
     return all(v == 0 for v in report["checks"].values())
 
 
+def is_reported_test(row: dict) -> bool:
+    """A recording may appear in a reported test result only if its group is not
+    in asr_dev. asr_dev groups stay in classifier training folds, but ASR decoding
+    settings are chosen on them, so no reported number may include them."""
+    return int(row["asr_dev"]) == 0
+
+
+def is_clean_subset(row: dict) -> bool:
+    """SIB-Fleurs recordings whose sentence is in the FLEURS dev or test split,
+    i.e. not in FLEURS train, which several ASR models were trained on."""
+    return row["dataset"] == "sib_fleurs_bn" and row["fleurs_split"] in ("dev", "test")
+
+
+def near_duplicate_groups(sentences: list[dict], pairs: list[dict]) -> dict[str, str]:
+    """sentence_id -> group id when near-duplicate pairs are merged as well.
+
+    Connected components over the primary groups plus the listed pairs, named
+    after the smallest sentence_id in the component."""
+    parent = {s["sentence_id"]: s["sentence_id"] for s in sentences}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+
+    first_in_group = {}
+    for s in sentences:
+        union(s["sentence_id"], first_in_group.setdefault(s["group_id"], s["sentence_id"]))
+    for p in pairs:
+        union(p["a"], p["b"])
+    return {sid: find(sid) for sid in parent}
+
+
 # ====================================================================== I/O
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -353,6 +395,14 @@ def fetch_missing() -> None:
                       FLEURS_DIR / f"{s}.tsv")
     if not OPENSLR53_TSV.exists():
         _download("https://openslr.org/resources/53/utt_spk_text.tsv", OPENSLR53_TSV)
+    for f in COMMON_VOICE_BN_FILES:
+        if not (COMMON_VOICE_BN_DIR / f).exists():
+            _download(COMMON_VOICE_BN_URL + f, COMMON_VOICE_BN_DIR / f)
+
+
+def write_json(path: Path, obj) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
@@ -505,6 +555,8 @@ MANIFEST_FIELDS = ["recording_id", "dataset", "group_id", "sentence_id", "speake
                    "orig_split", "fleurs_split", "source_path", "source_sha256", "reference"]
 FOLD_FIELDS = ["dataset", "group_id", "label", "fold", "asr_dev", "n_sentences", "n_recordings",
                "sentence_ids"]
+SENSITIVITY_FIELDS = ["dataset", "sentence_id", "label", "group_id", "fold", "neardup_group_id",
+                      "neardup_fold"]
 ACTION_FIELDS = ["name", "action", "reason", "sentence_no", "speaker", "copy", "content", "bytes", "sha256"]
 
 
@@ -555,7 +607,84 @@ def finish_dataset(name: str, built: dict) -> dict:
         "asr_dev_labels": dict(sorted(collections.Counter(l for g, l in groups if g in dev).items())),
         "passed": leakage_passed(report),
     }
-    return {"fold_rows": fold_rows, "report": report}
+
+    # asr_dev: allowed in classifier training, never in a reported test result
+    reported = [r for r in recordings if is_reported_test(r)]
+    report["asr_dev"] = {
+        "policy": ("asr_dev groups stay in the classifier training folds; ASR decoding settings are "
+                   "chosen on them only; no reported test result may include them"),
+        "groups": len(dev),
+        "recordings": len(recordings) - len(reported),
+        "recordings_per_fold": dict(sorted(collections.Counter(
+            str(r["fold"]) for r in recordings if not is_reported_test(r)).items())),
+        "reported_test_recordings": len(reported),
+        "reported_test_groups": len({r["group_id"] for r in reported}),
+        "reported_test_recordings_per_fold": dict(sorted(collections.Counter(
+            str(r["fold"]) for r in reported).items())),
+        "asr_dev_groups_in_reported_test": len({r["group_id"] for r in reported} & dev),
+        "asr_dev_recordings_in_reported_test": sum(1 for r in reported if r["group_id"] in dev),
+        "groups_split_between_asr_dev_and_reported_test": len(
+            {r["group_id"] for r in reported} & {r["group_id"] for r in recordings if not is_reported_test(r)}),
+    }
+    report["checks"]["asr_dev_recordings_in_reported_test"] = report["asr_dev"]["asr_dev_recordings_in_reported_test"]
+    report["checks"]["groups_split_between_asr_dev_and_reported_test"] = (
+        report["asr_dev"]["groups_split_between_asr_dev_and_reported_test"])
+    report["summary"]["passed"] = leakage_passed(report)
+
+    # clean subset (SIB-Fleurs only): FLEURS dev + test sentences
+    clean = [r for r in recordings if is_clean_subset(r)]
+    if clean:
+        clean_reported = [r for r in clean if is_reported_test(r)]
+        report["clean_subset"] = {
+            "definition": "recordings whose sentence is in the FLEURS dev or test split (not in FLEURS train)",
+            "sentences": len({r["sentence_id"] for r in clean}),
+            "recordings": len(clean),
+            "reported_test_sentences": len({r["sentence_id"] for r in clean_reported}),
+            "reported_test_recordings": len(clean_reported),
+            "reported_test_recordings_per_fold": dict(sorted(collections.Counter(
+                str(r["fold"]) for r in clean_reported).items())),
+            "reported_test_labels_by_recording": dict(sorted(collections.Counter(
+                r["label"] for r in clean_reported).items())),
+            "majority_class_share_of_reported_test_recordings": round(
+                max(collections.Counter(r["label"] for r in clean_reported).values()) / len(clean_reported), 4),
+        }
+    full_reported = collections.Counter(r["label"] for r in reported)
+    report["asr_dev"]["majority_class_share_of_reported_test_recordings"] = round(
+        max(full_reported.values()) / len(reported), 4)
+
+    # sensitivity grouping: near-duplicate pairs merged into one group
+    sens_rows = []
+    pairs = report["near_duplicates"]["list"]
+    if pairs:
+        nd = near_duplicate_groups(sentences, pairs)
+        nd_gid = {sid: g.replace("_s", "_n", 1) for sid, g in nd.items()}
+        first_label = {}
+        for s in sorted(sentences, key=lambda s: s["sentence_id"]):
+            first_label.setdefault(nd_gid[s["sentence_id"]], s["label"])
+        nd_folds = assign_folds(sorted(first_label.items()), name + ":neardup")
+        nd_sentences = [{**s, "group_id": nd_gid[s["sentence_id"]], "fold": nd_folds[nd_gid[s["sentence_id"]]]}
+                        for s in sentences]
+        nd_report = leakage_report(nd_sentences, [])
+        sizes = collections.Counter(nd_gid.values())
+        report["near_duplicate_sensitivity"] = {
+            "purpose": ("one sensitivity run: sentences sharing at least "
+                        f"{NEAR_DUP_JACCARD:.0%} of their words are forced into the same fold"),
+            "groups": len(first_label),
+            "primary_groups": len(groups),
+            "group_sizes": dict(sorted(collections.Counter(str(v) for v in sizes.values()).items())),
+            "groups_with_both_labels": nd_report["checks"]["groups_with_conflicting_labels"],
+            "near_duplicate_pairs_in_different_folds": nd_report["near_duplicates"]["pairs_in_different_folds"],
+            "groups_in_more_than_one_fold": nd_report["checks"]["groups_in_more_than_one_fold"],
+            "sentences_per_fold": {str(f["fold"]): f["sentences"] for f in nd_report["per_fold"]},
+            "note": ("near_duplicate_pairs_in_different_folds counts pairs between different merged "
+                     "groups; it is zero when the merge is complete"),
+        }
+        for s in sorted(sentences, key=lambda s: s["sentence_id"]):
+            sens_rows.append({"dataset": name, "sentence_id": s["sentence_id"], "label": s["label"],
+                              "group_id": s["group_id"], "fold": s["fold"],
+                              "neardup_group_id": nd_gid[s["sentence_id"]],
+                              "neardup_fold": nd_folds[nd_gid[s["sentence_id"]]]})
+    return {"fold_rows": fold_rows, "report": report, "sensitivity_rows": sens_rows}
 
 
 def contamination_overlap(datasets: dict) -> dict:
@@ -568,6 +697,15 @@ def contamination_overlap(datasets: dict) -> dict:
             parts = line.split("\t")
             if len(parts) == 3:
                 slr.add(mc.normalise(parts[2], "strict"))
+    # Common Voice Bangla prompt pool: every sentence that could have been read
+    # for Common Voice, a superset of any model's Common Voice training text.
+    cv = None
+    if all((COMMON_VOICE_BN_DIR / f).exists() for f in COMMON_VOICE_BN_FILES):
+        cv = set()
+        for f in COMMON_VOICE_BN_FILES:
+            with (COMMON_VOICE_BN_DIR / f).open(encoding="utf-8") as fh:
+                for line in fh:
+                    cv.add(mc.normalise(line, "strict"))
     for name, built in datasets.items():
         sents = built["sentences"]
         entry = {"sentences": len(sents)}
@@ -576,6 +714,11 @@ def contamination_overlap(datasets: dict) -> dict:
             entry["openslr53_exact_sentence_matches"] = len(hits)
             entry["openslr53_matching_sentence_ids"] = hits
             entry["openslr53_distinct_transcripts"] = len(slr)
+        if cv is not None:
+            hits = [s["sentence_id"] for s in sents if mc.normalise(s["text"], "strict") in cv]
+            entry["common_voice_bn_exact_sentence_matches"] = len(hits)
+            entry["common_voice_bn_matching_sentence_ids"] = hits
+            entry["common_voice_bn_distinct_prompt_sentences"] = len(cv)
         if name == "sib_fleurs_bn":
             by_sent = collections.defaultdict(set)
             for r in built["recordings"]:
@@ -599,11 +742,12 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
 
     datasets = {"banglamuse": build_banglamuse(), "sib_fleurs_bn": build_sib()}
-    manifest, fold_rows, leakage = [], [], {}
+    manifest, fold_rows, sens_rows, leakage = [], [], [], {}
     for name, built in datasets.items():
         done = finish_dataset(name, built)
         manifest += built["recordings"]
         fold_rows += done["fold_rows"]
+        sens_rows += done["sensitivity_rows"]
         leakage[name] = done["report"]
 
     ids = [r["recording_id"] for r in manifest]
@@ -612,20 +756,20 @@ def main(argv=None) -> int:
 
     write_csv(OUT / "manifest.csv", sorted(manifest, key=lambda r: r["recording_id"]), MANIFEST_FIELDS)
     write_csv(OUT / "folds.csv", fold_rows, FOLD_FIELDS)
+    write_csv(OUT / "folds_neardup_sensitivity.csv", sens_rows, SENSITIVITY_FIELDS)
     write_csv(OUT / "banglamuse_file_actions.csv", datasets["banglamuse"]["actions"], ACTION_FIELDS)
     meta = {
         "seed": SEED, "n_folds": N_FOLDS, "n_asr_dev_groups": N_ASR_DEV_GROUPS,
-        "normaliser_version": mc.NORMALISER_VERSION, "normaliser_spec_sha256": mc.SPEC_SHA256,
+        "normaliser_version": mc.NORMALISER_VERSION,
         "manifest_sha256": sha256_file(OUT / "manifest.csv"),
         "folds_sha256": sha256_file(OUT / "folds.csv"),
+        "folds_neardup_sensitivity_sha256": sha256_file(OUT / "folds_neardup_sensitivity.csv"),
         "banglamuse": datasets["banglamuse"]["stats"],
         "sib_fleurs_bn": datasets["sib_fleurs_bn"]["stats"],
     }
-    dump = dict(ensure_ascii=False, indent=1)
-    (OUT / "leakage_check.json").write_text(json.dumps(leakage, **dump), encoding="utf-8")
-    (OUT / "p1_summary.json").write_text(json.dumps(meta, **dump), encoding="utf-8")
-    (OUT / "contamination_overlap.json").write_text(
-        json.dumps(contamination_overlap(datasets), **dump), encoding="utf-8")
+    write_json(OUT / "leakage_check.json", leakage)
+    write_json(OUT / "p1_summary.json", meta)
+    write_json(OUT / "contamination_overlap.json", contamination_overlap(datasets))
 
     for name, rep in leakage.items():
         s = rep["summary"]
