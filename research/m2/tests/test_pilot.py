@@ -372,9 +372,10 @@ def test_extract_clips_takes_only_the_pilot_members_and_checks_length(tmp_path):
 
 # --------------------------------------------------------------- report
 def _summary_inputs():
-    manifest = [{"recording_id": "m1", "dataset": "banglamuse", "reference": "আমি ভাত খাই"},
-                {"recording_id": "m2", "dataset": "banglamuse", "reference": "সে বাড়ি যায়"},
-                {"recording_id": "s1", "dataset": "sib_fleurs_bn", "reference": "১৪টি বই আছে"}]
+    manifest = [{"recording_id": "m1", "dataset": "banglamuse", "fleurs_split": "", "reference": "আমি ভাত খাই"},
+                {"recording_id": "m2", "dataset": "banglamuse", "fleurs_split": "", "reference": "সে বাড়ি যায়"},
+                {"recording_id": "s1", "dataset": "sib_fleurs_bn", "fleurs_split": "test", "reference": "১৪টি বই আছে"},
+                {"recording_id": "s2", "dataset": "sib_fleurs_bn", "fleurs_split": "train", "reference": "সে বই পড়ে"}]
     spec = [{"id": "mod", "family": "whisper", "contamination": "Clean", "configs": {"greedy": {}, "beam5": {}}}]
     results = [
         {"model": "mod", "config": "greedy", "recording_id": "m1", "dataset": "banglamuse",
@@ -383,6 +384,8 @@ def _summary_inputs():
          "hypothesis": "সে বাড়ি", "seconds": 3.0, "audio_seconds": 4.0},
         {"model": "mod", "config": "greedy", "recording_id": "s1", "dataset": "sib_fleurs_bn",
          "hypothesis": "chaudo boi", "seconds": 2.0, "audio_seconds": 8.0},
+        {"model": "mod", "config": "greedy", "recording_id": "s2", "dataset": "sib_fleurs_bn",
+         "hypothesis": "সে বই পড়ে", "seconds": 2.0, "audio_seconds": 8.0},
     ]
     meta = [{"model": "mod", "config": "greedy", "run_id": "r1", "peak_vram_bytes": 2_000_000_000, "load_seconds": 5.0},
             {"model": "mod", "config": "greedy", "run_id": "r2", "peak_vram_bytes": 3_000_000_000, "load_seconds": 4.0}]
@@ -392,17 +395,20 @@ def _summary_inputs():
 def test_summarise_uses_the_frozen_scorer_and_reports_speed_memory_and_script():
     results, meta, manifest, spec = _summary_inputs()
     (row,) = pilot.summarise(results, meta, manifest, spec)                  # beam5 has no results: no row
-    assert (row["model"], row["config"], row["clips"]) == ("mod", "greedy", 3)
+    assert (row["model"], row["config"], row["clips"]) == ("mod", "greedy", 4)
     assert row["seconds_per_clip_mean"] == pytest.approx(2.0) and row["seconds_per_clip_median"] == 2.0
-    assert row["real_time_factor"] == pytest.approx(6.0 / 16.0)
+    assert row["real_time_factor"] == pytest.approx(8.0 / 24.0)
     assert row["peak_vram_bytes"] == 3_000_000_000 and row["load_seconds"] == pytest.approx(9.0)
     muse = row["scopes"]["banglamuse"]
     assert muse["strict"]["wer"] == pytest.approx(1 / 6)                     # one word deleted of six
     assert muse["primary"]["wer"] == muse["strict"]["wer"]                   # no numbers in these two
     sib = row["scopes"]["sib_fleurs_bn"]
-    assert sib["script_share"]["latin"] == 1.0 and sib["script_share"]["bengali"] == 0.0
+    assert sib["clips"] == 2 and 0 < sib["script_share"]["latin"] < 1
     assert sib["primary"]["ref_numbers"]["converted"] == 1                    # ১৪টি -> NUM:14|টি
     assert sib["strict"]["ref_numbers"]["converted"] == 0
+    clean = row["scopes"][pilot.CLEAN_SCOPE]                                  # FLEURS test clip only, not the train clip
+    assert clean["clips"] == 1 and clean["script_share"]["latin"] == 1.0 and clean["strict"]["wer"] == 1.0
+    assert sib["strict"]["wer"] < clean["strict"]["wer"]                      # the train clip is perfect, so it differs
     allscope = row["scopes"]["all"]
     from research.m2 import m2_common as mc
     direct = mc.pooled_error_rates([m["reference"] for m in manifest], [r["hypothesis"] for r in results], "strict")
@@ -416,8 +422,20 @@ def test_report_has_every_requested_column_and_the_contamination_note():
                                                      "fleurs_split": {}, "audio_seconds": 8.0, "longest_s": 4.0}},
                                {"run_id": "r2", "gpu": "T4"})
     for needle in ("s/clip", "RTF", "Peak VRAM", "Bengali %", "Latin %", "Primary WER", "Strict WER",
-                   "Strict CER-g", "Clean", "Number-parser log", "converted", "3.00", "No confidence intervals"):
+                   "Strict CER-g", "Clean", "Number-parser log", "converted", "2.00", "No confidence intervals",
+                   "sib_fleurs_clean", 'language="bn"', 'task="transcribe"', "forced", "beam5"):
         assert needle in text, needle
+
+
+def test_the_eight_recordings_over_30_seconds_are_listed_and_not_in_asr_dev(manifest):
+    listed = pilot.read_manifest(ROOT / "research" / "outputs" / "m2" / "p1" / "excluded_over_30s.csv")
+    long = sorted(r["recording_id"] for r in manifest if float(r["duration_s"]) > 30.0)
+    assert sorted(r["recording_id"] for r in listed) == long and len(long) == 8
+    assert all(r["dataset"] == "sib_fleurs_bn" and r["asr_dev"] == "0" for r in listed)
+    notes = (ROOT / "research" / "outputs" / "m2" / "p1" / "manifest_notes.md").read_text(encoding="utf-8")
+    assert all(rid in notes for rid in long)                                   # the notes name every excluded recording
+    pilot_ids = {r["recording_id"] for r in pilot.draw_pilot_clips(manifest)}
+    assert not pilot_ids & set(long)
 
 
 # --------------------------------------------------------------- the notebook
@@ -436,8 +454,19 @@ def test_notebook_is_valid_and_its_code_parses():
     code = _notebook_code()
     for needle in ("check_frozen_inputs", "draw_pilot_clips", "resolve_revision", "reset_peak_memory_stats",
                    "run_clips", "verify(expected)", "find_resume_file", "assert check[\"ok\"]",
-                   "STOP_AFTER_NEW", "SMOKE"):
+                   "STOP_AFTER_NEW", "SMOKE", 'os.environ["CUDA_VISIBLE_DEVICES"] = "0"'):
         assert needle in code, needle
+    assert code.index("CUDA_VISIBLE_DEVICES") < code.index("import torch")      # one T4, set before torch loads
     meta = json.loads((NOTEBOOK.parent / "kernel-metadata.json").read_text(encoding="utf-8"))
     assert meta["enable_gpu"] is True and meta["code_file"] == NOTEBOOK.name
-    assert "KAGGLE_USERNAME/clipsarthi-m2-01-data-freeze" in meta["kernel_sources"]
+    assert meta["id"].split("/")[0] == "rwoddh" and "rwoddh/clipsarthi-m2-01-data-freeze" in meta["kernel_sources"]
+    assert "KAGGLE_USERNAME" not in json.dumps(meta)
+
+
+def test_notebook_01_finds_its_inputs_instead_of_assuming_a_mount_path():
+    nb01 = ROOT / "research" / "m2" / "notebooks" / "01_data_freeze.ipynb"
+    src = "\n".join("".join(c["source"]) for c in json.loads(nb01.read_text(encoding="utf-8"))["cells"]
+                    if c["cell_type"] == "code")
+    assert 'rglob("materialise.py")' in src and "/kaggle/input/clipsarthi-m2-p1" not in src
+    meta = json.loads((nb01.parent / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert meta["id"] == "rwoddh/clipsarthi-m2-01-data-freeze" and meta["dataset_sources"] == ["rwoddh/clipsarthi-m2-p1"]

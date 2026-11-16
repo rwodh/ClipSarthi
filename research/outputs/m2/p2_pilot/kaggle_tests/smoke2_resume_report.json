@@ -1,0 +1,32 @@
+{
+ "previous_file": "/kaggle/input/datasets/rwoddh/clipsarthi-m2-p2-state-crashtest/pilot_results.jsonl",
+ "records_at_start": 5,
+ "torn_tail_bytes_repaired": 0,
+ "meta_records_at_start": 1,
+ "run_id": "bfc1c025d856",
+ "per_config": [
+  {
+   "model": "openai/whisper-base",
+   "config": "greedy",
+   "skipped": 5,
+   "ran": 1
+  },
+  {
+   "model": "openai/whisper-base",
+   "config": "beam5",
+   "skipped": 0,
+   "ran": 6
+  }
+ ],
+ "records_now": 12,
+ "verify": {
+  "records": 12,
+  "expected": 12,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicates": 0,
+  "ok": true
+ },
+ "missing": [],
+ "duplicates": []
+}

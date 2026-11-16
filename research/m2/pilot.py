@@ -35,6 +35,8 @@ META_KEY = ("model", "config", "run_id")
 RESULT_FIELDS = ("model", "config", "recording_id", "dataset", "hypothesis", "seconds", "audio_seconds")
 META_FIELDS = ("model", "config", "run_id")
 
+CLEAN_SCOPE = "sib_fleurs_clean"        # SIB-Fleurs clips from FLEURS dev+test, i.e. not FLEURS train
+
 CLIP_FIELDS = ["recording_id", "dataset", "group_id", "sentence_id", "speaker_id", "container",
                "duration_s", "label", "fleurs_split", "rank"]
 
@@ -326,6 +328,17 @@ def run_clips(store: JsonlStore, model: str, config: str, clips: list[dict], tra
     return {"skipped": skipped, "ran": ran}
 
 
+def check_prompt(prompt: str | None, config: dict) -> str:
+    """The decoder prompt must start with the configured language and task tokens. ``None`` (the
+    probe could not see the prompt) is an error: forced decoding is a rule, so it is never assumed."""
+    want = f"<|startoftranscript|><|{config['language']}|><|{config['task']}|>"
+    if not prompt:
+        raise RuntimeError(f"could not read the decoder prompt; cannot confirm {want}")
+    if not prompt.startswith(want):
+        raise RuntimeError(f"decoder prompt {prompt!r} does not start with {want!r}: language/task not forced")
+    return prompt
+
+
 def expected_result_keys(clips: list[dict], models=MODELS) -> set:
     return {(m["id"], cfg, c["recording_id"]) for m in models for cfg in m["configs"] for c in clips}
 
@@ -397,6 +410,7 @@ def _score(refs, hyps, view):
     s = mc.pooled_error_rates(refs, hyps, view)
     return {"wer": s["wer"], "cer": s["cer"], "cer_grapheme": s["cer_grapheme"],
             "word_total": s["word_total"], "char_total": s["char_total"],
+            "word_sub": s["word_sub"], "word_del": s["word_del"], "word_ins": s["word_ins"],
             "ref_numbers": s["ref_numbers"], "hyp_numbers": s["hyp_numbers"]}
 
 
@@ -404,6 +418,9 @@ def summarise(results: list[dict], meta: list[dict], manifest: list[dict], model
     """One row per (model, config), over all clips and per dataset. Scoring is the frozen
     m2_common.pooled_error_rates, nothing else. Model order is the approved order."""
     ref = {r["recording_id"]: r["reference"] for r in manifest}
+    # SIB-Fleurs recordings whose sentence is in FLEURS dev or test, not train (freeze.is_clean_subset)
+    clean_ids = {r["recording_id"] for r in manifest
+                 if r["dataset"] == "sib_fleurs_bn" and r["fleurs_split"] in ("dev", "test")}
     by_key = collections.defaultdict(list)
     for r in results:
         by_key[(r["model"], r["config"])].append(r)
@@ -425,10 +442,14 @@ def summarise(results: list[dict], meta: list[dict], manifest: list[dict], model
                    "peak_vram_bytes": max((m.get("peak_vram_bytes") or 0 for m in ms), default=0) or None,
                    "load_seconds": sum(m.get("load_seconds", 0.0) for m in ms) or None,
                    "empty_hypotheses": sum(1 for r in rs if not mc.normalise(r["hypothesis"], "strict")),
+                   "decoder_prompts": sorted({m["decoder_prompt"] for m in ms if m.get("decoder_prompt")}),
                    "scopes": {}}
             scopes = {"all": rs}
             for ds in sorted({r["dataset"] for r in rs}):
                 scopes[ds] = [r for r in rs if r["dataset"] == ds]
+            clean = [r for r in rs if r["recording_id"] in clean_ids]
+            if clean:
+                scopes[CLEAN_SCOPE] = clean
             for name, sub in scopes.items():
                 refs = [ref[r["recording_id"]] for r in sub]
                 hyps = [r["hypothesis"] for r in sub]
@@ -450,11 +471,13 @@ def _num_log(side: dict) -> str:
 
 def render_report(rows: list[dict], draw: dict, run_info: dict) -> str:
     """Markdown report: the tables the owner asked for, plus what must be said with them."""
-    L = ["# P2 pilot report (50 clips, `asr_dev` only)", "",
+    n_clips = sum(d["clips"] for d in draw.values())
+    per_ds = min(d["clips"] for d in draw.values())
+    L = [f"# P2 pilot report ({n_clips} clips, `asr_dev` only)", "",
          "Not a reported result. Decoding settings are chosen on `asr_dev`; these clips are never in a "
          "reported test number. Scored with the frozen normaliser v1.0.2 (`m2_common.pooled_error_rates`).",
-         "WER and CER are percentages, pooled over clips. No confidence intervals: with 25 clips per "
-         "dataset, differences of a few points between models are within noise.", ""]
+         "WER and CER are percentages, pooled over clips. No confidence intervals: with "
+         f"{per_ds} clips per dataset, differences of a few points between models are within noise.", ""]
     L += ["## Draw", "", "| Dataset | Clips | Groups | Speakers | Containers | FLEURS split | Audio (s) | Longest (s) |",
           "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for ds, d in draw.items():
@@ -464,7 +487,7 @@ def render_report(rows: list[dict], draw: dict, run_info: dict) -> str:
           "Seconds per clip: audio in memory to text out, model loading excluded, batch size 1. "
           "RTF = decoding seconds / audio seconds. Peak VRAM = `torch.cuda.max_memory_allocated()` "
           "(weights included), reset before each model and config. Script share = share of letters "
-          "in the hypotheses, all 50 clips.", "",
+          f"in the hypotheses, all {n_clips} clips.", "",
           "| Model | Config | Contamination | s/clip (mean, median) | RTF | Peak VRAM (GB) | Load (s) | "
           "Bengali % | Latin % | Other % | Empty |",
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -477,7 +500,10 @@ def render_report(rows: list[dict], draw: dict, run_info: dict) -> str:
                  f"{r['real_time_factor']:.3f} | {vram} | {load} | {_pct(sh['bengali'])} | "
                  f"{_pct(sh['latin'])} | {_pct(sh['other'])} | {r['empty_hypotheses']} |")
     L += ["", "## WER and CER, both views", "",
-          "CER = code points (primary figure); CER-g = grapheme clusters (secondary).", "",
+          "CER = code points (primary figure); CER-g = grapheme clusters (secondary). "
+          f"`{CLEAN_SCOPE}` = the SIB-Fleurs clips whose sentence is in FLEURS dev or test, i.e. not in FLEURS train "
+          "(the clips a Whisper-family model is least likely to have seen); it is a subset of `sib_fleurs_bn` and "
+          "very small, so read it as an illustration only.", "",
           "| Model | Config | Scope | Primary WER | Primary CER | Primary CER-g | Strict WER | Strict CER | Strict CER-g |",
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in rows:
@@ -486,11 +512,32 @@ def render_report(rows: list[dict], draw: dict, run_info: dict) -> str:
             L.append(f"| `{r['model']}` | {r['config']} | {scope} ({s['clips']}) | {_pct(p['wer'])} | "
                      f"{_pct(p['cer'])} | {_pct(p['cer_grapheme'])} | {_pct(t['wer'])} | "
                      f"{_pct(t['cer'])} | {_pct(t['cer_grapheme'])} |")
-    L += ["", "## Number-parser log (primary view, all 50 clips)", "",
+    L += ["", "## Where the word errors come from (strict view, all clips)", "",
+          "Substitutions + deletions + insertions = WER. A WER above 100 % means insertions: the model wrote more "
+          "words than were spoken (repetition loops, or text in another script).", "",
+          "| Model | Config | Substitutions % | Deletions % | Insertions % | WER % |", "| --- | --- | --- | --- | --- | --- |"]
+    for r in rows:
+        s = r["scopes"]["all"]["strict"]
+        n = s["word_total"] or 1
+        L.append(f"| `{r['model']}` | {r['config']} | {_pct(s['word_sub'] / n)} | {_pct(s['word_del'] / n)} | "
+                 f"{_pct(s['word_ins'] / n)} | {_pct(s['wer'])} |")
+    L += ["", f"## Number-parser log (primary view, all {n_clips} clips)", "",
           "| Model | Config | References | Hypotheses |", "| --- | --- | --- | --- |"]
     for r in rows:
         p = r["scopes"]["all"]["primary"]
         L.append(f"| `{r['model']}` | {r['config']} | {_num_log(p['ref_numbers'])} | {_num_log(p['hyp_numbers'])} |")
+    L += ["", "## Decoding", "",
+          "- **Language and task are forced for every Whisper-family research run:** `language=\"bn\"`, "
+          "`task=\"transcribe\"` (the owner's rule). The model's own language detection is never used, so a "
+          "result here does not say how a model behaves when it must guess the language; script share still "
+          "shows whether a forced-Bengali model writes Bengali.",
+          "- Configs: `greedy` (1 beam) and `beam5` (5 beams), both without sampling; fp16 on GPU, batch size 1. "
+          "XLS-R: greedy CTC (argmax), no language model.", "",
+          "Decoder prompt the model actually received on its first step (read from a forward hook before each "
+          "config; the run stops if it is not `<|startoftranscript|><|bn|><|transcribe|>...`):", ""]
+    for r in rows:
+        if r["decoder_prompts"]:
+            L.append(f"- `{r['model']}` / {r['config']}: " + "; ".join(f"`{x}`" for x in r["decoder_prompts"]))
     L += ["", "## Run", ""] + [f"- {k}: {v}" for k, v in run_info.items()]
     L += ["", "## Reading these numbers", "",
           "- Contamination column is from `model_contamination.md`. Whisper-family results on SIB-Fleurs "

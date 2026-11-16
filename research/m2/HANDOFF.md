@@ -1,7 +1,7 @@
 # M2 handoff: start here
 
-Last updated 17 November 2026, at the end of the session that installed the Kaggle
-CLI and wrote and tested the pilot code locally. Before that: 15 November, normaliser
+Last updated 17 November 2026, at the end of the session that set up Kaggle, ran notebook 01
+and the 50-clip pilot, and stopped for review. Before that: 15 November, normaliser
 v1.0.2 frozen and gold gate passed. A new session starts from this file. Read it,
 then `PHASE_C_SPEC.md`, `README.md` and `../outputs/m2/p1/model_contamination.md`.
 
@@ -9,13 +9,13 @@ then `PHASE_C_SPEC.md`, `README.md` and `../outputs/m2/p1/model_contamination.md
 
 | Step | State |
 | --- | --- |
-| P0 Kaggle setup | **Blocked**: no Kaggle API token on this machine. CLI installed (`kaggle` 2.2.5, isolated `uv tool`, with `six` added because the package misses it; not in `pyproject.toml` or `uv.lock`). No authenticated command has been run |
-| P1 data freeze | Done and committed. Manifest, folds, leakage check, repair log, contamination table |
+| P0 Kaggle setup | **Done (17 November).** CLI `kaggle` 2.2.5 as an isolated `uv tool` (with `six` added; not in `pyproject.toml` or `uv.lock`), token in place, username `rwoddh`, round trip proven. Facts learned: README, "Running notebook 02" |
+| P1 data freeze | Done and committed. Manifest, folds, leakage check, repair log, contamination table. Spot-check: **all 20 OK** (`../outputs/m2/p1/spotcheck_log.md`) |
 | Normaliser v1.0.2 (public track) | Frozen. Replaced v1.0.0 by amendments 1 and 2, before any model run |
-| Gold gate | **Passed** on v1.0.2, both classifiers, all four sets |
-| Notebook 01 on Kaggle | Not run (needs the token) |
-| **Pilot code** | **Written and tested locally (17 November)**: clip draw, resumable JSONL, hash guard, scoring, report, notebook 02. No model has run. Section 6a |
-| **P2 50-clip pilot** | **Approved by the owner. Not run.** Waiting for the token, username, quota and spot-check. Spec in section 6 |
+| Gold gate | **Passed** on v1.0.2, both classifiers, all four sets. Computed with the 8 over-30 s recordings included (section 6b) |
+| Notebook 01 on Kaggle | **Done (17 November).** `manifest_sha256` identical to the freeze; 6,133 of 6,133 recordings materialised; folds re-derived and matching |
+| Pilot code | Written, tested locally and on Kaggle. Section 6a |
+| **P2 50-clip pilot** | **Done (17 November).** 450 results, none missing or duplicated. Report `../outputs/m2/p2_pilot/PILOT_REPORT.md`, review note `PILOT_REVIEW.md`. **Waiting for the owner's review** |
 | P2 full run | Not approved. Needs the owner's review of the pilot |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 (downstream on ASR text) | Not started |
@@ -72,7 +72,8 @@ slightly higher than a count of real numbers.
 | `f9fccc1` | `HANDOFF.md`, README status |
 | `6e4f705` | Normaliser v1.0.2 (amendment 2); handoff update for P3 and the pilot defaults |
 | `f1106a0` | Hash of v1.0.2 recorded in the handoff |
-| see `git log` | 17 November: pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, `pilot_clips.csv`), tests, README and handoff |
+| `1d4b106` | 17 November: pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, `pilot_clips.csv`), tests, README and handoff |
+| see `git log` | 17 November: Kaggle runs, pilot results, forced-decoding probe, clean-subset scope, exclusion list, analysis, handoff |
 
 The branch was created from `research/h02-asr-bench`. **No merges and no push
 without the owner's approval.**
@@ -98,18 +99,23 @@ is already near the floor on gold text; P3 must report per class and say so.
 
 ## 5. Open decisions and blockers
 
-Blockers (the owner's actions):
+Blockers: **none for the pilot (closed 17 November)**: token in place, username `rwoddh`, GPU quota 30 h per week
+(`kaggle quota` shows used, remaining and the refresh date; 1.32 h used and 28.68 h remaining at 04:46 UTC on
+17 November, refresh 2026-11-21 00:00 UTC), spot-check all 20 OK.
 
-1. **Kaggle API token.** The owner saves it as `~/.kaggle/kaggle.json`. Never ask
-   for it in chat, never print it, never commit it. Check only that the file exists.
-2. **Kaggle username**, to replace `KAGGLE_USERNAME` in `notebooks/kernel-metadata.json`.
-3. **Kaggle GPU quota** as shown in the owner's account. Official limits could not
-   be verified from Kaggle's documentation; do not quote figures from memory.
-4. **Spot-check of 20 audio-transcript pairs** by ear
-   (`research/data/m2/spotcheck/index.html`, list in `../outputs/m2/p1/spotcheck_pairs.csv`).
-   The owner has not reported the result yet.
+**Decisions of 17 November 2026 (owner's):**
 
-Open decisions (not blocking the pilot):
+1. `beam5` stays alongside `greedy` for the Whisper-family models in the pilot.
+2. Whisper decoding is **forced** to `language="bn"`, `task="transcribe"` for all research runs; stated in the pilot report and verified by a decoder-prompt probe.
+3. **Full run: the 8 SIB-Fleurs recordings longer than 30 s are excluded from every condition and every system** (list in section 6b).
+4. The pilot report also shows the 5 clean (non-FLEURS-train) SIB-Fleurs clips separately (`sib_fleurs_clean`).
+5. Use a single T4 unless two are justified (not justified: peak VRAM is at most 4.73 GB; the notebook pins `CUDA_VISIBLE_DEVICES=0`).
+
+**Waiting for the owner:** the pilot review (`../outputs/m2/p2_pilot/PILOT_REVIEW.md`): approve the decoding proposal (with or without
+a 1.9 h `asr_dev` confirmation), the per-model kernel split for the full run, the recomputation of the gold side of P3 without the 8 excluded
+recordings, and check for an idle GPU session in the Kaggle editor (about 0.64 h of quota is unexplained).
+
+Open decisions:
 
 5. *(Closed.)* লক্ষ: decided, amendment 2 (v1.0.2).
 6. *(Closed.)* নয়: 24 standalone in SIB-Fleurs, 22 mean "is not" and 2 mean nine
@@ -164,7 +170,7 @@ state them in the pilot report):
   WER 0.687 Whisper large-v3, 0.276 XLS-R, ±0.05) is compared on the full
   reported BanglaMUSE set in the strict view, WER and grapheme CER, in the full run.
 
-## 6a. Pilot code written on 17 November (what exists, what is still unknown)
+## 6a. Pilot code and what Kaggle showed (17 November)
 
 Files: `pilot.py` (no models), `pilot_asr.py` (backends), `notebooks/02_pilot/` (notebook and its own
 `kernel-metadata.json`), `tests/test_pilot.py`, `tests/test_pilot_asr.py`, and the draw
@@ -187,25 +193,41 @@ single default the spec names, so say so in the report.
 
 **Safeguards in the notebook:** frozen-hash check of `manifest.csv`, `m2_common.py`, `m2_numparse.py`;
 draw must equal the pinned CSV; model `main` revision must start with the one reviewed in
-`model_contamination.md` (tested against that file); the file must pass "no missing, no duplicated, no
+`model_contamination.md` (tested against that file); **before every Whisper config the decoder prompt the model
+really received is read from a forward hook and the run stops unless it is `<|startoftranscript|><|bn|><|transcribe|>...`**
+(tested against transformers' real `generate()` on a tiny model); the file must pass "no missing, no duplicated, no
 unexpected (model, config, clip)" before anything is scored; one unrecorded warm-up call per model.
 
-**Found while writing it, relevant to the full run:**
+**What the Kaggle runs showed (17 November):**
 
-- 8 SIB-Fleurs recordings are longer than 30 s (up to 38.5 s). Whisper's single window would cut them. None is
-  in `asr_dev` (longest 27.8 s), so the pilot is unaffected; the notebook asserts every pilot clip is at most 30 s.
-  The full run needs a decision for these 8 (chunked decoding, or report them separately).
-- 20 of the 25 pilot SIB-Fleurs clips are from FLEURS **train**, so the contamination caveat weighs heavily on
-  Whisper-family pilot numbers there.
+- 20 of the 25 pilot SIB-Fleurs clips are from FLEURS **train**, so the contamination caveat weighs heavily on Whisper-family pilot numbers there.
+- Notebook 01 had never run; it assumed a mount path and failed. Inputs are at `/kaggle/input/datasets/<user>/<slug>` and
+  `/kaggle/input/notebooks/<user>/<slug>`; both notebooks now find files with `rglob`.
+- **A run that ends in an error keeps its output** (`kaggle kernels output` returns it) **but cannot be attached to another kernel**
+  (`kernel_sources` refuses it). Resume route that works: upload `pilot_results.jsonl` as a private dataset and list it in
+  `dataset_sources`. Tested: crash after 5 records, the resume found them, ran the remaining 7, 12 of 12, no duplicates
+  (`../outputs/m2/p2_pilot/kaggle_tests/`).
+- Kaggle ran Python 3.13, torch 2.11, transformers 5.20.2 (the laptop has 4.57.6). In 5.x `generate()` no longer returns the
+  prompt tokens, which is why the prompt is probed with a hook. `language`/`task` worked directly; the `forced_decoder_ids`
+  fallback was not needed.
+- **Billing:** a 5-minute GPU kernel was charged 0.09 h, so about 1:1 with wall clock. The pilot ran 22:18:29 to about
+  22:38:50 UTC, 0.34 h. The quota rose 1.07 h in total between the first check and 04:46 UTC; 0.43 h is the pilot plus calibration,
+  **0.64 h is unexplained** (all other kernels were CPU). Possibly a GPU session open in the owner's Kaggle editor.
+- Kaggle pushes need a `kernelspec` in the notebook metadata.
 
-**Still unknown until Kaggle:**
+**Pilot result in one paragraph** (details in `PILOT_REVIEW.md`): XLS-R and BanglaASR are the best on these 50 clips (strict WER 48.2, and 38.4 to 41.2),
+whisper-large-v3 68.2 greedy and 65.9 beam5, turbo 90.2 and 82.2, and whisper-base writes no Bengali script under forced `bn` (WER 134; beam search loops, 228).
+Beam5 beats greedy for turbo, BanglaASR and large-v3 (paired bootstrap; the intervals exclude 0 for WER) at 1.5 to 1.9 times the time. The pilot used 0.34 GPU hours.
+The BanglaMUSE strict WER on the 25 pilot clips is close to the published figures (67.3 against 68.7 for large-v3, 27.8 against 27.6 for XLS-R); this is **not** the replication check.
 
-- Whether a failed Kaggle version keeps `/kaggle/working` output, and how a later run sees it. The notebook is
-  built for "attach the earlier run's output as an input and find `pilot_results.jsonl` by name"; the README
-  says how to test a crash first and fall back to a clean stop. Do not assume.
-- That the real models load as written (Whisper `language`/`task` path with a fallback to
-  `forced_decoder_ids`; XLS-R with `Wav2Vec2Processor`). Use the `SMOKE = True` CPU run first.
-- Timings, VRAM, GPU hours.
+## 6b. Excluded recordings (owner's decision of 17 November 2026)
+
+The 8 SIB-Fleurs recordings longer than 30 s are excluded from every condition and every system in the full run, and from the gold side of P3:
+`sib_1158_18340769766236638968`, `sib_1272_11658927447830616877`, `sib_1272_2324526513438005041`, `sib_1337_15809932415234744727`,
+`sib_1337_390639021197582383`, `sib_1423_8717501219306212161`, `sib_1545_3111190722628836731`, `sib_563_11570994221243199632`.
+The manifest is frozen and unchanged; the list is `../outputs/m2/p1/excluded_over_30s.csv`, explained in `../outputs/m2/p1/manifest_notes.md`
+(a test ties the list to the manifest). **Not yet applied elsewhere:** the gold gate was computed with them (8 of 2,012 SIB-Fleurs recordings), so P3 must
+recompute gold without them. SIB-Fleurs recordings remaining: 2,129 of 2,137; reported test set (not `asr_dev`): 2,004.
 
 ## 7. P3 requirements (owner's, 15 November 2026)
 
@@ -236,22 +258,17 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-1. Confirm that `~/.kaggle/kaggle.json` exists, without reading or printing it.
-   If it is missing, stop and ask the owner. Ask for the username and GPU quota
-   if they are not given. (`kaggle --version` already works; run `kaggle` only
-   after the token is in place.)
-2. Run `python -m research.m2.freeze_record` and the M2 tests (offline prefix
-   below). Both must pass before anything else.
-3. Run notebook 01 on Kaggle (README, "Running notebook 01 on Kaggle"). Upload
-   the v1.0.2 `m2_common.py` and `m2_numparse.py` to the `clipsarthi-m2-p1`
-   dataset, plus `pilot.py`, `pilot_asr.py` and `pilot_clips.csv`. Check that
-   `manifest_sha256` in its `materialise_summary.json` equals `125709ed…7b71`.
-   If it differs, stop and report. Report the spot-check result from the owner.
-4. ~~Write notebook 02 and unit-test the draw and resume logic~~ (done 17 November, section 6a).
-   Run the `SMOKE` debug run, then the pilot on Kaggle, including one deliberate
-   interruption and resume (README, "Running notebook 02").
-5. Report the pilot table, propose decoding settings chosen on `asr_dev` only, estimate
-   GPU hours for the full run against the quota, and stop for review.
+The pilot is done and waits for the owner. **Do not start the full run until the owner has reviewed
+`../outputs/m2/p2_pilot/PILOT_REVIEW.md`** and approved the decoding settings and the kernel split.
+
+If approved:
+
+1. Run `python -m research.m2.freeze_record` and the M2 tests (offline prefix below); both must pass. `kaggle quota` first.
+2. Optional, if the owner asks: the `asr_dev` confirmation of greedy against beam5 on the other 319 `asr_dev` recordings (about 1.9 GPU hours).
+3. Write notebook 03 (full run) from notebook 02: reported test set only (`asr_dev` out, the 8 recordings of section 6b out), one kernel per model
+   (large-v3 beam5 split by dataset because it is about 11 GPU hours against a 12 hour session), a `-t` cap on every push, resume through the state-dataset route.
+   Keep every safeguard of notebook 02. Add the BanglaMUSE replication check (strict view, WER and grapheme CER; published 0.687 and 0.276, tolerance 0.05).
+4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
 
 ## 9. Standing rules
 

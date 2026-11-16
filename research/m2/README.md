@@ -12,11 +12,11 @@ Summarisation is out of scope. The custom dataset is a separate track
 | P1 data freeze | Done locally, committed |
 | Normaliser v1.0.2 (public track) | Frozen; v1.0.0 replaced by amendments 1 and 2 before any model run. See `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
 | Gold gate | Passed on v1.0.2 (char and word classifiers); see `../outputs/m2/gold_gate/GOLD_GATE.md` |
-| Kaggle CLI | Installed as an isolated `uv tool` (2.2.5); no token yet, no authenticated command run |
-| Notebook 01 on Kaggle | Not run: waiting for a Kaggle API token |
+| Kaggle CLI | Installed as an isolated `uv tool` (2.2.5); authenticated; round trip, notebook 01, crash and resume tests done |
+| Notebook 01 on Kaggle | Run on 17 November 2026: manifest hash identical to the freeze, 6,133 of 6,133 recordings materialised |
 | Normaliser v1.1.0 (custom track) | Specified, not implemented, not frozen |
-| P2 pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, clip draw) | Written and unit-tested locally; **no model has been run** |
-| P2 50-clip pilot | Approved; waiting for the Kaggle token. Spec in `HANDOFF.md` |
+| P2 pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, clip draw) | Written; unit-tested locally and run on Kaggle (CPU smoke, crash and resume, then the GPU pilot) |
+| P2 50-clip pilot | Run on 17 November 2026; report in `../outputs/m2/p2_pilot/`. Waiting for the owner's review |
 | P2 full run | Not started; needs review of the pilot |
 
 A new session starts from `HANDOFF.md`.
@@ -36,7 +36,8 @@ A new session starts from `HANDOFF.md`.
 | `materialise.py` | Converts the manifest's audio to 16 kHz mono FLAC and verifies it against the manifest (Kaggle) |
 | `notebooks/01_data_freeze.ipynb` | Kaggle wrapper around `materialise.py` |
 | `pilot.py` | P2 pilot, no models: seeded clip draw, resumable JSONL store with integrity checks, frozen-hash guard, scoring and report. `python -m research.m2.pilot --draw` / `--check` |
-| `pilot_asr.py` | Whisper-family and CTC backends (lazy `torch` / `transformers` imports), revision check, timing |
+| `pilot_asr.py` | Whisper-family and CTC backends (lazy `torch` / `transformers` imports), revision check, timing, decoder-prompt probe |
+| `pilot_analysis.py` | Greedy-versus-beam5 paired bootstrap and the GPU-hour estimate from the pilot files, written to `decoding_comparison.json` |
 | `notebooks/02_pilot/` | Kaggle GPU notebook for the 50-clip pilot, with its own `kernel-metadata.json` (notebook 01 keeps its metadata in `notebooks/`) |
 | `../outputs/m2/p2_pilot/pilot_clips.csv` | The approved 50-clip draw, pinned by SHA-256 in the notebook and by a test |
 | `tests/` | Unit tests, no models and no network; `numeral_cases.tsv` is the numeral test list |
@@ -63,42 +64,56 @@ and `folds.csv` (their hashes are in `p1_summary.json`). Folds depend only on a
 seed string, the dataset name and the group id, not on any library's random
 number generator.
 
-## Running notebook 01 on Kaggle (not run yet)
+## Running notebook 01 on Kaggle (done on 17 November 2026)
 
-1. Create a Kaggle API token and save it as `~/.kaggle/kaggle.json`.
-2. Create a private dataset `clipsarthi-m2-p1` from four files:
-   `research/outputs/m2/p1/manifest.csv`, `research/m2/materialise.py`,
-   `research/m2/m2_common.py`, `research/m2/m2_numparse.py`.
-3. In `notebooks/kernel-metadata.json`, replace `KAGGLE_USERNAME` with your username.
-4. `uvx kaggle kernels push -p research/m2/notebooks`, or upload the notebook by hand.
-   Settings: accelerator None, internet On.
-5. The notebook refuses to run if `manifest.csv` is not the frozen one, and fails if any
-   recording does not match the manifest. Afterwards, compare the `manifest_sha256` in its
-   `materialise_summary.json` with the one in `p1_summary.json`.
+1. The Kaggle API token is saved as `~/.kaggle/kaggle.json` (never printed, never committed).
+2. Private dataset `rwoddh/clipsarthi-m2-p1`: see the file list under "Running notebook 02", step 1.
+3. `notebooks/kernel-metadata.json` holds the owner's Kaggle username. Settings: accelerator None, internet On.
+4. `kaggle kernels push -p research/m2/notebooks`. About 4 minutes on CPU.
+5. The notebook refuses to run if `manifest.csv` is not the frozen one, and fails if any recording does not match
+   the manifest. Result: `manifest_sha256` in its `materialise_summary.json` equals the one in `p1_summary.json`, and
+   6,133 of 6,133 recordings were materialised. `folds.csv` is not an input of notebook 01, so the folds were checked
+   locally against the manifest copy that came back from Kaggle (no disagreement) and re-derived from scratch.
 
-## Running notebook 02 (the pilot) on Kaggle (not run yet)
+## Running notebook 02 (the pilot) on Kaggle
 
-1. Add three files to the private dataset `clipsarthi-m2-p1`: `pilot.py`, `pilot_asr.py` and
-   `../outputs/m2/p2_pilot/pilot_clips.csv`. `m2_common.py`, `m2_numparse.py` and `manifest.csv` are already
-   there (v1.0.2); the notebook checks their hashes and stops on any difference.
-2. Replace `KAGGLE_USERNAME` in `notebooks/02_pilot/kernel-metadata.json`. Inputs: the dataset and the output of
-   notebook 01 (`kernel_sources`).
-3. **Debug run first, no GPU quota:** copy the folder, set `enable_gpu` to `false`, set `SMOKE = True` in the first
-   code cell (whisper-base, 3 clips per dataset), push, check the output.
-4. **Pilot:** `kaggle kernels push -p research/m2/notebooks/02_pilot`. Pull with `kaggle kernels output`.
-5. **Interruption test.** Run once with `STOP_AFTER_NEW = 40` and `INTERRUPT_MODE = "crash"` (a failed run). Then check
-   with `kaggle kernels output` whether the failed version kept `pilot_results.jsonl`. This is **not known** and must
-   not be assumed. If it did, resume as a second kernel (same notebook, another `id`, the first kernel added to
-   `kernel_sources`): the notebook finds `pilot_results.jsonl` among its inputs, skips finished clips and ends with
-   `resume_report.json` (missing, duplicated, unexpected: all zero). If the failed version kept nothing, repeat with
-   `INTERRUPT_MODE = "clean"` and report that a crash loses the run's output.
-6. Commit `PILOT_REPORT.md`, `pilot_summary.json`, `resume_report.json` and the two JSONL files under
+Kaggle facts learned on 17 November 2026 (Kaggle ran Python 3.13, torch 2.11, transformers 5.20; each is worth
+re-checking, they change):
+
+- Inputs are mounted at `/kaggle/input/datasets/<user>/<slug>` and `/kaggle/input/notebooks/<user>/<slug>`. Notebooks
+  find their files with `rglob`, never with a fixed path.
+- **A run that ends in an error keeps its `/kaggle/working` files**, and `kaggle kernels output <kernel>` returns them.
+- **A run that ended in an error cannot be attached to another kernel** (`kernel_sources` rejects it). To resume a
+  crashed run, download its output and upload `pilot_results.jsonl` (and `pilot_model_meta.jsonl`) as a private
+  dataset, then list that dataset in `dataset_sources`. The notebook finds `pilot_results.jsonl` by name, skips what is
+  done and proves nothing is missing or duplicated. Tested end to end with a deliberate crash.
+- A notebook needs `kernelspec` in its metadata, or Kaggle fails with "No kernel name found".
+- `kaggle quota` shows GPU and TPU hours used, remaining and the refresh date.
+
+Steps:
+
+1. The private dataset `rwoddh/clipsarthi-m2-p1` holds `manifest.csv`, `materialise.py`, `m2_common.py`,
+   `m2_numparse.py`, `pilot.py`, `pilot_asr.py` and `pilot_clips.csv`. After changing any of them locally, publish a
+   new dataset version and check file sizes with `kaggle datasets files` before pushing a kernel.
+2. Notebook 01 first (`kaggle kernels push -p research/m2/notebooks`): CPU, about 4 minutes. Compare
+   `manifest_sha256` in its `materialise_summary.json` with `p1_summary.json`.
+3. **Debug run, no GPU quota:** copy `notebooks/02_pilot`, set `enable_gpu` to `false` and `SMOKE = True` in the first code
+   cell (whisper-base, 3 clips per dataset), give it another kernel `id`, push.
+4. **Pilot:** `kaggle kernels push -p research/m2/notebooks/02_pilot -t 10800` (the cap in seconds limits what a hang can cost).
+   The notebook pins one T4 (`CUDA_VISIBLE_DEVICES=0`) even though the session offers two. Pull the output with
+   `kaggle kernels output rwoddh/clipsarthi-m2-02-pilot -p <dir>`.
+5. Commit `PILOT_REPORT.md`, `pilot_summary.json`, `resume_report.json` and the two JSONL files under
    `research/outputs/m2/p2_pilot/`.
 
-Tested locally: the draw, the JSONL store (torn writes, corruption, duplicates, a killed process), resume,
-audio extraction from the tar files, scoring, the report, and the notebook's own cells run against a fake
-`/kaggle` tree with the models stubbed out. **Not tested until Kaggle:** loading the real models (Whisper prompt
-path, `Wav2Vec2Processor` for XLS-R), real timings and VRAM, and how Kaggle hands one run's output to the next.
+Safeguards in the notebook: frozen hashes, the draw pinned by SHA-256, the reviewed model revision, a probe of the
+decoder prompt before every Whisper config (the run stops unless the model really received
+`<|startoftranscript|><|bn|><|transcribe|>`), and "no missing, no duplicated, no unexpected" before anything is scored.
+`STOP_AFTER_NEW = N` with `INTERRUPT_MODE = "crash"` stops a run on purpose after N new records.
+
+Tested locally: the draw, the JSONL store (torn writes, corruption, duplicates, a killed process), resume, audio
+extraction, scoring, the report, the prompt probe against transformers' own `generate()`, and the notebook's cells
+against a fake `/kaggle` tree with the models stubbed. Tested on Kaggle: the whole path on CPU with whisper-base
+(crash, resume from a dataset, report).
 
 ## Rules every later experiment must follow
 

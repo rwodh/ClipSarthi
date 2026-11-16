@@ -1,0 +1,9 @@
+recording_id,sentence_id,group_id,dataset,duration_s,fleurs_split,fold,asr_dev,label,reason
+sib_1158_18340769766236638968,sib_s1158,sib_g1158,sib_fleurs_bn,30.66,test,0,0,geography,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1272_11658927447830616877,sib_s1272,sib_g1272,sib_fleurs_bn,31.8,train,1,0,sports,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1272_2324526513438005041,sib_s1272,sib_g1272,sib_fleurs_bn,38.52,train,1,0,sports,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1337_15809932415234744727,sib_s1337,sib_g1337,sib_fleurs_bn,31.62,test,4,0,science/technology,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1337_390639021197582383,sib_s1337,sib_g1337,sib_fleurs_bn,32.58,test,4,0,science/technology,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1423_8717501219306212161,sib_s1423,sib_g1423,sib_fleurs_bn,34.56,train,3,0,politics,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_1545_3111190722628836731,sib_s1545,sib_g1545,sib_fleurs_bn,33.84,test,0,0,politics,longer than Whisper's 30 s window; owner's decision of 17 November 2026
+sib_563_11570994221243199632,sib_s563,sib_g563,sib_fleurs_bn,32.16,train,4,0,health,longer than Whisper's 30 s window; owner's decision of 17 November 2026

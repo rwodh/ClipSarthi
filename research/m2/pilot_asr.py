@@ -72,7 +72,7 @@ class LoadedModel:
         feats = self._to_input(feats)
         ids = self._generate_whisper(feats, config)
         text = self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
-        return text, int(ids.shape[-1])
+        return text, int(ids.shape[-1]), {}
 
     # -------------------------------------------------------------------- ctc
     def _transcribe_ctc(self, audio, config):
@@ -81,7 +81,7 @@ class LoadedModel:
         logits = self.model(values).logits
         ids = logits.argmax(dim=-1)
         text = self.processor.batch_decode(ids)[0].strip()
-        return text, int(ids.shape[-1])
+        return text, int(ids.shape[-1]), {}
 
     # ----------------------------------------------------------------- public
     def transcribe(self, audio, config) -> dict:
@@ -93,12 +93,42 @@ class LoadedModel:
         self._sync()
         t0 = time.perf_counter()
         with torch.inference_mode():
-            text, n_out = fn(audio, config)
+            text, n_out, extra = fn(audio, config)
         self._sync()
-        return {"hypothesis": text, "seconds": time.perf_counter() - t0, "n_output_tokens": n_out}
+        return {"hypothesis": text, "seconds": time.perf_counter() - t0, "n_output_tokens": n_out, **extra}
 
-    def warm_up(self, audio, config) -> None:
-        self.transcribe(audio, config)
+    def warm_up(self, audio, config) -> dict:
+        return self.transcribe(audio, config)
+
+    def probe_prompt(self, audio, config):
+        """The decoder prompt the model really received on its first step, as token strings
+        (for example ``<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>``).
+
+        Read from a forward pre-hook, because generate() does not return the prompt in every
+        transformers version. Not timed, not recorded as a result. Returns None for CTC models
+        and when the hook saw no ``decoder_input_ids`` (the caller must treat that as unverified)."""
+        import torch
+
+        if self.spec["family"] != "whisper":
+            return None
+        seen = []
+
+        def hook(module, args, kwargs):
+            ids = kwargs.get("decoder_input_ids")
+            if ids is not None and not seen:
+                seen.append([int(i) for i in ids[0]])
+
+        handle = self.model.register_forward_pre_hook(hook, with_kwargs=True)
+        try:
+            feats = self._to_input(self.processor.feature_extractor(
+                audio, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_features)
+            with torch.inference_mode():
+                self._generate_whisper(feats, config)
+        finally:
+            handle.remove()
+        if not seen:
+            return None
+        return "".join(self.processor.tokenizer.convert_ids_to_tokens(seen[0]))
 
 
 def load_model(spec: dict, device: str, revision: str) -> LoadedModel:

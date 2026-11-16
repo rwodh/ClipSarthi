@@ -1,0 +1,174 @@
+{
+ "note": "asr_dev pilot clips only; scoring by the frozen m2_common; batch size 1 on one Tesla T4",
+ "beam5_minus_greedy": [
+  {
+   "model": "openai/whisper-base",
+   "a": "greedy",
+   "b": "beam5",
+   "view": "strict",
+   "clips": 50,
+   "draws": 5000,
+   "wer": {
+    "difference": 0.9389067524115756,
+    "ci95": [
+     0.17803660565723795,
+     1.8682170542635659
+    ]
+   },
+   "cer": {
+    "difference": 1.2501983602221634,
+    "ci95": [
+     0.08236808236808237,
+     2.536892758936755
+    ]
+   }
+  },
+  {
+   "model": "openai/whisper-large-v3-turbo",
+   "a": "greedy",
+   "b": "beam5",
+   "view": "strict",
+   "clips": 50,
+   "draws": 5000,
+   "wer": {
+    "difference": -0.08038585209003216,
+    "ci95": [
+     -0.20165289256198346,
+     -0.0016286644951140066
+    ]
+   },
+   "cer": {
+    "difference": -0.042581327691087016,
+    "ci95": [
+     -0.135366506153023,
+     0.05483490566037736
+    ]
+   }
+  },
+  {
+   "model": "bangla-speech-processing/BanglaASR",
+   "a": "greedy",
+   "b": "beam5",
+   "view": "strict",
+   "clips": 50,
+   "draws": 5000,
+   "wer": {
+    "difference": -0.027331189710610933,
+    "ci95": [
+     -0.047377326565143825,
+     -0.009124087591240875
+    ]
+   },
+   "cer": {
+    "difference": -0.012430573922242793,
+    "ci95": [
+     -0.02769593400117855,
+     0.0024002400240024004
+    ]
+   }
+  },
+  {
+   "model": "openai/whisper-large-v3",
+   "a": "greedy",
+   "b": "beam5",
+   "view": "strict",
+   "clips": 50,
+   "draws": 5000,
+   "wer": {
+    "difference": -0.022508038585209004,
+    "ci95": [
+     -0.043478260869565216,
+     -0.0036968576709796672
+    ]
+   },
+   "cer": {
+    "difference": -0.018778101031473156,
+    "ci95": [
+     -0.029991431019708654,
+     -0.008198588020951946
+    ]
+   }
+  }
+ ],
+ "rtf": {
+  "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy|banglamuse": 0.022074439626464618,
+  "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy|sib_fleurs_bn": 0.03418673995939902,
+  "bangla-speech-processing/BanglaASR|beam5|banglamuse": 0.3358313585600243,
+  "bangla-speech-processing/BanglaASR|beam5|sib_fleurs_bn": 0.33748202183839293,
+  "bangla-speech-processing/BanglaASR|greedy|banglamuse": 0.21524357698402996,
+  "bangla-speech-processing/BanglaASR|greedy|sib_fleurs_bn": 0.22258252675718812,
+  "openai/whisper-base|beam5|banglamuse": 0.13812293294615774,
+  "openai/whisper-base|beam5|sib_fleurs_bn": 0.12466066720580432,
+  "openai/whisper-base|greedy|banglamuse": 0.07026463792930596,
+  "openai/whisper-base|greedy|sib_fleurs_bn": 0.04771057464723026,
+  "openai/whisper-large-v3|beam5|banglamuse": 1.043995679405397,
+  "openai/whisper-large-v3|beam5|sib_fleurs_bn": 1.0034078352402802,
+  "openai/whisper-large-v3|greedy|banglamuse": 0.5553644680227934,
+  "openai/whisper-large-v3|greedy|sib_fleurs_bn": 0.5221774363052424,
+  "openai/whisper-large-v3-turbo|beam5|banglamuse": 0.24125921813312276,
+  "openai/whisper-large-v3-turbo|beam5|sib_fleurs_bn": 0.17337061948549043,
+  "openai/whisper-large-v3-turbo|greedy|banglamuse": 0.1305441667067888,
+  "openai/whisper-large-v3-turbo|greedy|sib_fleurs_bn": 0.10940384743743244
+ },
+ "audio_hours": {
+  "reported_test_set": {
+   "banglamuse": 3.8280299999999863,
+   "sib_fleurs_bn": 7.217033333333334
+  },
+  "asr_dev_all": {
+   "banglamuse": 0.2524355555555553,
+   "sib_fleurs_bn": 0.44971666666666643
+  },
+  "excluded_over_30s": 8
+ },
+ "estimates": {
+  "full_run_all_greedy": {
+   "per_model_config": {
+    "openai/whisper-base|greedy": 0.6133039495140691,
+    "openai/whisper-large-v3-turbo|greedy": 1.2892982002294515,
+    "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy": 0.33122845896827646,
+    "bangla-speech-processing/BanglaASR|greedy": 2.4303443850263586,
+    "openai/whisper-large-v3|greedy": 5.894523808254764
+   },
+   "total_decode_hours": 10.55869880199292
+  },
+  "full_run_proposed": {
+   "per_model_config": {
+    "openai/whisper-base|greedy": 0.6133039495140691,
+    "openai/whisper-large-v3-turbo|beam5": 2.1747690646375686,
+    "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy": 0.33122845896827646,
+    "bangla-speech-processing/BanglaASR|beam5": 3.721191516516935,
+    "openai/whisper-large-v3|beam5": 11.238074574491172
+   },
+   "total_decode_hours": 18.078567564128022
+  },
+  "full_run_both_configs_everywhere": {
+   "per_model_config": {
+    "openai/whisper-base|greedy": 0.6133039495140691,
+    "openai/whisper-base|beam5": 1.4284189215857417,
+    "openai/whisper-large-v3-turbo|greedy": 1.2892982002294515,
+    "openai/whisper-large-v3-turbo|beam5": 2.1747690646375686,
+    "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy": 0.33122845896827646,
+    "bangla-speech-processing/BanglaASR|greedy": 2.4303443850263586,
+    "bangla-speech-processing/BanglaASR|beam5": 3.721191516516935,
+    "openai/whisper-large-v3|greedy": 5.894523808254764,
+    "openai/whisper-large-v3|beam5": 11.238074574491172
+   },
+   "total_decode_hours": 29.121152879224336
+  },
+  "asr_dev_confirmation_all_configs": {
+   "per_model_config": {
+    "openai/whisper-base|greedy": 0.03919353350669785,
+    "openai/whisper-base|beam5": 0.09092911903346299,
+    "openai/whisper-large-v3-turbo|greedy": 0.08215472283723589,
+    "openai/whisper-large-v3-turbo|beam5": 0.1388700618552835,
+    "arijitx/wav2vec2-xls-r-300m-bengali|ctc_greedy": 0.020946720169425215,
+    "bangla-speech-processing/BanglaASR|greedy": 0.15443420392721527,
+    "bangla-speech-processing/BanglaASR|beam5": 0.2365470654921658,
+    "openai/whisper-large-v3|greedy": 0.3750256340848884,
+    "openai/whisper-large-v3|beam5": 0.7147908562997753
+   },
+   "total_decode_hours": 1.8528919172061502
+  }
+ }
+}

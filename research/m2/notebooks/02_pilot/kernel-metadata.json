@@ -1,5 +1,5 @@
 {
-  "id": "KAGGLE_USERNAME/clipsarthi-m2-02-pilot",
+  "id": "rwoddh/clipsarthi-m2-02-pilot",
   "title": "ClipSarthi M2 02 pilot",
   "code_file": "02_asr_pilot.ipynb",
   "language": "python",
@@ -7,8 +7,8 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["KAGGLE_USERNAME/clipsarthi-m2-p1"],
+  "dataset_sources": ["rwoddh/clipsarthi-m2-p1"],
   "competition_sources": [],
-  "kernel_sources": ["KAGGLE_USERNAME/clipsarthi-m2-01-data-freeze"],
+  "kernel_sources": ["rwoddh/clipsarthi-m2-01-data-freeze"],
   "model_sources": []
 }
