@@ -5,16 +5,18 @@ classification and sentiment on reference transcripts versus ASR transcripts.
 Summarisation is out of scope. The custom dataset is a separate track
 (WER, CER and script share only) and is never mixed with these results.
 
-## Status (15 November 2026)
+## Status (17 November 2026)
 
 | Step | State |
 | --- | --- |
 | P1 data freeze | Done locally, committed |
 | Normaliser v1.0.2 (public track) | Frozen; v1.0.0 replaced by amendments 1 and 2 before any model run. See `PHASE_C_SPEC.md` and `FREEZE_RECORD.json` |
 | Gold gate | Passed on v1.0.2 (char and word classifiers); see `../outputs/m2/gold_gate/GOLD_GATE.md` |
+| Kaggle CLI | Installed as an isolated `uv tool` (2.2.5); no token yet, no authenticated command run |
 | Notebook 01 on Kaggle | Not run: waiting for a Kaggle API token |
 | Normaliser v1.1.0 (custom track) | Specified, not implemented, not frozen |
-| P2 50-clip pilot | Approved; runs in a new session once the Kaggle token is in place. Spec in `HANDOFF.md` |
+| P2 pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, clip draw) | Written and unit-tested locally; **no model has been run** |
+| P2 50-clip pilot | Approved; waiting for the Kaggle token. Spec in `HANDOFF.md` |
 | P2 full run | Not started; needs review of the pilot |
 
 A new session starts from `HANDOFF.md`.
@@ -33,6 +35,10 @@ A new session starts from `HANDOFF.md`.
 | `spotcheck.py` | Exports 20 audio-transcript pairs with a page to listen from |
 | `materialise.py` | Converts the manifest's audio to 16 kHz mono FLAC and verifies it against the manifest (Kaggle) |
 | `notebooks/01_data_freeze.ipynb` | Kaggle wrapper around `materialise.py` |
+| `pilot.py` | P2 pilot, no models: seeded clip draw, resumable JSONL store with integrity checks, frozen-hash guard, scoring and report. `python -m research.m2.pilot --draw` / `--check` |
+| `pilot_asr.py` | Whisper-family and CTC backends (lazy `torch` / `transformers` imports), revision check, timing |
+| `notebooks/02_pilot/` | Kaggle GPU notebook for the 50-clip pilot, with its own `kernel-metadata.json` (notebook 01 keeps its metadata in `notebooks/`) |
+| `../outputs/m2/p2_pilot/pilot_clips.csv` | The approved 50-clip draw, pinned by SHA-256 in the notebook and by a test |
 | `tests/` | Unit tests, no models and no network; `numeral_cases.tsv` is the numeral test list |
 | `../outputs/m2/p1/` | P1 results: manifest, folds, checks, repair log, contamination table |
 | `../outputs/m2/gold_gate/` | Gold gate results and out-of-fold predictions |
@@ -69,6 +75,30 @@ number generator.
 5. The notebook refuses to run if `manifest.csv` is not the frozen one, and fails if any
    recording does not match the manifest. Afterwards, compare the `manifest_sha256` in its
    `materialise_summary.json` with the one in `p1_summary.json`.
+
+## Running notebook 02 (the pilot) on Kaggle (not run yet)
+
+1. Add three files to the private dataset `clipsarthi-m2-p1`: `pilot.py`, `pilot_asr.py` and
+   `../outputs/m2/p2_pilot/pilot_clips.csv`. `m2_common.py`, `m2_numparse.py` and `manifest.csv` are already
+   there (v1.0.2); the notebook checks their hashes and stops on any difference.
+2. Replace `KAGGLE_USERNAME` in `notebooks/02_pilot/kernel-metadata.json`. Inputs: the dataset and the output of
+   notebook 01 (`kernel_sources`).
+3. **Debug run first, no GPU quota:** copy the folder, set `enable_gpu` to `false`, set `SMOKE = True` in the first
+   code cell (whisper-base, 3 clips per dataset), push, check the output.
+4. **Pilot:** `kaggle kernels push -p research/m2/notebooks/02_pilot`. Pull with `kaggle kernels output`.
+5. **Interruption test.** Run once with `STOP_AFTER_NEW = 40` and `INTERRUPT_MODE = "crash"` (a failed run). Then check
+   with `kaggle kernels output` whether the failed version kept `pilot_results.jsonl`. This is **not known** and must
+   not be assumed. If it did, resume as a second kernel (same notebook, another `id`, the first kernel added to
+   `kernel_sources`): the notebook finds `pilot_results.jsonl` among its inputs, skips finished clips and ends with
+   `resume_report.json` (missing, duplicated, unexpected: all zero). If the failed version kept nothing, repeat with
+   `INTERRUPT_MODE = "clean"` and report that a crash loses the run's output.
+6. Commit `PILOT_REPORT.md`, `pilot_summary.json`, `resume_report.json` and the two JSONL files under
+   `research/outputs/m2/p2_pilot/`.
+
+Tested locally: the draw, the JSONL store (torn writes, corruption, duplicates, a killed process), resume,
+audio extraction from the tar files, scoring, the report, and the notebook's own cells run against a fake
+`/kaggle` tree with the models stubbed out. **Not tested until Kaggle:** loading the real models (Whisper prompt
+path, `Wav2Vec2Processor` for XLS-R), real timings and VRAM, and how Kaggle hands one run's output to the next.
 
 ## Rules every later experiment must follow
 
