@@ -24,7 +24,8 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | P2 full run, week 2 | **Approved, not started.** whisper-large-v3 beam5 as two gated kernels (BanglaMUSE, then SIB-Fleurs), only after the quota reset on 2026-11-21 00:00 UTC. Section 8 |
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
-| P3 (downstream on ASR text) | Not started |
+| P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
+| **P3 on the four week-1 systems** | **Done, CPU, 86 s (17 November).** `p3.py`, `p3_output.py`, `tests/test_p3.py`; outputs `../outputs/m2/p3/` (`P3_REPORT.md`). **Waiting for the owner's review.** whisper-large-v3 is added after week 2 under the same spec (`python -m research.m2.p3 --systems all`), which also computes rho |
 
 Scope: topic classification (SIB-Fleurs) and sentiment (BanglaMUSE) on
 reference versus ASR transcripts. Summarisation is out of M2. The custom
@@ -85,7 +86,9 @@ slightly higher than a count of real numbers.
 | `71b9b1a` | 17 November: confirmation run outputs and the decoding decision |
 | `0a4124c` | `.gitignore`: `*.pkl` ignored except the two shipped app models (pushed 17 November) |
 | `d534b23` | 17 November: week-1 test runs, scoring, `WEEK1_REPORT.md`, handoff |
-| see `git log` | 17 November: owner's week-1 decisions in this handoff, then the push |
+| `20284be` | 17 November: owner's week-1 decisions in this handoff (pushed) |
+| `3a7394c` | 17 November: P3 specification frozen (the earlier draft is `7634bbd`) |
+| see `git log` | 17 November: `p3.py`, tests, P3 week-1 outputs, handoff (local only, **not pushed**) |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -359,6 +362,13 @@ Week 2 estimates (`fullrun_local estimate`): whisper-large-v3 beam5 on BanglaMUS
    (stage all its files in one folder, run `kaggle datasets version -p . -m ...` from inside that folder; a long staging path fails).
 6. Never leave a GPU session open; check `kaggle quota` twice a minute apart after a run (flat means nothing is billing).
 
+## 6d. P3 on the four week-1 systems (17 November 2026)
+
+Run: `python -m research.m2.p3` (offline prefix; CPU; about 90 s). It checks every stop condition of `P3_SPEC.md` section 9 first and writes nothing if one fails; none did.
+Gold predictions equal the gold gate without the 8 recordings for every one of the 9,508 recording-and-run rows (0 mismatches), T1 equals the gold gate to four decimals, and a second full run
+gave bit-identical numbers. Scoring only two systems gives the same numbers as scoring four, checked on the real data (`invariance` in `p3_results.json`) and by `test_adding_systems_does_not_change_the_earlier_numbers`.
+Results are in `../outputs/m2/p3/P3_REPORT.md`. whisper-base is the last row of every table and outside every fit, rank and average; turbo carries the greedy limitation; rho is not computed until week 2.
+
 ## 7. P3 requirements (owner's, 15 November 2026)
 
 P3 compares downstream classifiers on reference transcripts versus ASR transcripts.
@@ -399,7 +409,7 @@ Week 2 is approved to run **only after 2026-11-21 00:00 UTC**; before that, do n
    BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown). Keep the notes on turbo and whisper-base from section 6c.
 4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
 
-P3 (not started, needs approval): section 7. The gold side is ready (`gold_gate/excluding_over_30s/`).
+P3 for the week-1 systems is done (section 6d). After week 2, rerun `python -m research.m2.p3 --systems all` (adds whisper-large-v3 and rho) and compare: the week-1 numbers must not change.
 
 ## 9. Standing rules
 

@@ -9,3 +9,6 @@
 # M2 research files: keep LF in the working copy so recorded SHA-256 values stay valid
 research/m2/** text eol=lf
 research/outputs/m2/** text eol=lf
+
+# Images under the M2 outputs are binary (the rule above would otherwise rewrite line endings inside them)
+research/outputs/m2/**/*.png binary
