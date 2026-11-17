@@ -534,3 +534,28 @@ def test_notebook_smoke_run_end_to_end_with_stub_models(tmp_path, monkeypatch, m
     for mod in ("pilot", "pilot_asr", "fullrun", "m2_common", "m2_numparse"):
         sys.modules.pop(mod, None)
     assert pa is not None
+
+
+# ------------------------------------------------ empty hypotheses are full deletions, never dropped
+@pytest.mark.parametrize("hyp", ["", "   ", "।", None])
+def test_an_empty_hypothesis_is_a_full_deletion_in_every_view(hyp):
+    for view in ("primary", "strict"):
+        e = mc.utterance_errors("আমি ভাত খাই", hyp, view)
+        assert (e["word_del"], e["word_sub"], e["word_ins"], e["word_total"]) == (3, 0, 0, 3)
+        assert e["char_del"] == e["char_total"] and e["char_ins"] == 0
+        assert e["grapheme_del"] == e["grapheme_total"] and e["grapheme_ins"] == 0
+
+
+def test_empty_hypotheses_stay_in_the_pooled_and_group_scores(manifest):
+    pooled = mc.pooled_error_rates(["আমি ভাত খাই", "তুমি যাও"], ["", "তুমি যাও"], "strict")
+    assert pooled["word_total"] == 5 and pooled["word_errors"] == 3 and pooled["wer"] == pytest.approx(0.6)
+    res = _fake_results(manifest, "t3_xlsr")[:200]
+    res[0] = dict(res[0], hypothesis="")
+    ref = {r["recording_id"]: r["reference"] for r in manifest}
+    iv = fl.score_with_intervals(res, manifest, draws=50)
+    key = ("arijitx/wav2vec2-xls-r-300m-bengali", "ctc_greedy", "all", "strict")
+    n_ref_words = len(mc.normalise(ref[res[0]["recording_id"]], "strict").split())
+    total = sum(len(mc.normalise(ref[r["recording_id"]], "strict").split()) for r in res)
+    assert iv[key]["rates"]["wer"] == pytest.approx(n_ref_words / total)        # only the empty one is wrong
+    rows = pilot.summarise(res, [], manifest, [s for s in pilot.MODELS if s["id"] == key[0]])
+    assert rows[0]["empty_hypotheses"] == 1 and rows[0]["scopes"]["all"]["strict"]["word_total"] == total

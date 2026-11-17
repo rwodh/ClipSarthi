@@ -1,9 +1,11 @@
 # M2 handoff: start here
 
-Last updated 17 November 2026, at the end of the session that set up Kaggle, ran notebook 01
-and the 50-clip pilot, and stopped for review. Before that: 15 November, normaliser
-v1.0.2 frozen and gold gate passed. A new session starts from this file. Read it,
-then `PHASE_C_SPEC.md`, `README.md` and `../outputs/m2/p1/model_contamination.md`.
+Last updated 17 November 2026, at the end of **week 1 of the full P2 run**: decoding confirmed on
+`asr_dev`, whisper-base, whisper-large-v3-turbo, XLS-R and BanglaASR decoded on the whole reported test
+set and scored. Stopped for the owner's review before week 2 (whisper-large-v3). Before that: the
+50-clip pilot (17 November) and normaliser v1.0.2 plus the gold gate (15 November). A new session
+starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
+`../outputs/m2/p1/model_contamination.md`.
 
 ## 1. Current phase
 
@@ -15,8 +17,11 @@ then `PHASE_C_SPEC.md`, `README.md` and `../outputs/m2/p1/model_contamination.md
 | Gold gate | **Passed** on v1.0.2, both classifiers, all four sets. Computed with the 8 over-30 s recordings included (section 6b) |
 | Notebook 01 on Kaggle | **Done (17 November).** `manifest_sha256` identical to the freeze; 6,133 of 6,133 recordings materialised; folds re-derived and matching |
 | Pilot code | Written, tested locally and on Kaggle. Section 6a |
-| **P2 50-clip pilot** | **Done (17 November).** 450 results, none missing or duplicated. Report `../outputs/m2/p2_pilot/PILOT_REPORT.md`, review note `PILOT_REVIEW.md`. **Waiting for the owner's review** |
-| P2 full run | Not approved. Needs the owner's review of the pilot |
+| P2 50-clip pilot | Done (17 November), reviewed and approved by the owner the same day. 450 results, none missing or duplicated. `../outputs/m2/p2_pilot/` |
+| P2 decoding confirmation | **Done (17 November).** 319 `asr_dev` recordings x 8 model/config pairs, 2,552 of 2,552, none missing or duplicated. No choice reversed; turbo and BanglaASR became greedy by the interval rule. Section 6c |
+| **P2 full run, week 1** | **Done and scored (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. **Waiting for the owner's review.** Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
+| P2 full run, week 2 | Not started. whisper-large-v3 beam5, split by dataset, after the quota reset on 2026-11-21 00:00 UTC |
+| Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 (downstream on ASR text) | Not started |
 
@@ -62,7 +67,7 @@ both classifiers (0 of 10,129 differ); manifest and folds byte-identical. Note f
 reports: a bare লক্ষ ("to notice") counts in the unchanged-span log, so that count is
 slightly higher than a count of real numbers.
 
-## 3. Commits on `research/m2` (local only; no remote is configured; nothing pushed)
+## 3. Commits on `research/m2` (remote `origin` = private GitHub repo `rwodh/clipsarthi`; first push 17 November 2026; push rule in section 9)
 
 | Commit | What |
 | --- | --- |
@@ -73,10 +78,15 @@ slightly higher than a count of real numbers.
 | `6e4f705` | Normaliser v1.0.2 (amendment 2); handoff update for P3 and the pilot defaults |
 | `f1106a0` | Hash of v1.0.2 recorded in the handoff |
 | `1d4b106` | 17 November: pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, `pilot_clips.csv`), tests, README and handoff |
-| see `git log` | 17 November: Kaggle runs, pilot results, forced-decoding probe, clean-subset scope, exclusion list, analysis, handoff |
+| `572f3e4` | 17 November: notebook 01 and the 50-clip pilot on Kaggle, pilot results, review note |
+| `a698b81` | 17 November: full-run code (`fullrun.py`, `fullrun_local.py`, notebook 03), tests, gold gate without the 8 long recordings |
+| `11326f2` | 17 November: confirmation rule with the owner's interval addition, committed before the confirmation run finished |
+| `71b9b1a` | 17 November: confirmation run outputs and the decoding decision |
+| `0a4124c` | `.gitignore`: `*.pkl` ignored except the two shipped app models (pushed 17 November) |
+| see `git log` | 17 November: week-1 test runs, scoring, `WEEK1_REPORT.md`, handoff (local only, **not pushed**) |
 
-The branch was created from `research/h02-asr-bench`. **No merges and no push
-without the owner's approval.**
+The branch was created from `research/h02-asr-bench`. **No merges without the
+owner's approval.** Pushing follows the rule in section 9.
 
 ## 4. Results so far
 
@@ -92,6 +102,11 @@ secondary with the same rule. Both are kept for P3.
 | BanglaMUSE, near-duplicates merged | 3,752 | 0.918 [0.899, 0.936] | 0.867 [0.843, 0.889] | 0.498 [0.465, 0.531] |
 | SIB-Fleurs, full | 2,012 | 0.699 [0.662, 0.732] | 0.514 [0.476, 0.549] | 0.264 [0.234, 0.294] |
 | SIB-Fleurs, clean subset (FLEURS dev+test) | 610 | 0.713 [0.642, 0.773] | 0.502 [0.422, 0.569] | 0.295 [0.234, 0.356] |
+
+Without the 8 over-30 s recordings (`../outputs/m2/gold_gate/excluding_over_30s/`, run 17 November): the gate still passes for both
+classifiers on every set, and the 10,129 predictions are identical. BanglaMUSE is unchanged. SIB-Fleurs full 2,012 to 2,004 recordings,
+char 0.699 to 0.698 [0.663, 0.731], word 0.514 to 0.513 [0.474, 0.548]; clean subset 610 to 606, char 0.713 to 0.714, word 0.502 to 0.501.
+P3 uses this version.
 
 Weak class: SIB-Fleurs "entertainment" has gold F1 0.46 (char) and 0.16 (word)
 on the full set. An ASR-induced drop cannot be measured well for a class that
@@ -111,9 +126,23 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
 4. The pilot report also shows the 5 clean (non-FLEURS-train) SIB-Fleurs clips separately (`sib_fleurs_clean`).
 5. Use a single T4 unless two are justified (not justified: peak VRAM is at most 4.73 GB; the notebook pins `CUDA_VISIBLE_DEVICES=0`).
 
-**Waiting for the owner:** the pilot review (`../outputs/m2/p2_pilot/PILOT_REVIEW.md`): approve the decoding proposal (with or without
-a 1.9 h `asr_dev` confirmation), the per-model kernel split for the full run, the recomputation of the gold side of P3 without the 8 excluded
-recordings, and check for an idle GPU session in the Kaggle editor (about 0.64 h of quota is unexplained).
+**Decisions of 17 November 2026, later in the day (owner's):**
+
+6. The pilot decoding proposal was approved subject to a confirmation run on the other 319 `asr_dev` recordings. Added before any result was seen:
+   beam5 is kept only if the 95 % interval of beam5 minus greedy strict WER (sentence-group bootstrap) is entirely below zero; otherwise greedy.
+   A significant result against the proposal stops the run. Result in section 6c.
+7. Per-model kernels approved; whisper-large-v3 split by dataset.
+8. The gold side of P3 excludes the 8 long recordings (done, section 6b).
+9. Every run records Python, torch, transformers and the other key libraries plus the Kaggle image digest; any change between kernels is flagged (none so far).
+10. Quota schedule: week 1 until the reset on 2026-11-21 00:00 UTC (confirmation, then the four test kernels); week 2 after it (whisper-large-v3 beam5, split by dataset).
+    Before each kernel `fullrun_local quota-gate <tag>` must say go (remaining hours above the estimate plus 1 h). No GPU session is left running.
+11. **Empty hypotheses are scored as full deletions, never dropped** (the frozen scorer already does this; a test pins it).
+12. Approved through `t2_turbo`; `t3_xlsr` and `t4_banglaasr` then ran as planned. `t3_xlsr` ended `CANCEL_ACKNOWLEDGED` after its decode had finished,
+    probably because the owner stopped sessions from the Kaggle panel; its results were complete and verified, so it was kept, not rerun.
+
+**Waiting for the owner:** the week-1 review (`../outputs/m2/p2_full/WEEK1_REPORT.md`) and approval of week 2. Questions in section 6c: whisper-large-v3-turbo
+under greedy decoding (see below), the unexplained +0.68 h on `t1_base` (the pilot had a similar 0.64 h; check the Kaggle Sessions panel), and whether the
+whisper-base rows should stay in P3.
 
 Open decisions:
 
@@ -226,8 +255,78 @@ The 8 SIB-Fleurs recordings longer than 30 s are excluded from every condition a
 `sib_1158_18340769766236638968`, `sib_1272_11658927447830616877`, `sib_1272_2324526513438005041`, `sib_1337_15809932415234744727`,
 `sib_1337_390639021197582383`, `sib_1423_8717501219306212161`, `sib_1545_3111190722628836731`, `sib_563_11570994221243199632`.
 The manifest is frozen and unchanged; the list is `../outputs/m2/p1/excluded_over_30s.csv`, explained in `../outputs/m2/p1/manifest_notes.md`
-(a test ties the list to the manifest). **Not yet applied elsewhere:** the gold gate was computed with them (8 of 2,012 SIB-Fleurs recordings), so P3 must
-recompute gold without them. SIB-Fleurs recordings remaining: 2,129 of 2,137; reported test set (not `asr_dev`): 2,004.
+(a test ties the list to the manifest). The week-1 test kernels exclude them (a scope check refuses a run that contains one). The gold gate was first computed with them; it was rerun without them on
+17 November (`python -m research.m2.gold_gate --exclude-over-30s`, section 4): no change in the gate. SIB-Fleurs recordings remaining: 2,129 of 2,137;
+reported test set (not `asr_dev`): 2,004.
+
+## 6c. P2 full run, week 1 (17 November 2026)
+
+Code: `fullrun.py` (scopes, run plan, environment record, no models; goes to Kaggle in the code dataset), `fullrun_local.py` (quota gate, estimates, kernel builder,
+verification, scoring with sentence-group intervals, the confirmation rule), `notebooks/03_full_run/` (one notebook; `build-kernel <tag>` rewrites its settings),
+`tests/test_fullrun.py`. Outputs: `../outputs/m2/p2_full/`. The notebook keeps every safeguard of notebook 02 and adds: pinned scope sizes, a refusal to run a test
+scope without `decoding_decision.json`, a clean time budget (a slow run stops resumably instead of hitting the cap), and an environment record per kernel.
+
+**Scopes.** `confirm`: the 319 `asr_dev` recordings that are not pilot clips (219 BanglaMUSE, 100 SIB-Fleurs). `test`: 3,752 BanglaMUSE and 2,004 SIB-Fleurs, outside
+`asr_dev`, without the 8 long recordings.
+
+**Decoding confirmation** (`../outputs/m2/p2_full/confirmation/CONFIRMATION.md`, strict WER, beam5 minus greedy, 319 recordings, 119 groups):
+
+| Model | Difference [95 % interval] | Pilot + confirmation (369) | Final |
+| --- | --- | --- | --- |
+| whisper-base | -19.0 [-71.8, +41.5] | -1.2 [-50.4, +55.0] | greedy (proposal) |
+| whisper-large-v3-turbo | -9.7 [-26.6, +2.3] | -9.5 [-23.2, +0.9] | **greedy** (changed; interval includes zero) |
+| BanglaASR | +0.1 [-0.6, +1.0] | -0.4 [-1.0, +0.4] | **greedy** (changed) |
+| whisper-large-v3 | -22.8 [-54.0, -3.2] | -19.5 [-44.8, -3.0] | beam5 (confirmed; week 2) |
+
+Turbo needs the owner's eye: the point estimate favours beam5 by about 10 WER points in both the 319 and the 369 figures and the interval only just includes zero, so the
+rule gave greedy, which scores about 100 % WER on the test set (below). A beam5 turbo run on the test set would cost about 2.4 h (estimate); not run.
+
+**Week-1 results** (strict view, whole reported test set; intervals are in `WEEK1_REPORT.md`; the SIB-Fleurs clean subset is 606 recordings):
+
+| Model (config) | WER all | WER BanglaMUSE | WER SIB-Fleurs | WER SIB clean | CER all | Bengali script share | s/clip, RTF |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| whisper-base (greedy) | 218.3 | 201.5 | 228.6 | 188.9 | 173.2 | 0 % (86 % Latin) | 0.45, 0.065 |
+| whisper-large-v3-turbo (greedy) | 100.7 | 101.1 | 100.4 | 98.7 | 58.0 | 81 % | 0.89, 0.129 |
+| XLS-R 300m Bengali (CTC, no LM) | 44.1 | 27.6 | 54.3 | 48.5 | 14.1 | 100 % | 0.12, 0.017 |
+| BanglaASR (greedy) | 37.3 | 35.7 | 38.3 | 33.1 | 13.0 | 100 % | 1.43, 0.207 |
+
+- **Replication (XLS-R, BanglaMUSE strict WER): 0.276 [0.267, 0.285] against the published 0.276: within the 0.05 tolerance.** Strict grapheme CER 0.100.
+  The whisper-large-v3 check (published 0.687) comes with week 2.
+- whisper-base is not a usable transcriber under forced `bn` (no Bengali script; WER above 200 %, insertions 118 %); its P3 rows measure noise. Turbo greedy is weak
+  (WER about 100 %, 14 % of its letters are in other scripts). BanglaASR has the lowest error overall (37.3) and on SIB-Fleurs (38.3, clean subset 33.1); XLS-R has the lowest on BanglaMUSE (27.6 against 35.7) and is much worse on SIB-Fleurs (54.3).
+- Contamination caveats are in the report's table (Whisper-family: cannot be ruled out; XLS-R: flagged OpenSLR 53, zero overlap measured; BanglaASR: clean).
+- Empty hypotheses (scored as full deletions): whisper-base 5, turbo 2, XLS-R 0, BanglaASR 0. Number-parser log per model: in the report.
+
+**Integrity.** Every run: records equal expected, none missing, duplicated or unexpected, no `asr_dev` or excluded recording; verified inside the kernel and again locally from
+the manifest (`fullrun_local.verify_outputs`).
+
+**Environment** (identical in every kernel and in the pilot, on every key the pilot recorded): Python 3.13.16, torch 2.11.0+cu130, transformers 5.20.2, CUDA 13.0, Tesla T4,
+driver 580.178.04, Ubuntu 24.04.4, image `gcr.io/kaggle-gpu-images/python@sha256:de153e6d303881930c51286216393d56f56b26458d0661350305a1e8144eea01`, the same `pip freeze`
+hash (`61d274f16926`) in all five kernels. Each output folder holds `environment.json` and `pip_freeze.txt`. A CPU smoke kernel ran Python 3.13.18 on a different (CPU) image,
+which is why a CPU run is not a comparison. The pilot did not record the image digest, so only the three libraries it recorded can be compared with it.
+
+**GPU hours.**
+
+| Kernel | Wall clock (h) | Quota delta (h) | Final status |
+| --- | --- | --- | --- |
+| c1_confirm | 1.544 | 1.55 | COMPLETE |
+| t1_base | 0.763 | 1.44 (gap +0.68, unexplained) | COMPLETE |
+| t2_turbo | 1.464 | 1.47 | COMPLETE |
+| t3_xlsr | 0.234 | 0.24 | CANCEL_ACKNOWLEDGED, results complete, kept |
+| t4_banglaasr | 2.324 | 2.33 | COMPLETE |
+
+Quota at the end of week 1: 8.35 h used, 21.65 h remaining (refresh 2026-11-21 00:00 UTC). Estimates were close: the confirmation was estimated at 1.79 h and took 1.54 h; the four test kernels were estimated at 5.66 h and took 4.79 h of wall clock.
+Week 2 estimates (`fullrun_local estimate`): whisper-large-v3 beam5 on BanglaMUSE 4.25 h and on SIB-Fleurs 7.49 h, 11.7 h in all, which fits after the reset.
+
+**Run steps** (offline prefix from section 9; `kaggle` must be authenticated):
+
+1. `python -m research.m2.fullrun_local quota-gate <tag>` (exit code 1 = do not start).
+2. `python -m research.m2.fullrun_local build-kernel <tag> --out <dir>`, then `kaggle kernels push -p <dir> -t <cap>` (the build step prints the cap).
+3. Wait for COMPLETE, then `kaggle kernels output rwoddh/clipsarthi-m2-03-<tag-with-hyphens> -p ../outputs/m2/p2_full/<tag>`.
+4. `python -m research.m2.fullrun_local score --run <tag>=<dir> ... --out <dir> --name <report>.md` verifies every run again and writes the report.
+5. After any change to `fullrun.py`, `decoding_decision.json` or `environment_reference.json`, publish a new version of the private dataset `rwoddh/clipsarthi-m2-p1`
+   (stage all its files in one folder, run `kaggle datasets version -p . -m ...` from inside that folder; a long staging path fails).
+6. Never leave a GPU session open; check `kaggle quota` twice a minute apart after a run (flat means nothing is billing).
 
 ## 7. P3 requirements (owner's, 15 November 2026)
 
@@ -258,17 +357,17 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-The pilot is done and waits for the owner. **Do not start the full run until the owner has reviewed
-`../outputs/m2/p2_pilot/PILOT_REVIEW.md`** and approved the decoding settings and the kernel split.
+Week 1 is done and waits for the owner. **Do not start week 2 until the owner has reviewed `../outputs/m2/p2_full/WEEK1_REPORT.md`** and answered the questions in section 5
+(turbo under greedy, the unexplained quota hours, whisper-base in P3).
 
-If approved:
+If week 2 is approved (not before 2026-11-21 00:00 UTC; `kaggle quota` shows the refresh):
 
-1. Run `python -m research.m2.freeze_record` and the M2 tests (offline prefix below); both must pass. `kaggle quota` first.
-2. Optional, if the owner asks: the `asr_dev` confirmation of greedy against beam5 on the other 319 `asr_dev` recordings (about 1.9 GPU hours).
-3. Write notebook 03 (full run) from notebook 02: reported test set only (`asr_dev` out, the 8 recordings of section 6b out), one kernel per model
-   (large-v3 beam5 split by dataset because it is about 11 GPU hours against a 12 hour session), a `-t` cap on every push, resume through the state-dataset route.
-   Keep every safeguard of notebook 02. Add the BanglaMUSE replication check (strict view, WER and grapheme CER; published 0.687 and 0.276, tolerance 0.05).
+1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota`.
+2. `quota-gate t5_lv3_banglamuse` (estimate 4.25 h), push, wait, verify; then the same for `t5_lv3_sib` (7.49 h). One at a time.
+3. `score` with all six runs: the report then holds whisper-large-v3 and the BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown).
 4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
+
+P3 (not started, needs approval): section 7. The gold side is ready (`gold_gate/excluding_over_30s/`).
 
 ## 9. Standing rules
 
@@ -278,8 +377,33 @@ If approved:
   (add `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1` for tests).
 - Heavy compute (ASR inference, training) runs on Kaggle. The laptop has 8 GB
   RAM; local work is the app, light tests and docs.
-- Commit locally only after checking that nothing staged is audio, an archive,
-  model weights or a credential. **Never push.** No merges without approval.
+- Commit only after checking that nothing staged is audio, an archive,
+  model weights or a credential. **No merges without approval.**
+- **Push rule (owner's, 17 November 2026).** After each phase the owner has
+  approved, and only then: (1) commit that phase's work, (2) run the safety scan
+  below, (3) push `research/m2` with a plain `git push` (remote `origin`,
+  `rwodh/clipsarthi`, private). Never `--force` or `--force-with-lease`, never a
+  merge, never push `main`, tags or other branches, and never push the stash or
+  the untracked files listed in the next rule. If the scan finds anything not on
+  the known list, **do not push**; report it and wait. Report the pushed commit
+  hash after each push. A phase that is not yet approved is not pushed.
+- **Safety scan** (tip and the history being pushed: `git log origin/research/m2..HEAD`
+  for new commits, plus the staged tree):
+  1. No audio or video (`wav mp3 flac ogg m4a aac opus webm mp4 mkv mov avi`), no
+     archives (`zip tar gz tgz 7z rar bz2 xz`), no `parquet`.
+  2. No model files (`pkl pt pth ckpt onnx safetensors bin h5 npy npz gguf`)
+     except `models/content_classifier.pkl` and `models/tfidf_vectorizer.pkl`.
+  3. No `kaggle.json`, `.env*`, keys or certificates (`pem key p12 pfx`,
+     `id_rsa`), and no token patterns in added lines (`ghp_`, `gho_`, `hf_`,
+     `AKIA`, `BEGIN ... PRIVATE KEY`, a `KAGGLE_KEY` with a real value).
+  4. No personal paths (`C:\Users`, `C:/Users`, `/c/Users`, the owner's login
+     name) and no personal email in added lines or commit authors (commits use the
+     GitHub noreply address). Names in `README.md` and `HANDOFF_01.md` are
+     deliberate.
+  5. Report any tracked file over 1 MB that is not a results CSV.
+  Known leftovers in the baseline commit `2ab6c60`, accepted by the owner on
+  17 November 2026 (option A): the two `.pkl` files above, and the local path in
+  `research/outputs/estimator/data_audit.json`. They are not new findings.
 - Never stage or change `Claude outputs/`, `docs/handoffs/HANDOFF_02.md` or
   `docs/handoffs/HANDOFF_03.md` (untracked, the owner's).
 - Raw data and audio stay under the git-ignored `research/data/`.

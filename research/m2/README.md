@@ -16,8 +16,9 @@ Summarisation is out of scope. The custom dataset is a separate track
 | Notebook 01 on Kaggle | Run on 17 November 2026: manifest hash identical to the freeze, 6,133 of 6,133 recordings materialised |
 | Normaliser v1.1.0 (custom track) | Specified, not implemented, not frozen |
 | P2 pilot code (`pilot.py`, `pilot_asr.py`, notebook 02, clip draw) | Written; unit-tested locally and run on Kaggle (CPU smoke, crash and resume, then the GPU pilot) |
-| P2 50-clip pilot | Run on 17 November 2026; report in `../outputs/m2/p2_pilot/`. Waiting for the owner's review |
-| P2 full run | Not started; needs review of the pilot |
+| P2 50-clip pilot | Run and approved on 17 November 2026; report in `../outputs/m2/p2_pilot/` |
+| P2 decoding confirmation, full run week 1 | Done on 17 November 2026: 319 `asr_dev` recordings, then whisper-base, turbo, XLS-R and BanglaASR on the reported test set; `../outputs/m2/p2_full/WEEK1_REPORT.md`. Waiting for the owner's review |
+| P2 full run week 2 (whisper-large-v3) | Not started; after the quota reset on 2026-11-21 00:00 UTC and the owner's approval |
 
 A new session starts from `HANDOFF.md`.
 
@@ -38,6 +39,9 @@ A new session starts from `HANDOFF.md`.
 | `pilot.py` | P2 pilot, no models: seeded clip draw, resumable JSONL store with integrity checks, frozen-hash guard, scoring and report. `python -m research.m2.pilot --draw` / `--check` |
 | `pilot_asr.py` | Whisper-family and CTC backends (lazy `torch` / `transformers` imports), revision check, timing, decoder-prompt probe |
 | `pilot_analysis.py` | Greedy-versus-beam5 paired bootstrap and the GPU-hour estimate from the pilot files, written to `decoding_comparison.json` |
+| `fullrun.py`, `fullrun_local.py` | Full run: scopes, run plan, environment record (Kaggle side); quota gate, estimates, kernel builder, verification, scoring with sentence-group intervals, the decoding-confirmation rule (local) |
+| `notebooks/03_full_run/` | Kaggle GPU notebook for the confirmation and test kernels; `fullrun_local build-kernel <tag>` writes the settings and metadata |
+| `../outputs/m2/p2_full/` | Confirmation, per-kernel outputs, `WEEK1_REPORT.md` |
 | `notebooks/02_pilot/` | Kaggle GPU notebook for the 50-clip pilot, with its own `kernel-metadata.json` (notebook 01 keeps its metadata in `notebooks/`) |
 | `../outputs/m2/p2_pilot/pilot_clips.csv` | The approved 50-clip draw, pinned by SHA-256 in the notebook and by a test |
 | `tests/` | Unit tests, no models and no network; `numeral_cases.tsv` is the numeral test list |

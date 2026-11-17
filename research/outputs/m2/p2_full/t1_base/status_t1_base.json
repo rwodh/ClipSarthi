@@ -1,0 +1,63 @@
+{
+ "run_tag": "t1_base",
+ "run_id": "6c3e1ae58b89",
+ "scope": {
+  "scope": "test",
+  "dataset": null,
+  "clips": 5756,
+  "longest_s": 29.46,
+  "audio_seconds": 39762.2,
+  "recording_ids_sha256": "9b8ecb1373acb3e1b1734457dc8220a73bdb7be5094b718f9355dbe2b5445d58"
+ },
+ "plan": {
+  "openai/whisper-base": [
+   "greedy"
+  ]
+ },
+ "decision": {
+  "needed": true,
+  "confirmed_at": "2026-11-17T06:26:55Z",
+  "decoding": {
+   "openai/whisper-base": "greedy",
+   "openai/whisper-large-v3-turbo": "greedy",
+   "bangla-speech-processing/BanglaASR": "greedy",
+   "openai/whisper-large-v3": "beam5",
+   "arijitx/wav2vec2-xls-r-300m-bengali": "ctc_greedy"
+  }
+ },
+ "smoke": false,
+ "complete": true,
+ "interrupted": null,
+ "resume": {
+  "previous_file": null,
+  "records_at_start": 0,
+  "torn_tail_bytes_repaired": 0,
+  "meta_records_at_start": 0
+ },
+ "per_config": [
+  {
+   "model": "openai/whisper-base",
+   "config": "greedy",
+   "skipped": 0,
+   "ran": 5756
+  }
+ ],
+ "verify": {
+  "records": 5756,
+  "expected": 5756,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicates": 0,
+  "ok": true
+ },
+ "records_now": 5756,
+ "missing_sample": [],
+ "duplicates": [],
+ "unexpected_sample": [],
+ "session_wall_clock_hours": 0.763,
+ "environment_flags": {
+  "pilot": [],
+  "reference_kernel": []
+ },
+ "note_on_gpu_hours": "wall clock of this notebook session; the Kaggle quota page is the authority"
+}
