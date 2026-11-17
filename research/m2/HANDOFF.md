@@ -2,7 +2,8 @@
 
 Last updated 17 November 2026, at the end of **week 1 of the full P2 run**: decoding confirmed on
 `asr_dev`, whisper-base, whisper-large-v3-turbo, XLS-R and BanglaASR decoded on the whole reported test
-set and scored. Stopped for the owner's review before week 2 (whisper-large-v3). Before that: the
+set and scored, then **approved by the owner**; week 2 (whisper-large-v3) is approved to run after the quota reset on
+2026-11-21 00:00 UTC. Before that: the
 50-clip pilot (17 November) and normaliser v1.0.2 plus the gold gate (15 November). A new session
 starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 `../outputs/m2/p1/model_contamination.md`.
@@ -19,8 +20,8 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | Pilot code | Written, tested locally and on Kaggle. Section 6a |
 | P2 50-clip pilot | Done (17 November), reviewed and approved by the owner the same day. 450 results, none missing or duplicated. `../outputs/m2/p2_pilot/` |
 | P2 decoding confirmation | **Done (17 November).** 319 `asr_dev` recordings x 8 model/config pairs, 2,552 of 2,552, none missing or duplicated. No choice reversed; turbo and BanglaASR became greedy by the interval rule. Section 6c |
-| **P2 full run, week 1** | **Done and scored (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. **Waiting for the owner's review.** Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
-| P2 full run, week 2 | Not started. whisper-large-v3 beam5, split by dataset, after the quota reset on 2026-11-21 00:00 UTC |
+| **P2 full run, week 1** | **Done, scored and approved by the owner (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
+| P2 full run, week 2 | **Approved, not started.** whisper-large-v3 beam5 as two gated kernels (BanglaMUSE, then SIB-Fleurs), only after the quota reset on 2026-11-21 00:00 UTC. Section 8 |
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 (downstream on ASR text) | Not started |
@@ -83,7 +84,8 @@ slightly higher than a count of real numbers.
 | `11326f2` | 17 November: confirmation rule with the owner's interval addition, committed before the confirmation run finished |
 | `71b9b1a` | 17 November: confirmation run outputs and the decoding decision |
 | `0a4124c` | `.gitignore`: `*.pkl` ignored except the two shipped app models (pushed 17 November) |
-| see `git log` | 17 November: week-1 test runs, scoring, `WEEK1_REPORT.md`, handoff (local only, **not pushed**) |
+| `d534b23` | 17 November: week-1 test runs, scoring, `WEEK1_REPORT.md`, handoff |
+| see `git log` | 17 November: owner's week-1 decisions in this handoff, then the push |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -140,9 +142,19 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
 12. Approved through `t2_turbo`; `t3_xlsr` and `t4_banglaasr` then ran as planned. `t3_xlsr` ended `CANCEL_ACKNOWLEDGED` after its decode had finished,
     probably because the owner stopped sessions from the Kaggle panel; its results were complete and verified, so it was kept, not rerun.
 
-**Waiting for the owner:** the week-1 review (`../outputs/m2/p2_full/WEEK1_REPORT.md`) and approval of week 2. Questions in section 6c: whisper-large-v3-turbo
-under greedy decoding (see below), the unexplained +0.68 h on `t1_base` (the pilot had a similar 0.64 h; check the Kaggle Sessions panel), and whether the
-whisper-base rows should stay in P3.
+**Decisions of 17 November 2026, after the week-1 review (owner's):**
+
+13. Week 1 approved.
+14. **No beam5 run for whisper-large-v3-turbo. Recorded as a limitation** (section 6c): turbo is greedy by the interval rule although its point estimate favoured beam5
+    (about 10 WER points in both the 319 and the 369 figures, interval just including zero), and greedy turbo scores about 100 % WER. Any statement about turbo in P3 must carry this.
+15. **whisper-base stays in P3 as a separate failure-floor row. Pre-set rule (made before any P3 result):** whisper-base is reported in its own row, labelled as a failure floor
+    (no Bengali script under forced `bn`, WER above 200 %); it is **excluded from every fit of downstream degradation against WER** (any WER-versus-downstream regression, correlation or plot trend)
+    and from any model ranking or average over ASR systems. It may appear only as the floor line in tables and figures. Its inclusion or exclusion is not revisited after seeing P3 numbers.
+16. The `t1_base` quota gap (+0.68 h) is **closed as a likely Kaggle editor session of the owner**; no action. The pilot's 0.64 h is read the same way.
+17. **Week 2 approved** for after 2026-11-21 00:00 UTC: two gated kernels, `t5_lv3_banglamuse` then `t5_lv3_sib`, one at a time. The SIB-Fleurs estimate and cap were checked against the Kaggle
+    session limit (section 6c).
+
+**Waiting for the owner:** nothing open for week 1. Week 2 results come back for review before P3 starts.
 
 Open decisions:
 
@@ -297,6 +309,25 @@ rule gave greedy, which scores about 100 % WER on the test set (below). A beam5 
 - Contamination caveats are in the report's table (Whisper-family: cannot be ruled out; XLS-R: flagged OpenSLR 53, zero overlap measured; BanglaASR: clean).
 - Empty hypotheses (scored as full deletions): whisper-base 5, turbo 2, XLS-R 0, BanglaASR 0. Number-parser log per model: in the report.
 
+**Limitations to state with these results.**
+
+- **Turbo is greedy, not beam5.** The interval rule chose greedy; beam5 was not run on the test set (owner's decision of 17 November). Turbo's numbers are therefore a lower bound
+  on what the model can do on this data and should not be read as its best decoding. The confirmation figures (strict WER, beam5 minus greedy, 319 recordings) are in `CONFIRMATION.md`.
+- **whisper-base is a failure floor**, not a comparison point (rule 15, section 5).
+- Whisper-family contamination on FLEURS train cannot be ruled out (contamination column); the SIB-Fleurs clean subset (606 recordings) is the cleaner view.
+- XLS-R was decoded without its language model and in float32; BanglaASR and the Whisper models in float16, batch size 1, one T4.
+- The replication check covers XLS-R only until week 2.
+
+**Week-2 sizing against the Kaggle session limit** (checked 17 November; the limit is 12 h for a GPU session, the figure used throughout this handoff; the CLI cannot report it):
+
+| Kernel | Audio | Decode estimate (pilot speed) | Decode with the confirmation-run speed | Estimate with 0.25 h overhead | In-notebook budget (1.5x + overhead) | `-t` cap |
+| --- | --- | --- | --- | --- | --- | --- |
+| `t5_lv3_banglamuse` | 3.83 h | 4.00 h | 4.27 h (RTF 1.116) | 4.25 h | 6.24 h | 6.58 h |
+| `t5_lv3_sib` | 7.22 h | 7.24 h | 6.68 h (RTF 0.926) | 7.49 h | 11.11 h | 11.45 h |
+
+Both fit: the larger cap, 11.45 h, is 0.55 h under 12 h. If the SIB-Fleurs kernel runs more than 1.5 times slower than estimated it stops cleanly at the budget and is resumed through
+the state-dataset route; it does not hit the cap. Both estimates together are 11.74 h of the 30 h quota that returns at the reset. The quota gate runs before each push.
+
 **Integrity.** Every run: records equal expected, none missing, duplicated or unexpected, no `asr_dev` or excluded recording; verified inside the kernel and again locally from
 the manifest (`fullrun_local.verify_outputs`).
 
@@ -351,20 +382,21 @@ CIs over sentence groups, per-class results):
    as in `gold_gate.cluster_bootstrap`). Report it with and without "entertainment".
    The word model depends on exact word forms, so it may lose more; report that only
    if the data show it.
-3. The classifiers are `gold_gate.make_model("char")` and `make_model("word")`, fixed;
+3. **whisper-base is a separate failure-floor row** (owner's pre-set rule of 17 November, decision 15 in section 5): kept in the per-system tables, shown as the floor,
+   and excluded from every WER-versus-downstream fit, from rankings and from averages over systems. whisper-large-v3-turbo is included but carries the greedy-decoding limitation (section 6c).
+4. The classifiers are `gold_gate.make_model("char")` and `make_model("word")`, fixed;
    train on gold transcripts only, test on gold and on ASR text of the same held-out
    recordings, with `asr_dev` excluded from every reported number.
 
 ## 8. Exact next step (new session)
 
-Week 1 is done and waits for the owner. **Do not start week 2 until the owner has reviewed `../outputs/m2/p2_full/WEEK1_REPORT.md`** and answered the questions in section 5
-(turbo under greedy, the unexplained quota hours, whisper-base in P3).
+Week 2 is approved to run **only after 2026-11-21 00:00 UTC**; before that, do not start a GPU kernel. Then, one kernel at a time:
 
-If week 2 is approved (not before 2026-11-21 00:00 UTC; `kaggle quota` shows the refresh):
-
-1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota`.
-2. `quota-gate t5_lv3_banglamuse` (estimate 4.25 h), push, wait, verify; then the same for `t5_lv3_sib` (7.49 h). One at a time.
-3. `score` with all six runs: the report then holds whisper-large-v3 and the BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown).
+1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota` (it should show a fresh 30 h and the next refresh date).
+2. `python -m research.m2.fullrun_local quota-gate t5_lv3_banglamuse` (estimate 4.25 h; exit 1 means do not start), build, push with the printed `-t` cap (6.58 h), wait, download, verify. Then the same for
+   `t5_lv3_sib` (estimate 7.49 h, cap 11.45 h). Check `kaggle quota` twice a minute apart after each run; never leave a session open. The decision file already says large-v3 beam5.
+3. Both datasets must be complete before scoring: `fullrun_local score --run t5_lv3_banglamuse=<dir> --run t5_lv3_sib=<dir> --run ...` (add the week-1 runs to get one report), then the report has the
+   BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown). Keep the notes on turbo and whisper-base from section 6c.
 4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
 
 P3 (not started, needs approval): section 7. The gold side is ready (`gold_gate/excluding_over_30s/`).
