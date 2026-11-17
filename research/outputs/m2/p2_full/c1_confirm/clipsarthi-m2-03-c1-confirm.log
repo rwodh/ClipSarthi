@@ -1,0 +1,112 @@
+[{"stream_name":"stderr","time":8.917000102,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.9170424,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.917048284,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.917052466,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.53575213,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.535782705999999,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.535799405,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.535804106,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11.381958063999999,"data":"code dataset : /kaggle/input/datasets/rwoddh/clipsarthi-m2-p1\n"}
+,{"stream_name":"stdout","time":11.381990199,"data":"audio output : /kaggle/input/notebooks/rwoddh/clipsarthi-m2-01-data-freeze\n"}
+,{"stream_name":"stdout","time":11.381995718,"data":"run tag      : c1_confirm \n"}
+,{"stream_name":"stdout","time":16.262379824,"data":"Note: you may need to restart the kernel to use updated packages.\n"}
+,{"stream_name":"stdout","time":17.728016492,"data":"frozen inputs OK; normaliser 1.0.2 parser 1.0.2\n"}
+,{"stream_name":"stdout","time":17.728050385,"data":"{\"scope\": \"confirm\", \"dataset\": null, \"clips\": 319, \"longest_s\": 27.78, \"audio_seconds\": 2127.6, \"recording_ids_sha256\": \"dc5fea87cae6be01fc29f2206ac25ee81a9164ada59fe75c449923baae4f1f5b\"} | decoding decision: {'needed': False}\n"}
+,{"stream_name":"stdout","time":17.728065036,"data":"plan: {'openai/whisper-base': ['greedy', 'beam5'], 'openai/whisper-large-v3-turbo': ['greedy', 'beam5'], 'bangla-speech-processing/BanglaASR': ['greedy', 'beam5'], 'openai/whisper-large-v3': ['greedy', 'beam5']}\n"}
+,{"stream_name":"stdout","time":61.462006601,"data":"319 clips extracted in 43.7 s\n"}
+,{"stream_name":"stdout","time":85.189350028,"data":"{\n"}
+,{"stream_name":"stdout","time":85.189380358,"data":" \"schema\": 1,\n"}
+,{"stream_name":"stdout","time":85.189387144,"data":" \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":85.189392207,"data":" \"python_implementation\": \"CPython\",\n"}
+,{"stream_name":"stdout","time":85.189397424,"data":" \"os\": \"Ubuntu 24.04.4 LTS\",\n"}
+,{"stream_name":"stdout","time":85.189402269,"data":" \"packages\": {\n"}
+,{"stream_name":"stdout","time":85.189407092,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":85.189411252,"data":"  \"torchaudio\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":85.189415644,"data":"  \"transformers\": \"5.20.2\",\n"}
+,{"stream_name":"stdout","time":85.189420346,"data":"  \"tokenizers\": \"0.23.3\",\n"}
+,{"stream_name":"stdout","time":85.189425068,"data":"  \"huggingface_hub\": \"1.33.0\",\n"}
+,{"stream_name":"stdout","time":85.189429968,"data":"  \"safetensors\": \"0.8.0\",\n"}
+,{"stream_name":"stdout","time":85.189435318,"data":"  \"accelerate\": \"1.15.0\",\n"}
+,{"stream_name":"stdout","time":85.189440533,"data":"  \"numpy\": \"2.1.3\",\n"}
+,{"stream_name":"stdout","time":85.189445576,"data":"  \"scipy\": \"1.16.3\",\n"}
+,{"stream_name":"stdout","time":85.189458098,"data":"  \"soundfile\": \"0.14.0\",\n"}
+,{"stream_name":"stdout","time":85.189463323,"data":"  \"jiwer\": \"4.0.0\",\n"}
+,{"stream_name":"stdout","time":85.189479584,"data":"  \"regex\": \"2025.11.3\",\n"}
+,{"stream_name":"stdout","time":85.189484129,"data":"  \"scikit-learn\": \"1.6.1\",\n"}
+,{"stream_name":"stdout","time":85.189487205,"data":"  \"librosa\": \"0.11.0\",\n"}
+,{"stream_name":"stdout","time":85.189491088,"data":"  \"sentencepiece\": \"0.2.2\",\n"}
+,{"stream_name":"stdout","time":85.189494531,"data":"  \"protobuf\": \"7.36.2\"\n"}
+,{"stream_name":"stdout","time":85.189498086,"data":" },\n"}
+,{"stream_name":"stdout","time":85.189501633,"data":" \"torch_cuda\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":85.189505751,"data":" \"cudnn\": \"92700\",\n"}
+,{"stream_name":"stdout","time":85.189509084,"data":" \"device\": \"cuda\",\n"}
+,{"stream_name":"stdout","time":85.189512499,"data":" \"gpu\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":85.189515818,"data":" \"driver\": \"580.178.04\",\n"}
+,{"stream_name":"stdout","time":85.189519079,"data":" \"visible_gpus\": 1,\n"}
+,{"stream_name":"stdout","time":85.189522419,"data":" \"pip_freeze_sha256\": \"61d274f16926a3e7bc56ede55a67eab26126b2acd5014f647e1f00228c938288\",\n"}
+,{"stream_name":"stdout","time":85.189526185,"data":" \"pip_freeze_lines\": 938,\n"}
+,{"stream_name":"stdout","time":85.18952951,"data":" \"run_tag\": \"c1_confirm\",\n"}
+,{"stream_name":"stdout","time":85.189532763,"data":" \"smoke\": false,\n"}
+,{"stream_name":"stdout","time":85.189537544,"data":" \"normaliser\": \"1.0.2\",\n"}
+,{"stream_name":"stdout","time":85.189540933,"data":" \"parser\": \"1.0.2\"\n"}
+,{"stream_name":"stdout","time":85.189545872,"data":"}\n"}
+,{"stream_name":"stdout","time":85.189553073,"data":"image markers: {'BUILD_DATE': '20261030-181552', 'CUDA_HOME': '/usr/local/cuda', 'CUDA_VERSION': '13.0.3', 'CUDA_VISIBLE_DEVICES': '0', 'GIT_COMMIT': '6a20e87c19bd8cca659798152419cb785795461e', 'KAGGLE_CONTAINER_NAME': 'kaggle_tsHaE0sCUA4snftYnyuB9zRQrcsgJffOLQ8Y6i5w-370520059-webtier', 'KAGGLE_DOCKER_IMAGE': 'gcr.io/kaggle-gpu-images/python@sha256:de153e6d303881930c51286216393d56f56b26458d0661350305a1e8144eea01', 'KAGGLE_GCP_ZONE': 'us-central1-b', 'KAGGLE_KERNEL_INTEGRATIONS': '', 'KAGGLE_KERNEL_RUN_TYPE': 'Batch', 'KAGGLE_URL_BASE': 'https://api.kaggle.com', 'LANG': 'en_US.UTF-8', 'NVIDIA_VISIBLE_DEVICES': 'all', 'NV_CUDA_CUDART_DEV_VERSION': '13.0.96-1', 'NV_CUDA_CUDART_VERSION': '13.0.96-1', 'NV_CUDA_LIB_VERSION': '13.0.3-1', 'NV_CUDA_NSIGHT_COMPUTE_DEV_PACKAGE': 'cuda-nsight-compute-13-0=13.0.3-1', 'NV_CUDA_NSIGHT_COMPUTE_VERSION': '13.0.3-1', 'NV_CUDNN_PACKAGE': 'libcudnn9-cuda-13=9.14.0.64-1', 'NV_CUDNN_PACKAGE_DEV': 'libcudnn9-dev-cuda-13=9.14.0.64-1', 'NV_CUDNN_PACKAGE_DEV_HEADERS': 'libcudnn9-headers-cuda-13=9.14.0.64-1', 'NV_CUDNN_PACKAGE_NAME': 'libcudnn9-cuda-13', 'NV_CUDNN_VERSION': '9.14.0.64-1', 'NV_LIBCUBLAS_DEV_PACKAGE': 'libcublas-dev-13-0=13.1.1.3-1', 'NV_LIBCUBLAS_DEV_PACKAGE_NAME': 'libcublas-dev-13-0', 'NV_LIBCUBLAS_DEV_VERSION': '13.1.1.3-1', 'NV_LIBCUBLAS_PACKAGE': 'libcublas-13-0=13.1.1.3-1', 'NV_LIBCUBLAS_PACKAGE_NAME': 'libcublas-13-0', 'NV_LIBCUBLAS_VERSION': '13.1.1.3-1', 'NV_LIBCUSPARSE_DEV_VERSION': '12.6.3.3-1', 'NV_LIBCUSPARSE_VERSION': '12.6.3.3-1', 'NV_LIBNCCL_DEV_PACKAGE': 'libnccl-dev=2.28.3-1+cuda13.0', 'NV_LIBNCCL_DEV_PACKAGE_NAME': 'libnccl-dev', 'NV_LIBNCCL_DEV_PACKAGE_VERSION': '2.28.3-1', 'NV_LIBNCCL_PACKAGE': 'libnccl2=2.28.3-1+cuda13.0', 'NV_LIBNCCL_PACKAGE_NAME': 'libnccl2', 'NV_LIBNCCL_PACKAGE_VERSION': '2.28.3-1', 'NV_LIBNPP_DEV_PACKAGE': 'libnpp-dev-13-0=13.0.1.2-1', 'NV_LIBNPP_DEV_VERSION': '13.0.1.2-1', 'NV_LIBNPP_PACKAGE': 'libnpp-13-0=13.0.1.2-1', 'NV_LIBNPP_VERSION': '13.0.1.2-1', 'NV_NVML_DEV_VERSION': '13.0.87-1', 'NV_NVTX_VERSION': '13.0.85-1'}\n"}
+,{"stream_name":"stdout","time":85.189575994,"data":"no version change vs pilot\n"}
+,{"stream_name":"stdout","time":85.1895851,"data":"resume: {'previous_file': None, 'records_at_start': 0, 'torn_tail_bytes_repaired': 0, 'meta_records_at_start': 0}\n"}
+,{"stream_name":"stderr","time":96.672571882,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":96.672604924,"data":"\n"}
+,{"stream_name":"stderr","time":96.672611757,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":101.900510225,"data":"[transformers] Passing `generation_config` together with generation-related arguments=({'suppress_tokens', 'begin_suppress_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.\n"}
+,{"stream_name":"stderr","time":101.900551099,"data":"\n"}
+,{"stream_name":"stderr","time":101.900555597,"data":"[transformers] Passing `generation_config` together with generation-related arguments=({'suppress_tokens', 'begin_suppress_tokens'}) is deprecated and will be removed in future versions. Please pass either a `generation_config` object OR all generation parameters explicitly, but not both.\n"}
+,{"stream_name":"stderr","time":106.528991907,"data":"[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer WhisperTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.\n"}
+,{"stream_name":"stderr","time":106.529031299,"data":"\n"}
+,{"stream_name":"stderr","time":106.529037927,"data":"[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer WhisperTokenizer. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.\n"}
+,{"stream_name":"stdout","time":106.530287834,"data":"openai/whisper-base @ e37978b9: loaded in 16.3s, prompt path language_task\n"}
+,{"stream_name":"stdout","time":106.939636442,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":204.909924838,"data":"    openai/whisper-base greedy: 250 new clips, 98 s\n"}
+,{"stream_name":"stdout","time":266.084663841,"data":"  greedy: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":266.787092274,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":412.075758104,"data":"    openai/whisper-base beam5: 250 new clips, 145 s\n"}
+,{"stream_name":"stdout","time":478.153517107,"data":"  beam5: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":491.574124803,"data":"openai/whisper-large-v3-turbo @ 41f01f3f: loaded in 12.3s, prompt path language_task\n"}
+,{"stream_name":"stdout","time":492.399874206,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":667.160134376,"data":"    openai/whisper-large-v3-turbo greedy: 250 new clips, 175 s\n"}
+,{"stream_name":"stdout","time":760.777900247,"data":"  greedy: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":761.959635613,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":1055.911585654,"data":"    openai/whisper-large-v3-turbo beam5: 250 new clips, 294 s\n"}
+,{"stream_name":"stdout","time":1213.521389876,"data":"  beam5: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":1223.972965712,"data":"bangla-speech-processing/BanglaASR @ 89c3a1b9: loaded in 9.0s, prompt path language_task\n"}
+,{"stream_name":"stdout","time":1225.153324632,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":1490.596317065,"data":"    bangla-speech-processing/BanglaASR greedy: 250 new clips, 266 s\n"}
+,{"stream_name":"stdout","time":1668.269974399,"data":"  greedy: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":1670.088511511,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":2086.632876724,"data":"    bangla-speech-processing/BanglaASR beam5: 250 new clips, 417 s\n"}
+,{"stream_name":"stdout","time":2362.523227782,"data":"  beam5: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":2385.988029342,"data":"openai/whisper-large-v3 @ 06f233fe: loaded in 20.7s, prompt path language_task\n"}
+,{"stream_name":"stdout","time":2388.448368336,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":3038.879009406,"data":"    openai/whisper-large-v3 greedy: 250 new clips, 651 s\n"}
+,{"stream_name":"stdout","time":3437.881207437,"data":"  greedy: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":3442.502034171,"data":"  decoder prompt: \u003c|startoftranscript|\u003e\u003c|bn|\u003e\u003c|transcribe|\u003e\u003c|notimestamps|\u003e\n"}
+,{"stream_name":"stdout","time":4744.148683434,"data":"    openai/whisper-large-v3 beam5: 250 new clips, 1302 s\n"}
+,{"stream_name":"stdout","time":5568.484942065,"data":"  beam5: ran 319, skipped 0\n"}
+,{"stream_name":"stdout","time":5569.1302618,"data":"{\"complete\": true, \"interrupted\": null, \"verify\": {\"records\": 2552, \"expected\": 2552, \"missing\": 0, \"unexpected\": 0, \"duplicates\": 0, \"ok\": true}, \"records_now\": 2552, \"session_wall_clock_hours\": 1.544}\n"}
+,{"stream_name":"stdout","time":5574.520141897,"data":"openai/whisper-base                        greedy     n=319  RTF 0.074  strict WER 245.7  CER 194.7  Bengali 0%\n"}
+,{"stream_name":"stdout","time":5574.520178243,"data":"openai/whisper-base                        beam5      n=319  RTF 0.099  strict WER 226.6  CER 171.6  Bengali 0%\n"}
+,{"stream_name":"stdout","time":5574.520185712,"data":"openai/whisper-large-v3-turbo              greedy     n=319  RTF 0.125  strict WER 96.6  CER 50.5  Bengali 84%\n"}
+,{"stream_name":"stdout","time":5574.520194175,"data":"openai/whisper-large-v3-turbo              beam5      n=319  RTF 0.211  strict WER 86.9  CER 45.1  Bengali 91%\n"}
+,{"stream_name":"stdout","time":5574.520197771,"data":"bangla-speech-processing/BanglaASR         greedy     n=319  RTF 0.207  strict WER 37.8  CER 13.2  Bengali 100%\n"}
+,{"stream_name":"stdout","time":5574.520200755,"data":"bangla-speech-processing/BanglaASR         beam5      n=319  RTF 0.325  strict WER 37.9  CER 13.1  Bengali 100%\n"}
+,{"stream_name":"stdout","time":5574.520203804,"data":"openai/whisper-large-v3                    greedy     n=319  RTF 0.492  strict WER 91.7  CER 34.8  Bengali 94%\n"}
+,{"stream_name":"stdout","time":5574.520206719,"data":"openai/whisper-large-v3                    beam5      n=319  RTF 0.998  strict WER 68.9  CER 23.6  Bengali 98%\n"}
+,{"stream_name":"stdout","time":5574.785244802,"data":"GPU memory still allocated by this process: 9568256 bytes\n"}
+,{"stream_name":"stdout","time":5574.78530329,"data":"wall clock this session: 1.546 h\n"}
+,{"stream_name":"stderr","time":5580.639236759,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5580.639269907,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5580.830584937,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5580.83062733,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5581.642037862,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":5581.790713562,"data":"[NbConvertApp] Writing 628659 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":5584.258202851,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5584.881241971,"data":"[NbConvertApp] Writing 833080 bytes to __results__.html\n"}
+]

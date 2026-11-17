@@ -1,0 +1,24 @@
+{
+ "confirmed": true,
+ "confirmed_at": "2026-11-17T06:26:55Z",
+ "decoding": {
+  "openai/whisper-base": "greedy",
+  "openai/whisper-large-v3-turbo": "greedy",
+  "bangla-speech-processing/BanglaASR": "greedy",
+  "openai/whisper-large-v3": "beam5",
+  "arijitx/wav2vec2-xls-r-300m-bengali": "ctc_greedy"
+ },
+ "proposal": {
+  "openai/whisper-base": "greedy",
+  "openai/whisper-large-v3-turbo": "beam5",
+  "arijitx/wav2vec2-xls-r-300m-bengali": "ctc_greedy",
+  "bangla-speech-processing/BanglaASR": "beam5",
+  "openai/whisper-large-v3": "beam5"
+ },
+ "changed_to_greedy": [
+  "openai/whisper-large-v3-turbo",
+  "bangla-speech-processing/BanglaASR"
+ ],
+ "rule": "Written before the confirmation run; part 1 and 2 include the owner's addition of 17 November 2026, also made before any result was seen. Data: the 319 confirmation recordings (asr_dev, not pilot clips), strict-view pooled WER of beam5 minus greedy per Whisper-family model, 95 % percentile interval from 5,000 resamples of whole sentence groups. (1) FINAL CHOICE: beam5 only if the whole interval is below zero; if the interval includes zero (or lies above it) the choice is greedy, which is cheaper and faster. (2) REVERSAL, which stops the run for the owner: the proposal was beam5 and the interval lies entirely above zero (greedy is significantly better), or the proposal was greedy (whisper-base) and the interval lies entirely below zero (beam5 is significantly better). A proposal of beam5 that becomes greedy because the interval includes zero is a change, reported, not a reversal. The sign of the point estimate, the by-dataset figures and the 369-recording pooled figure (pilot + confirmation) are reported and do not change the rule. XLS-R has one config and is not tested.",
+ "confirmation_results_sha256": "401efb2c4cc591409f4d7e34b0141b4c346a2e84ccb27c144472e46a4f865239"
+}

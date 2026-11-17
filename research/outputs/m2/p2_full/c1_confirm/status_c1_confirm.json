@@ -1,0 +1,109 @@
+{
+ "run_tag": "c1_confirm",
+ "run_id": "da7b7b79f8cc",
+ "scope": {
+  "scope": "confirm",
+  "dataset": null,
+  "clips": 319,
+  "longest_s": 27.78,
+  "audio_seconds": 2127.6,
+  "recording_ids_sha256": "dc5fea87cae6be01fc29f2206ac25ee81a9164ada59fe75c449923baae4f1f5b"
+ },
+ "plan": {
+  "openai/whisper-base": [
+   "greedy",
+   "beam5"
+  ],
+  "openai/whisper-large-v3-turbo": [
+   "greedy",
+   "beam5"
+  ],
+  "bangla-speech-processing/BanglaASR": [
+   "greedy",
+   "beam5"
+  ],
+  "openai/whisper-large-v3": [
+   "greedy",
+   "beam5"
+  ]
+ },
+ "decision": {
+  "needed": false
+ },
+ "smoke": false,
+ "complete": true,
+ "interrupted": null,
+ "resume": {
+  "previous_file": null,
+  "records_at_start": 0,
+  "torn_tail_bytes_repaired": 0,
+  "meta_records_at_start": 0
+ },
+ "per_config": [
+  {
+   "model": "openai/whisper-base",
+   "config": "greedy",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "openai/whisper-base",
+   "config": "beam5",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "openai/whisper-large-v3-turbo",
+   "config": "greedy",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "openai/whisper-large-v3-turbo",
+   "config": "beam5",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "bangla-speech-processing/BanglaASR",
+   "config": "greedy",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "bangla-speech-processing/BanglaASR",
+   "config": "beam5",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "openai/whisper-large-v3",
+   "config": "greedy",
+   "skipped": 0,
+   "ran": 319
+  },
+  {
+   "model": "openai/whisper-large-v3",
+   "config": "beam5",
+   "skipped": 0,
+   "ran": 319
+  }
+ ],
+ "verify": {
+  "records": 2552,
+  "expected": 2552,
+  "missing": 0,
+  "unexpected": 0,
+  "duplicates": 0,
+  "ok": true
+ },
+ "records_now": 2552,
+ "missing_sample": [],
+ "duplicates": [],
+ "unexpected_sample": [],
+ "session_wall_clock_hours": 1.544,
+ "environment_flags": {
+  "pilot": []
+ },
+ "note_on_gpu_hours": "wall clock of this notebook session; the Kaggle quota page is the authority"
+}

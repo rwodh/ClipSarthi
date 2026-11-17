@@ -1,0 +1,379 @@
+{
+ "rule": "Written before the confirmation run; part 1 and 2 include the owner's addition of 17 November 2026, also made before any result was seen. Data: the 319 confirmation recordings (asr_dev, not pilot clips), strict-view pooled WER of beam5 minus greedy per Whisper-family model, 95 % percentile interval from 5,000 resamples of whole sentence groups. (1) FINAL CHOICE: beam5 only if the whole interval is below zero; if the interval includes zero (or lies above it) the choice is greedy, which is cheaper and faster. (2) REVERSAL, which stops the run for the owner: the proposal was beam5 and the interval lies entirely above zero (greedy is significantly better), or the proposal was greedy (whisper-base) and the interval lies entirely below zero (beam5 is significantly better). A proposal of beam5 that becomes greedy because the interval includes zero is a change, reported, not a reversal. The sign of the point estimate, the by-dataset figures and the 369-recording pooled figure (pilot + confirmation) are reported and do not change the rule. XLS-R has one config and is not tested.",
+ "draws": 5000,
+ "models": {
+  "openai/whisper-base": {
+   "proposed": "greedy",
+   "confirmation": {
+    "wer": {
+     "difference": -0.1904618170842137,
+     "ci95": [
+      -0.718458295694068,
+      0.4147643047731989
+     ]
+    },
+    "cer": {
+     "difference": -0.2312952737956537,
+     "ci95": [
+      -0.516664322880045,
+      0.10262974168024203
+     ]
+    },
+    "recordings": 319,
+    "groups": 119,
+    "wer_greedy": 2.4566857832779956,
+    "wer_beam5": 2.266223966193782
+   },
+   "by_dataset": {
+    "banglamuse": {
+     "wer": {
+      "difference": 0.4748923959827834,
+      "ci95": [
+       -0.48810382119682766,
+       1.6482269503546099
+      ]
+     },
+     "cer": {
+      "difference": 0.0896411816913909,
+      "ci95": [
+       -0.44968477206595536,
+       0.718929503916449
+      ]
+     },
+     "recordings": 219,
+     "groups": 60,
+     "wer_greedy": 2.220229555236729,
+     "wer_beam5": 2.6951219512195124
+    },
+    "sib_fleurs_bn": {
+     "wer": {
+      "difference": -0.6737884314747264,
+      "ci95": [
+       -1.2901785714285714,
+       -0.14264112903225806
+      ]
+     },
+     "cer": {
+      "difference": -0.44482874978910075,
+      "ci95": [
+       -0.7717791411042945,
+       -0.1286101504813534
+      ]
+     },
+     "recordings": 100,
+     "groups": 59,
+     "wer_greedy": 2.628452318916102,
+     "wer_beam5": 1.9546638874413758
+    }
+   },
+   "pilot_plus_confirmation": {
+    "wer": {
+     "difference": -0.011944091486658195,
+     "ci95": [
+      -0.5042037586547973,
+      0.5495898583146905
+     ]
+    },
+    "cer": {
+     "difference": 0.006844656066660998,
+     "ci95": [
+      -0.32526514984817145,
+      0.3822930095230174
+     ]
+    },
+    "recordings": 369,
+    "groups": 120,
+    "wer_greedy": 2.28005082592122,
+    "wer_beam5": 2.2681067344345616
+   },
+   "final": "greedy",
+   "interval_includes_zero": true,
+   "point_estimate_favours": "beam5",
+   "reversed": false,
+   "changed_to_greedy": false
+  },
+  "openai/whisper-large-v3-turbo": {
+   "proposed": "beam5",
+   "confirmation": {
+    "wer": {
+     "difference": -0.09719287654693631,
+     "ci95": [
+      -0.26571428571428574,
+      0.022586633663366336
+     ]
+    },
+    "cer": {
+     "difference": -0.053492730864697836,
+     "ci95": [
+      -0.13951473136915077,
+      0.028160391796755432
+     ]
+    },
+    "recordings": 319,
+    "groups": 119,
+    "wer_greedy": 0.9658919408391187,
+    "wer_beam5": 0.8686990642921824
+   },
+   "by_dataset": {
+    "banglamuse": {
+     "wer": {
+      "difference": 0.046628407460545196,
+      "ci95": [
+       -0.045674740484429065,
+       0.17994100294985252
+      ]
+     },
+     "cer": {
+      "difference": -0.012805883098770128,
+      "ci95": [
+       -0.14388489208633093,
+       0.1443897513568093
+      ]
+     },
+     "recordings": 219,
+     "groups": 60,
+     "wer_greedy": 0.857245337159254,
+     "wer_beam5": 0.9038737446197992
+    },
+    "sib_fleurs_bn": {
+     "wer": {
+      "difference": -0.2016675351745701,
+      "ci95": [
+       -0.4834890965732087,
+       -0.026709401709401708
+      ]
+     },
+     "cer": {
+      "difference": -0.08056352286148136,
+      "ci95": [
+       -0.19122257053291536,
+       0.008113590263691683
+      ]
+     },
+     "recordings": 100,
+     "groups": 59,
+     "wer_greedy": 1.0448150078165712,
+     "wer_beam5": 0.8431474726420011
+    }
+   },
+   "pilot_plus_confirmation": {
+    "wer": {
+     "difference": -0.09453621346886912,
+     "ci95": [
+      -0.23210412147505424,
+      0.008544726301735648
+     ]
+    },
+    "cer": {
+     "difference": -0.051738797721282204,
+     "ci95": [
+      -0.12452862166857337,
+      0.02422826220637068
+     ]
+    },
+    "recordings": 369,
+    "groups": 120,
+    "wer_greedy": 0.9557814485387548,
+    "wer_beam5": 0.8612452350698856
+   },
+   "final": "greedy",
+   "interval_includes_zero": true,
+   "point_estimate_favours": "beam5",
+   "reversed": false,
+   "changed_to_greedy": true
+  },
+  "bangla-speech-processing/BanglaASR": {
+   "proposed": "beam5",
+   "confirmation": {
+    "wer": {
+     "difference": 0.0009055236945366737,
+     "ci95": [
+      -0.006020278833967047,
+      0.009591584158415841
+     ]
+    },
+    "cer": {
+     "difference": -0.0011650878881515627,
+     "ci95": [
+      -0.004186602870813397,
+      0.0024675801963563817
+     ]
+    },
+    "recordings": 319,
+    "groups": 119,
+    "wer_greedy": 0.37760338062179294,
+    "wer_beam5": 0.3785089043163296
+   },
+   "by_dataset": {
+    "banglamuse": {
+     "wer": {
+      "difference": -0.0028694404591104736,
+      "ci95": [
+       -0.008308157099697885,
+       0.002793296089385475
+      ]
+     },
+     "cer": {
+      "difference": -0.0015214910612400153,
+      "ci95": [
+       -0.003211561621838619,
+       0.0
+      ]
+     },
+     "recordings": 219,
+     "groups": 60,
+     "wer_greedy": 0.33787661406025826,
+     "wer_beam5": 0.3350071736011478
+    },
+    "sib_fleurs_bn": {
+     "wer": {
+      "difference": 0.0036477331943720686,
+      "ci95": [
+       -0.007329842931937173,
+       0.01791359325605901
+      ]
+     },
+     "cer": {
+      "difference": -0.0009279568078285811,
+      "ci95": [
+       -0.005685310387215734,
+       0.005130913755376141
+      ]
+     },
+     "recordings": 100,
+     "groups": 59,
+     "wer_greedy": 0.4064616988014591,
+     "wer_beam5": 0.41010943199583116
+    }
+   },
+   "pilot_plus_confirmation": {
+    "wer": {
+     "difference": -0.0035578144853875477,
+     "ci95": [
+      -0.0101105102280743,
+      0.0037984299822739933
+     ]
+    },
+    "cer": {
+     "difference": -0.0029759374202873905,
+     "ci95": [
+      -0.0070282348161690026,
+      0.002027626409833988
+     ]
+    },
+    "recordings": 369,
+    "groups": 120,
+    "wer_greedy": 0.3829733163913596,
+    "wer_beam5": 0.37941550190597206
+   },
+   "final": "greedy",
+   "interval_includes_zero": true,
+   "point_estimate_favours": "greedy",
+   "reversed": false,
+   "changed_to_greedy": true
+  },
+  "openai/whisper-large-v3": {
+   "proposed": "beam5",
+   "confirmation": {
+    "wer": {
+     "difference": -0.22789012979172954,
+     "ci95": [
+      -0.5397401027500756,
+      -0.03190572003449267
+     ]
+    },
+    "cer": {
+     "difference": -0.11235499721392027,
+     "ci95": [
+      -0.2368406989793192,
+      -0.03358342265094676
+     ]
+    },
+    "recordings": 319,
+    "groups": 119,
+    "wer_greedy": 0.9166918201026261,
+    "wer_beam5": 0.6888016903108964
+   },
+   "by_dataset": {
+    "banglamuse": {
+     "wer": {
+      "difference": -0.06025824964131994,
+      "ci95": [
+       -0.09527220630372493,
+       -0.03127171646977067
+      ]
+     },
+     "cer": {
+      "difference": -0.043235704323570434,
+      "ci95": [
+       -0.06585398171458857,
+       -0.026157435834459043
+      ]
+     },
+     "recordings": 219,
+     "groups": 60,
+     "wer_greedy": 0.7087517934002869,
+     "wer_beam5": 0.648493543758967
+    },
+    "sib_fleurs_bn": {
+     "wer": {
+      "difference": -0.34966128191766543,
+      "ci95": [
+       -0.8970850684116597,
+       -0.0158311345646438
+      ]
+     },
+     "cer": {
+      "difference": -0.15834317529947697,
+      "ci95": [
+       -0.3683078196110881,
+       -0.027744157899636905
+      ]
+     },
+     "recordings": 100,
+     "groups": 59,
+     "wer_greedy": 1.0677436164669099,
+     "wer_beam5": 0.7180823345492444
+    }
+   },
+   "pilot_plus_confirmation": {
+    "wer": {
+     "difference": -0.195425667090216,
+     "ci95": [
+      -0.4484756865709247,
+      -0.03039288361749444
+     ]
+    },
+    "cer": {
+     "difference": -0.09731315364339767,
+     "ci95": [
+      -0.1959420048329306,
+      -0.031739636493866956
+     ]
+    },
+    "recordings": 369,
+    "groups": 120,
+    "wer_greedy": 0.8795425667090216,
+    "wer_beam5": 0.6841168996188056
+   },
+   "final": "beam5",
+   "interval_includes_zero": false,
+   "point_estimate_favours": "beam5",
+   "reversed": false,
+   "changed_to_greedy": false
+  }
+ },
+ "reversed": [],
+ "changed_to_greedy": [
+  "openai/whisper-large-v3-turbo",
+  "bangla-speech-processing/BanglaASR"
+ ],
+ "final_decoding": {
+  "openai/whisper-base": "greedy",
+  "openai/whisper-large-v3-turbo": "greedy",
+  "bangla-speech-processing/BanglaASR": "greedy",
+  "openai/whisper-large-v3": "beam5",
+  "arijitx/wav2vec2-xls-r-300m-bengali": "ctc_greedy"
+ },
+ "confirmed": true
+}
