@@ -160,8 +160,13 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
 18. **Date change (owner's, 17 November 2026, after the P3 week-1 approval):** week 2 starts **now**, not after the reset on 2026-11-21 00:00 UTC. Reason: the quota left
     (21.65 h) is enough, since the two kernels are estimated at 11.74 h together. The deadline for the week-2 results is 22 November. Nothing else about week 2 changes: the same
     two kernels, one at a time, each gated (remaining hours above its estimate plus 1 h), each verified exactly as in week 1. Week-2 outputs are not pushed until the owner approves.
-    Running now uses the current week's quota, so what remains after week 2 is lower when the quota resets; that is the owner's choice.
+    **Quota rule (corrected 18 November):** Kaggle resets the quota to the full 30 h every week and unused hours do not carry over. Running week 2 now therefore does not reduce
+    next week's quota, and the 21.65 h that were left would have been lost at the reset on 2026-11-21 00:00 UTC.
 19. P3 week 1 approved (17 November) and pushed (`5eac514`).
+20. **P3 amendment 2 approved and frozen (18 November 2026):** a character-level CNN as a third downstream classifier, trained from scratch (`P3_SPEC.md` section 10), with three
+    conditions: (a) the torch already installed, no new dependency, stop if it is missing; (b) a push-rule exception for `models/experimental/cnn_*/*.pt`, each under 1 MB (section 9 of
+    this file); (c) the SIB-Fleurs CNN is released under CC BY-SA 4.0 and the BanglaMUSE CNN under CC BY 4.0, with both datasets credited in each model's README. The app models are
+    trained after the CNN P3 run and are labelled Experimental. No app code changes.
 
 **Waiting for the owner:** nothing open for week 1. Week 2 results come back for review; the P3 rows for whisper-large-v3 are added after that, under the same spec.
 
@@ -440,7 +445,11 @@ P3 for the week-1 systems is done (section 6d). After week 2, rerun `python -m r
   1. No audio or video (`wav mp3 flac ogg m4a aac opus webm mp4 mkv mov avi`), no
      archives (`zip tar gz tgz 7z rar bz2 xz`), no `parquet`.
   2. No model files (`pkl pt pth ckpt onnx safetensors bin h5 npy npz gguf`)
-     except `models/content_classifier.pkl` and `models/tfidf_vectorizer.pkl`.
+     except `models/content_classifier.pkl` and `models/tfidf_vectorizer.pkl`, and
+     **the owner's exception of 18 November 2026: `models/experimental/cnn_*/*.pt`**
+     (the experimental CNN app models of `P3_SPEC.md` section 10.8), each **under 1 MB**.
+     Check the path and the size of every `.pt` file; any other model file, or a `.pt`
+     file outside that path or over 1 MB, is a finding.
   3. No `kaggle.json`, `.env*`, keys or certificates (`pem key p12 pfx`,
      `id_rsa`), and no token patterns in added lines (`ghp_`, `gho_`, `hf_`,
      `AKIA`, `BEGIN ... PRIVATE KEY`, a `KAGGLE_KEY` with a real value).

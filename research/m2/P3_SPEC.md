@@ -3,8 +3,9 @@
 Status: **frozen, 17 November 2026, approved by the owner with amendment 1 (section 1a)** (`3a7394c`). Any later
 change is a dated amendment written here before the affected numbers are computed, as with the normaliser.
 The P3 results for the char and word classifiers on the four week-1 systems were computed under the frozen
-version (`5eac514`). **Amendment 2 (section 10, a character-level CNN) is a draft for the owner's review.**
-It was written on 17 November 2026, before any CNN model was trained or any CNN result existed.
+version (`5eac514`). **Amendment 2 (section 10, a character-level CNN) was approved by the owner on 18 November 2026
+with three conditions (section 10.9) and is frozen by the commit that holds this text.** It was written before any CNN
+model was trained or any CNN result existed.
 
 Scope approved by the owner on 17 November 2026: run P3 on the four week-1 ASR systems now.
 whisper-large-v3 rows are added after week 2 under this same specification, unchanged.
@@ -252,10 +253,9 @@ The run stops, and nothing is reported, if any of the following happens:
 
 ## 10. Amendment 2 (owner's request, 17 November 2026): a character-level CNN as a third classifier
 
-**Status: draft for the owner's review.** Written before any CNN was trained and before any CNN result
-existed. Once approved it is frozen with the rest of this spec. Nothing below is tuned after a CNN result
-is seen: no change to any number here without a further dated amendment, and no use of a test fold for any
-choice.
+**Status: approved by the owner on 18 November 2026, with the three conditions of 10.9; frozen.** Written before
+any CNN was trained and before any CNN result existed. Nothing below is tuned after a CNN result is seen: no
+change to any number here without a further dated amendment, and no use of a test fold for any choice.
 
 The only data facts used to write it are dataset-level descriptions of the gold text, computed without a
 model:
@@ -397,12 +397,27 @@ rule of 10.6.
     the P3 report for its expected quality.
 - **No app code changes** in this amendment. Wiring the model into the app is a separate step for the owner
   to approve.
-- **Git:** under the push rule's model-file ban, the `.pt` files are never committed or pushed. A
-  `.gitignore` line for `models/experimental/**/*.pt` is added when they are created. Only
-  `config.json`, `vocab.json` and `README.md` may be committed.
+- **Git:** the owner made an exception to the push rule's model-file ban for exactly these files (10.9 (b)):
+  `models/experimental/cnn_*/*.pt`, each under 1 MB. `config.json`, `vocab.json` and `README.md` are ordinary
+  files. No `.gitignore` line is added for them.
 
-**Open points for the owner**, not decided here:
+### 10.9 The owner's conditions (18 November 2026)
 
-- **SIB-Fleurs licence:** the text is CC BY-SA 4.0. Whether a model trained on it carries share-alike terms
-  in the app is the owner's call. BanglaMUSE is CC BY 4.0.
-- **Where the `.pt` files live** for app use, given that they are not in git.
+(a) **Torch:** use the torch already installed for the Whisper work (`torch>=2.12.1` in `pyproject.toml`, CPU
+build, 2.12.1). No new dependency is added. If torch is missing the run **stops**.
+
+(b) **Push-rule exception:** `models/experimental/cnn_*/*.pt`, and only those, may be committed and pushed, each
+under 1 MB. The safety scan checks the size and the path of every `.pt` file; any other model file is still a
+finding. The exception is recorded in `HANDOFF.md` section 9.
+
+(c) **Licences and credit:**
+- The **SIB-Fleurs CNN** is released under **CC BY-SA 4.0**.
+- The **BanglaMUSE CNN** is released under **CC BY 4.0**.
+- **Both datasets are credited in the README of each model folder**, with the dataset the model was trained on
+  marked as such:
+  - SIB-Fleurs `ben_Beng` (revision `cca3194c`): Schmidt et al., Fleurs-SLU (2025), CC BY-SA 4.0; built on FLEURS
+    (Conneau et al., 2022, CC BY 4.0) and SIB-200.
+  - BanglaMUSE (Mendeley Data `5yb4jjzrx3`, v1): Nayeem et al. (2025), CC BY 4.0.
+
+The open points of the draft are closed by these conditions: the licences by (c), the location of the `.pt`
+files by (b) (in the repository, under `models/experimental/`).
