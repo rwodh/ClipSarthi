@@ -12,6 +12,7 @@ __pycache__/
 .claude/settings.local.json
 desktop.ini
 project_tree*.txt
+scratch/
 
 # Credentials
 .env
