@@ -358,7 +358,7 @@ def gold_gate_check(preds: dict, inputs: dict) -> dict:
 
 
 def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT, seed: int = SEED,
-            cnn: bool = False, cnn_fn=None) -> dict:
+            cnn: bool = False, cnn_fn=None, max_epochs: int = p3_cnn.MAX_EPOCHS) -> dict:
     """Fit, predict, check against the gold gate, score. ``hyps``: system key -> {recording_id: hypothesis}.
 
     ``cnn`` adds the character-level CNN of spec section 10. ``cnn_fn`` replaces its training (tests only):
@@ -378,7 +378,7 @@ def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT,
         if cnn:
             labels = sorted({s["label"] for s in sents})
             if cnn_fn is None:
-                c = p3_cnn.cnn_fit_predict(sents, run, recs, hyps, labels, norm, guard, keep)
+                c = p3_cnn.cnn_fit_predict(sents, run, recs, hyps, labels, norm, guard, keep, max_epochs)
             else:
                 c = cnn_fn(sents, run, recs, hyps, labels)
             gold["cnn"], asr["cnn"] = c["gold"], c["asr"]
@@ -420,7 +420,8 @@ def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT,
             "timing": {"fit_predict_s": t_boot - t_fit, "bootstrap_s": time.perf_counter() - t_boot}}
 
 
-def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED, cnn: bool = True) -> dict:
+def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED, cnn: bool = True,
+           max_epochs: int = p3_cnn.MAX_EPOCHS) -> dict:
     """Load and check every input (spec section 9), then compute. Returns the full result structure or raises Stop."""
     t0 = time.perf_counter()
     hashes = check_frozen_inputs()
@@ -438,7 +439,7 @@ def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED, cnn: 
         check_system_coverage(s["key"], loaded["hyp"], reported_ids)
         hyps[s["key"]], files[s["key"]] = loaded["hyp"], loaded["files"]
     t_loaded = time.perf_counter()
-    res = compute(inputs, systems, hyps, n_boot, seed, cnn=cnn)
+    res = compute(inputs, systems, hyps, n_boot, seed, cnn=cnn, max_epochs=max_epochs)
     res.update({"hashes": hashes, "files": files, "decision": decision})
     res["timing"]["load_and_check_s"] = t_loaded - t0
     return res

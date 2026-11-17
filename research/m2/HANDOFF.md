@@ -93,7 +93,10 @@ slightly higher than a count of real numbers.
 | `2b46c6f` | 17 November: week 2 date change (decision 18) |
 | `4da03c0` | 17 November: P3 amendment 2 draft (character-level CNN) |
 | `bc8df01` | 18 November: **P3 amendment 2 frozen** with the owner's three conditions; quota line corrected |
-| see `git log` | 18 November: `p3_cnn.py`, `p3_app.py`, CNN P3 outputs, experimental app models, tests, handoff (local only, **not pushed**) |
+| `18a7304` | 18 November: amendment 2 implemented and run; experimental app models (local only) |
+| `f3ce2ac` | 18 November: week 2 BanglaMUSE kernel verified; SIB-Fleurs kernel started (local only) |
+| `4aa9125` | 18 November: **P3 amendment 3** (post-hoc, CNN cap 60, exploratory) written before the run (local only) |
+| see `git log` | 18 November: `p3_x2.py`, its tests, `x2_cap60/` outputs, handoff (local only, **not pushed**) |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -172,6 +175,10 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
     conditions: (a) the torch already installed, no new dependency, stop if it is missing; (b) a push-rule exception for `models/experimental/cnn_*/*.pt`, each under 1 MB (section 9 of
     this file); (c) the SIB-Fleurs CNN is released under CC BY-SA 4.0 and the BanglaMUSE CNN under CC BY 4.0, with both datasets credited in each model's README. The app models are
     trained after the CNN P3 run and are labelled Experimental. No app code changes.
+
+21. **Week-2 BanglaMUSE kernel and the CNN results approved (18 November 2026); P3 amendment 3 added (`4aa9125`, post-hoc, after seeing CNN results).** The amendment-2 CNN (cap 30) stays primary and unchanged. One
+    exploratory run with the epoch cap raised to 60 (patience 5 and everything else identical), both datasets, written into `P3_SPEC.md` section 11 before it ran and reported only in its own table
+    (`../outputs/m2/p3/x2_cap60/`), never in the conclusions. The app models are not changed. Then the SIB-Fleurs kernel continues as planned.
 
 **Waiting for the owner:** nothing open for week 1. Week 2 results come back for review; the P3 rows for whisper-large-v3 are added after that, under the same spec.
 
@@ -397,6 +404,11 @@ algorithms on, 45 fold models (3 fold runs x 5 folds x 3 seeds) in 4.7 min, peak
 - **CNN minus char (T3b):** on BanglaMUSE no non-floor system has an interval excluding zero. On SIB-Fleurs full only turbo does (-0.087 [-0.132, -0.044], char loses more); on the clean subset only XLS-R
   (-0.068 [-0.131, -0.004]). The failure floor row differs everywhere, as it should.
 - **Char and word numbers are bit-identical to `5eac514`** in every table (checked by script on all of T1 to T7, X1, the empty counts and the gold-gate check), and `test_adding_the_cnn_changes_no_char_or_word_number` pins it.
+
+**Exploratory X2, cap 60 (amendment 3, post-hoc, after seeing CNN results; run 18 November).** `python -m research.m2.p3_x2` repeats the cap-30 run (which must reproduce the committed `p3_predictions.csv` exactly, and did: 9,508 recordings),
+then trains the same CNN with the epoch cap 60 (10.3 min for both runs). Outputs only in `../outputs/m2/p3/x2_cap60/` (`p3_x2_cnn_cap60.csv`, `p3_x2_cnn_cap60_training_log.csv`, `P3_X2_CAP60.md`); no primary file changed.
+Summary, exploratory and not for conclusions: BanglaMUSE is identical at both caps (no model needed more than 30 epochs). SIB-Fleurs gold macro-F1 0.492 to 0.509 (difference +0.016 [-0.005, +0.038]) and clean 0.512 to 0.539
+(+0.028 [-0.018, +0.077]); no drop difference between the caps has an interval excluding zero in any scope or system. The SIB-Fleurs CNN stays far below char TF-IDF on gold text (0.51 against 0.70). The sanity check passes at both caps.
 
 **Experimental app models** (spec 10.8). `python -m research.m2.p3_app` trains, after the CNN P3 outputs, one model per dataset on all gold sentences (asr_dev included) for the median best epoch of the 15 primary-fold models
 (BanglaMUSE 11, SIB-Fleurs 26), three seeds. Saved under `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `models/experimental/cnn_sib_fleurs_bn/` (CC BY-SA 4.0): `seed11.pt`, `seed23.pt`, `seed37.pt` (each about 136 and

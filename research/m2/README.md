@@ -41,6 +41,7 @@ A new session starts from `HANDOFF.md`.
 | `pilot_analysis.py` | Greedy-versus-beam5 paired bootstrap and the GPU-hour estimate from the pilot files, written to `decoding_comparison.json` |
 | `fullrun.py`, `fullrun_local.py` | Full run: scopes, run plan, environment record (Kaggle side); quota gate, estimates, kernel builder, verification, scoring with sentence-group intervals, the decoding-confirmation rule (local) |
 | `P3_SPEC.md`, `p3.py`, `p3_output.py` | P3: the frozen specification (with amendment 2), the computation (folds, predictions, paired bootstrap, stop conditions) and the tables, figures and report. `python -m research.m2.p3` |
+| `p3_x2.py` | P3 amendment 3: the post-hoc exploratory CNN run with the epoch cap raised to 60, written to `outputs/m2/p3/x2_cap60/` only. `python -m research.m2.p3_x2` |
 | `p3_cnn.py`, `p3_app.py` | The character-level CNN of amendment 2 (torch, CPU, deterministic) and the experimental app models it trains afterwards (`models/experimental/cnn_*`) |
 | `../outputs/m2/p3/` | P3 report, tables T1 to T7, figures F1 to F3, predictions, exploratory X1 |
 | `notebooks/03_full_run/` | Kaggle GPU notebook for the confirmation and test kernels; `fullrun_local build-kernel <tag>` writes the settings and metadata |

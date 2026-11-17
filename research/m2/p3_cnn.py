@@ -199,9 +199,11 @@ def predict_proba(model, ids, lengths, batch: int = 512) -> np.ndarray:
     return torch.cat(out).numpy().astype(np.float64) if out else np.zeros((0, model.out.out_features))
 
 
-def train_one(train_ids, train_len, train_y, val_ids, val_len, val_y, vocab_size: int, n_classes: int, seed: int) -> dict:
+def train_one(train_ids, train_len, train_y, val_ids, val_len, val_y, vocab_size: int, n_classes: int, seed: int,
+              max_epochs: int = MAX_EPOCHS) -> dict:
     """Spec 10.3: Adam 1e-3, batch 32 reshuffled each epoch, at most 30 epochs, early stopping with patience 5 on
-    inner-validation macro-F1, best epoch's weights kept (ties go to the earlier epoch)."""
+    inner-validation macro-F1, best epoch's weights kept (ties go to the earlier epoch). ``max_epochs`` differs from 30
+    only in the post-hoc exploratory run of amendment 3 (spec section 11), never in the primary P3."""
     require_torch()
     t0 = time.perf_counter()
     seed_everything(seed)
@@ -212,7 +214,7 @@ def train_one(train_ids, train_len, train_y, val_ids, val_len, val_y, vocab_size
     y = torch.as_tensor(train_y, dtype=torch.long)
     val_y = np.asarray(val_y)
     best, best_epoch, best_state, epochs_run = -1.0, 0, None, 0
-    for epoch in range(1, MAX_EPOCHS + 1):
+    for epoch in range(1, max_epochs + 1):
         model.train()
         order = torch.randperm(len(train_ids), generator=gen)
         for i in range(0, len(order), BATCH_SIZE):
@@ -287,7 +289,7 @@ class RuntimeGuard:
 
 # ====================================================================== P3 orchestration
 def cnn_fit_predict(sentences: list[dict], run: dict, recs: list[dict], hyps: dict, labels: list[str], norm,
-                    guard: RuntimeGuard | None = None, keep_first: dict | None = None) -> dict:
+                    guard: RuntimeGuard | None = None, keep_first: dict | None = None, max_epochs: int = MAX_EPOCHS) -> dict:
     """Train 3 seeds per fold on the strict-view gold text of the training folds; predict gold sentences of the held-out
     fold and every system's hypotheses for the reported recordings. ``norm`` maps raw text to the strict view.
 
@@ -319,14 +321,14 @@ def cnn_fit_predict(sentences: list[dict], run: dict, recs: list[dict], hyps: di
         gold_p, asr_p = [], {n: [] for n in hyps}
         for seed in SEEDS:
             t0 = time.perf_counter()
-            res = train_one(tr_ids, tr_len, tr_y, va_ids, va_len, va_y, len(vocab), len(labels), seed)
+            res = train_one(tr_ids, tr_len, tr_y, va_ids, va_len, va_y, len(vocab), len(labels), seed, max_epochs)
             model = res["model"]
             gold_p.append(predict_proba(model, gold_ids, gold_len))
             for n, (ids, ln, _) in asr_enc.items():
                 asr_p[n].append(predict_proba(model, ids, ln))
             total = time.perf_counter() - t0
             if keep_first is not None and not keep_first:
-                keep_first.update({"unit": (run["name"], fold, seed), "probs": gold_p[-1].copy(),
+                keep_first.update({"unit": (run["name"], fold, seed), "probs": gold_p[-1].copy(), "max_epochs": max_epochs,
                                    "args": (tr_ids, tr_len, tr_y, va_ids, va_len, va_y, len(vocab), len(labels), seed, gold_ids, gold_len)})
             out["log"].append({"dataset": dataset, "run": run["name"], "fold": fold, "seed": seed, "max_length": L,
                                "vocab_size": len(vocab), "inner_train_sentences": len(inner), "val_groups": len(val_groups),
@@ -356,5 +358,5 @@ def cnn_fit_predict(sentences: list[dict], run: dict, recs: list[dict], hyps: di
 def retrain_matches(keep: dict) -> bool:
     """Spec 10.5: retrain one model with identical inputs; its probabilities must be bit-identical."""
     tr_ids, tr_len, tr_y, va_ids, va_len, va_y, vs, nc, seed, g_ids, g_len = keep["args"]
-    again = train_one(tr_ids, tr_len, tr_y, va_ids, va_len, va_y, vs, nc, seed)["model"]
+    again = train_one(tr_ids, tr_len, tr_y, va_ids, va_len, va_y, vs, nc, seed, keep.get("max_epochs", MAX_EPOCHS))["model"]
     return bool(np.array_equal(predict_proba(again, g_ids, g_len), keep["probs"]))
