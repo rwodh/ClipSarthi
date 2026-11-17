@@ -1,0 +1,1039 @@
+{
+ "config": {
+  "classifiers": {
+   "char": {
+    "features": "TfidfVectorizer(analyzer='char_wb', ngram_range=(2, 5), sublinear_tf=True)",
+    "classifier": "LogisticRegression(C=10, max_iter=2000)",
+    "role": "primary, decides the gate"
+   },
+   "word": {
+    "features": "TfidfVectorizer(analyzer='word', token_pattern=r'(?u)\\S+', ngram_range=(1, 2), sublinear_tf=True)",
+    "classifier": "LogisticRegression(C=10, max_iter=2000)",
+    "role": "secondary, same gate rule"
+   }
+  },
+  "input_view": "strict",
+  "n_boot": 10000,
+  "boot_seed": 20261115
+ },
+ "versions": {
+  "normaliser": "1.0.2",
+  "parser": "1.0.2",
+  "scikit-learn": "1.9.0",
+  "numpy": "2.4.6"
+ },
+ "gate_sets": [
+  "banglamuse/primary_folds/full",
+  "sib_fleurs_bn/primary_folds/full"
+ ],
+ "gate_classifier": "char",
+ "gate_passed": true,
+ "passed_by_classifier": {
+  "char": true,
+  "word": true
+ },
+ "all_sets_passed_by_classifier": {
+  "char": true,
+  "word": true
+ },
+ "results": {
+  "char": {
+   "banglamuse/primary_folds/full": {
+    "recordings": 3752,
+    "groups": 938,
+    "gold": {
+     "macro_f1": 0.9381,
+     "macro_f1_ci95": [
+      0.9221,
+      0.953
+     ],
+     "accuracy": 0.9382,
+     "accuracy_ci95": [
+      0.9222,
+      0.9531
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.5008,
+     "accuracy_ci95": [
+      0.4684,
+      0.5331
+     ],
+     "macro_f1": 0.4958,
+     "macro_f1_ci95": [
+      0.463,
+      0.5277
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.4373,
+     "ci95": [
+      0.4024,
+      0.4717
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.4424,
+     "ci95": [
+      0.4073,
+      0.4774
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.9221,
+     "baseline_accuracy_ci_high": 0.5331,
+     "passed": true
+    },
+    "per_class": {
+     "negative": {
+      "f1": 0.9399,
+      "precision": 0.9134,
+      "recall": 0.968,
+      "support": 1875
+     },
+     "positive": {
+      "f1": 0.9363,
+      "precision": 0.966,
+      "recall": 0.9084,
+      "support": 1877
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "negative",
+      "positive"
+     ],
+     "matrix": [
+      [
+       1815,
+       60
+      ],
+      [
+       172,
+       1705
+      ]
+     ]
+    }
+   },
+   "banglamuse/neardup_merged_folds/full": {
+    "recordings": 3752,
+    "groups": 896,
+    "gold": {
+     "macro_f1": 0.9178,
+     "macro_f1_ci95": [
+      0.899,
+      0.9356
+     ],
+     "accuracy": 0.9179,
+     "accuracy_ci95": [
+      0.8992,
+      0.9357
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.4981,
+     "accuracy_ci95": [
+      0.465,
+      0.5306
+     ],
+     "macro_f1": 0.4928,
+     "macro_f1_ci95": [
+      0.4596,
+      0.525
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.4197,
+     "ci95": [
+      0.3829,
+      0.4571
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.425,
+     "ci95": [
+      0.3886,
+      0.4624
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.899,
+     "baseline_accuracy_ci_high": 0.5306,
+     "passed": true
+    },
+    "per_class": {
+     "negative": {
+      "f1": 0.9203,
+      "precision": 0.8935,
+      "recall": 0.9488,
+      "support": 1875
+     },
+     "positive": {
+      "f1": 0.9153,
+      "precision": 0.9455,
+      "recall": 0.8871,
+      "support": 1877
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "negative",
+      "positive"
+     ],
+     "matrix": [
+      [
+       1779,
+       96
+      ],
+      [
+       212,
+       1665
+      ]
+     ]
+    }
+   },
+   "sib_fleurs_bn/primary_folds/full": {
+    "recordings": 2004,
+    "groups": 928,
+    "gold": {
+     "macro_f1": 0.6984,
+     "macro_f1_ci95": [
+      0.6626,
+      0.7306
+     ],
+     "accuracy": 0.735,
+     "accuracy_ci95": [
+      0.7063,
+      0.7637
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.264,
+     "accuracy_ci95": [
+      0.2342,
+      0.2935
+     ],
+     "macro_f1": 0.0597,
+     "macro_f1_ci95": [
+      0.0542,
+      0.0648
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.4344,
+     "ci95": [
+      0.3886,
+      0.4777
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.6387,
+     "ci95": [
+      0.6024,
+      0.6712
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.6626,
+     "baseline_accuracy_ci_high": 0.2935,
+     "passed": true
+    },
+    "per_class": {
+     "entertainment": {
+      "f1": 0.4634,
+      "precision": 0.8382,
+      "recall": 0.3202,
+      "support": 178
+     },
+     "geography": {
+      "f1": 0.6643,
+      "precision": 0.8774,
+      "recall": 0.5345,
+      "support": 174
+     },
+     "health": {
+      "f1": 0.6667,
+      "precision": 0.8769,
+      "recall": 0.5377,
+      "support": 212
+     },
+     "politics": {
+      "f1": 0.8171,
+      "precision": 0.7592,
+      "recall": 0.8845,
+      "support": 303
+     },
+     "science/technology": {
+      "f1": 0.7666,
+      "precision": 0.6709,
+      "recall": 0.8941,
+      "support": 529
+     },
+     "sports": {
+      "f1": 0.7785,
+      "precision": 0.8744,
+      "recall": 0.7016,
+      "support": 248
+     },
+     "travel": {
+      "f1": 0.7323,
+      "precision": 0.6637,
+      "recall": 0.8167,
+      "support": 360
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "entertainment",
+      "geography",
+      "health",
+      "politics",
+      "science/technology",
+      "sports",
+      "travel"
+     ],
+     "matrix": [
+      [
+       57,
+       4,
+       0,
+       15,
+       54,
+       13,
+       35
+      ],
+      [
+       6,
+       93,
+       4,
+       12,
+       48,
+       0,
+       11
+      ],
+      [
+       0,
+       0,
+       114,
+       11,
+       50,
+       7,
+       30
+      ],
+      [
+       0,
+       0,
+       3,
+       268,
+       14,
+       3,
+       15
+      ],
+      [
+       3,
+       6,
+       4,
+       8,
+       473,
+       2,
+       33
+      ],
+      [
+       2,
+       0,
+       3,
+       28,
+       16,
+       174,
+       25
+      ],
+      [
+       0,
+       3,
+       2,
+       11,
+       50,
+       0,
+       294
+      ]
+     ]
+    }
+   },
+   "sib_fleurs_bn/primary_folds/clean_subset_fleurs_dev_test": {
+    "recordings": 606,
+    "groups": 230,
+    "gold": {
+     "macro_f1": 0.7139,
+     "macro_f1_ci95": [
+      0.6423,
+      0.7734
+     ],
+     "accuracy": 0.7673,
+     "accuracy_ci95": [
+      0.7103,
+      0.8207
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.2937,
+     "accuracy_ci95": [
+      0.2333,
+      0.3545
+     ],
+     "macro_f1": 0.0649,
+     "macro_f1_ci95": [
+      0.054,
+      0.0748
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.4201,
+     "ci95": [
+      0.3217,
+      0.4994
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.649,
+     "ci95": [
+      0.5767,
+      0.7092
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.6423,
+     "baseline_accuracy_ci_high": 0.3545,
+     "passed": true
+    },
+    "per_class": {
+     "entertainment": {
+      "f1": 0.3385,
+      "precision": 0.7857,
+      "recall": 0.2157,
+      "support": 51
+     },
+     "geography": {
+      "f1": 0.7368,
+      "precision": 0.9211,
+      "recall": 0.614,
+      "support": 57
+     },
+     "health": {
+      "f1": 0.8235,
+      "precision": 0.9333,
+      "recall": 0.7368,
+      "support": 57
+     },
+     "politics": {
+      "f1": 0.8458,
+      "precision": 0.7869,
+      "recall": 0.9143,
+      "support": 105
+     },
+     "science/technology": {
+      "f1": 0.8259,
+      "precision": 0.7411,
+      "recall": 0.9326,
+      "support": 178
+     },
+     "sports": {
+      "f1": 0.6984,
+      "precision": 0.7857,
+      "recall": 0.6286,
+      "support": 70
+     },
+     "travel": {
+      "f1": 0.7282,
+      "precision": 0.6636,
+      "recall": 0.8068,
+      "support": 88
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "entertainment",
+      "geography",
+      "health",
+      "politics",
+      "science/technology",
+      "sports",
+      "travel"
+     ],
+     "matrix": [
+      [
+       11,
+       0,
+       0,
+       1,
+       17,
+       7,
+       15
+      ],
+      [
+       3,
+       35,
+       0,
+       3,
+       16,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       42,
+       2,
+       5,
+       3,
+       5
+      ],
+      [
+       0,
+       0,
+       0,
+       96,
+       7,
+       2,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       6,
+       166,
+       0,
+       6
+      ],
+      [
+       0,
+       0,
+       3,
+       13,
+       0,
+       44,
+       10
+      ],
+      [
+       0,
+       3,
+       0,
+       1,
+       13,
+       0,
+       71
+      ]
+     ]
+    }
+   }
+  },
+  "word": {
+   "banglamuse/primary_folds/full": {
+    "recordings": 3752,
+    "groups": 938,
+    "gold": {
+     "macro_f1": 0.8811,
+     "macro_f1_ci95": [
+      0.8598,
+      0.9018
+     ],
+     "accuracy": 0.8817,
+     "accuracy_ci95": [
+      0.8604,
+      0.9021
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.5008,
+     "accuracy_ci95": [
+      0.4684,
+      0.5331
+     ],
+     "macro_f1": 0.4958,
+     "macro_f1_ci95": [
+      0.463,
+      0.5277
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.3803,
+     "ci95": [
+      0.3431,
+      0.4168
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.3853,
+     "ci95": [
+      0.3482,
+      0.4225
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.8598,
+     "baseline_accuracy_ci_high": 0.5331,
+     "passed": true
+    },
+    "per_class": {
+     "negative": {
+      "f1": 0.8895,
+      "precision": 0.8339,
+      "recall": 0.9531,
+      "support": 1875
+     },
+     "positive": {
+      "f1": 0.8726,
+      "precision": 0.9453,
+      "recall": 0.8103,
+      "support": 1877
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "negative",
+      "positive"
+     ],
+     "matrix": [
+      [
+       1787,
+       88
+      ],
+      [
+       356,
+       1521
+      ]
+     ]
+    }
+   },
+   "banglamuse/neardup_merged_folds/full": {
+    "recordings": 3752,
+    "groups": 896,
+    "gold": {
+     "macro_f1": 0.8669,
+     "macro_f1_ci95": [
+      0.8434,
+      0.8891
+     ],
+     "accuracy": 0.8678,
+     "accuracy_ci95": [
+      0.8447,
+      0.8899
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.4981,
+     "accuracy_ci95": [
+      0.465,
+      0.5306
+     ],
+     "macro_f1": 0.4928,
+     "macro_f1_ci95": [
+      0.4596,
+      0.525
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.3688,
+     "ci95": [
+      0.3276,
+      0.4095
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.374,
+     "ci95": [
+      0.3334,
+      0.4143
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.8434,
+     "baseline_accuracy_ci_high": 0.5306,
+     "passed": true
+    },
+    "per_class": {
+     "negative": {
+      "f1": 0.8779,
+      "precision": 0.8153,
+      "recall": 0.9509,
+      "support": 1875
+     },
+     "positive": {
+      "f1": 0.8559,
+      "precision": 0.9412,
+      "recall": 0.7848,
+      "support": 1877
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "negative",
+      "positive"
+     ],
+     "matrix": [
+      [
+       1783,
+       92
+      ],
+      [
+       404,
+       1473
+      ]
+     ]
+    }
+   },
+   "sib_fleurs_bn/primary_folds/full": {
+    "recordings": 2004,
+    "groups": 928,
+    "gold": {
+     "macro_f1": 0.5128,
+     "macro_f1_ci95": [
+      0.4742,
+      0.5483
+     ],
+     "accuracy": 0.5753,
+     "accuracy_ci95": [
+      0.5426,
+      0.6087
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.264,
+     "accuracy_ci95": [
+      0.2342,
+      0.2935
+     ],
+     "macro_f1": 0.0597,
+     "macro_f1_ci95": [
+      0.0542,
+      0.0648
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.2488,
+     "ci95": [
+      0.2015,
+      0.2925
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.4531,
+     "ci95": [
+      0.415,
+      0.4887
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.4742,
+     "baseline_accuracy_ci_high": 0.2935,
+     "passed": true
+    },
+    "per_class": {
+     "entertainment": {
+      "f1": 0.1576,
+      "precision": 0.64,
+      "recall": 0.0899,
+      "support": 178
+     },
+     "geography": {
+      "f1": 0.5103,
+      "precision": 0.8986,
+      "recall": 0.3563,
+      "support": 174
+     },
+     "health": {
+      "f1": 0.4203,
+      "precision": 0.9062,
+      "recall": 0.2736,
+      "support": 212
+     },
+     "politics": {
+      "f1": 0.6421,
+      "precision": 0.6508,
+      "recall": 0.6337,
+      "support": 303
+     },
+     "science/technology": {
+      "f1": 0.6064,
+      "precision": 0.4753,
+      "recall": 0.8374,
+      "support": 529
+     },
+     "sports": {
+      "f1": 0.637,
+      "precision": 0.8217,
+      "recall": 0.5202,
+      "support": 248
+     },
+     "travel": {
+      "f1": 0.6156,
+      "precision": 0.5476,
+      "recall": 0.7028,
+      "support": 360
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "entertainment",
+      "geography",
+      "health",
+      "politics",
+      "science/technology",
+      "sports",
+      "travel"
+     ],
+     "matrix": [
+      [
+       16,
+       0,
+       0,
+       24,
+       88,
+       3,
+       47
+      ],
+      [
+       3,
+       62,
+       3,
+       9,
+       75,
+       0,
+       22
+      ],
+      [
+       2,
+       3,
+       58,
+       15,
+       90,
+       8,
+       36
+      ],
+      [
+       0,
+       0,
+       1,
+       192,
+       76,
+       11,
+       23
+      ],
+      [
+       0,
+       3,
+       0,
+       13,
+       443,
+       4,
+       66
+      ],
+      [
+       4,
+       0,
+       2,
+       23,
+       75,
+       129,
+       15
+      ],
+      [
+       0,
+       1,
+       0,
+       19,
+       85,
+       2,
+       253
+      ]
+     ]
+    }
+   },
+   "sib_fleurs_bn/primary_folds/clean_subset_fleurs_dev_test": {
+    "recordings": 606,
+    "groups": 230,
+    "gold": {
+     "macro_f1": 0.5006,
+     "macro_f1_ci95": [
+      0.4213,
+      0.5685
+     ],
+     "accuracy": 0.5875,
+     "accuracy_ci95": [
+      0.5207,
+      0.652
+     ]
+    },
+    "majority_baseline": {
+     "accuracy": 0.2937,
+     "accuracy_ci95": [
+      0.2333,
+      0.3545
+     ],
+     "macro_f1": 0.0649,
+     "macro_f1_ci95": [
+      0.054,
+      0.0748
+     ]
+    },
+    "difference_macro_f1_minus_baseline_accuracy": {
+     "value": 0.2069,
+     "ci95": [
+      0.1063,
+      0.2909
+     ]
+    },
+    "difference_macro_f1_minus_baseline_macro_f1": {
+     "value": 0.4358,
+     "ci95": [
+      0.3562,
+      0.503
+     ]
+    },
+    "gate": {
+     "rule": "lower bound of gold macro-F1 CI > upper bound of majority-baseline accuracy CI",
+     "gold_macro_f1_ci_low": 0.4213,
+     "baseline_accuracy_ci_high": 0.3545,
+     "passed": true
+    },
+    "per_class": {
+     "entertainment": {
+      "f1": 0.1017,
+      "precision": 0.375,
+      "recall": 0.0588,
+      "support": 51
+     },
+     "geography": {
+      "f1": 0.4615,
+      "precision": 0.8571,
+      "recall": 0.3158,
+      "support": 57
+     },
+     "health": {
+      "f1": 0.4819,
+      "precision": 0.7692,
+      "recall": 0.3509,
+      "support": 57
+     },
+     "politics": {
+      "f1": 0.7136,
+      "precision": 0.7553,
+      "recall": 0.6762,
+      "support": 105
+     },
+     "science/technology": {
+      "f1": 0.6529,
+      "precision": 0.5163,
+      "recall": 0.8876,
+      "support": 178
+     },
+     "sports": {
+      "f1": 0.5143,
+      "precision": 0.7714,
+      "recall": 0.3857,
+      "support": 70
+     },
+     "travel": {
+      "f1": 0.5784,
+      "precision": 0.5086,
+      "recall": 0.6705,
+      "support": 88
+     }
+    },
+    "confusion_rows_truth_cols_pred": {
+     "labels": [
+      "entertainment",
+      "geography",
+      "health",
+      "politics",
+      "science/technology",
+      "sports",
+      "travel"
+     ],
+     "matrix": [
+      [
+       3,
+       0,
+       0,
+       6,
+       27,
+       0,
+       15
+      ],
+      [
+       0,
+       18,
+       3,
+       0,
+       26,
+       0,
+       10
+      ],
+      [
+       2,
+       3,
+       20,
+       5,
+       17,
+       3,
+       7
+      ],
+      [
+       0,
+       0,
+       1,
+       71,
+       23,
+       5,
+       5
+      ],
+      [
+       0,
+       0,
+       0,
+       6,
+       158,
+       0,
+       14
+      ],
+      [
+       3,
+       0,
+       2,
+       5,
+       27,
+       27,
+       6
+      ],
+      [
+       0,
+       0,
+       0,
+       1,
+       28,
+       0,
+       59
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "excluded_recordings": [
+  "sib_1158_18340769766236638968",
+  "sib_1272_11658927447830616877",
+  "sib_1272_2324526513438005041",
+  "sib_1337_15809932415234744727",
+  "sib_1337_390639021197582383",
+  "sib_1423_8717501219306212161",
+  "sib_1545_3111190722628836731",
+  "sib_563_11570994221243199632"
+ ]
+}

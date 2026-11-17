@@ -1,0 +1,18 @@
+{
+  "id": "rwoddh/clipsarthi-m2-03-c1-confirm",
+  "title": "ClipSarthi M2 03 c1 confirm",
+  "code_file": "03_asr_full.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "rwoddh/clipsarthi-m2-p1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "rwoddh/clipsarthi-m2-01-data-freeze"
+  ],
+  "model_sources": []
+}

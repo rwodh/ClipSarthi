@@ -104,3 +104,27 @@ def test_evaluate_gate_passes_on_separable_data_and_fails_on_noise():
     res = evaluate(rows, "g", labels)
     assert res["gate"]["passed"] is False
     assert res["majority_baseline"]["accuracy"] == 0.5
+
+
+def test_exclusion_option_drops_only_the_excluded_recordings_from_the_scored_sets(tmp_path):
+    """The 8 SIB-Fleurs recordings over 30 s leave every reported set; predictions do not change."""
+    import csv
+    import json
+    from research.m2 import freeze, gold_gate
+
+    excluded = frozenset(r["recording_id"] for r in csv.DictReader(
+        (freeze.OUT / "excluded_over_30s.csv").open(encoding="utf-8", newline="")))
+    assert len(excluded) == 8
+    gold_gate.main(excluded, tmp_path)
+    new = json.loads((tmp_path / "gold_gate.json").read_text(encoding="utf-8"))
+    old = json.loads((gold_gate.OUT / "gold_gate.json").read_text(encoding="utf-8"))
+    assert new["excluded_recordings"] == sorted(excluded) and "excluded_recordings" not in old
+    for kind in ("char", "word"):
+        assert new["results"][kind]["sib_fleurs_bn/primary_folds/full"]["recordings"] == 2004
+        assert old["results"][kind]["sib_fleurs_bn/primary_folds/full"]["recordings"] == 2012
+        assert new["results"][kind]["banglamuse/primary_folds/full"] == old["results"][kind]["banglamuse/primary_folds/full"]
+    rows = {(r["dataset"], r["run"], r["recording_id"]): (r["pred_char"], r["pred_word"])
+            for r in csv.DictReader((tmp_path / "gold_gate_predictions.csv").open(encoding="utf-8", newline=""))}
+    base = {(r["dataset"], r["run"], r["recording_id"]): (r["pred_char"], r["pred_word"])
+            for r in csv.DictReader((gold_gate.OUT / "gold_gate_predictions.csv").open(encoding="utf-8", newline=""))}
+    assert rows == base

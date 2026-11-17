@@ -188,12 +188,15 @@ def evaluate(rows: list[dict], group_key: str, labels: list[str]) -> dict:
     }
 
 
-def main() -> int:
+def main(exclude_ids=frozenset(), out=OUT) -> int:
+    """exclude_ids: recordings removed from every reported test set (the 8 SIB-Fleurs recordings over 30 s,
+    owner's decision of 17 November 2026). Training is one row per sentence, so the models and their
+    predictions are the same; only the recordings that are scored change."""
     with (P1 / "manifest.csv").open(encoding="utf-8", newline="") as f:
         manifest = list(csv.DictReader(f))
     with (P1 / "folds_neardup_sensitivity.csv").open(encoding="utf-8", newline="") as f:
         sens = {r["sentence_id"]: r for r in csv.DictReader(f)}
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
 
     results, predictions = {c: {} for c in CLASSIFIERS}, []
     for dataset in ("banglamuse", "sib_fleurs_bn"):
@@ -222,7 +225,7 @@ def main() -> int:
                 rows.append({**r, "run": run, "base": base[r["sentence_id"]],
                              **{f"pred_{k}": preds[k][r["sentence_id"]] for k in CLASSIFIERS},
                              "eval_fold": s[fold_key], "eval_group": s[group_key],
-                             "reported_test": int(is_reported_test(r)),
+                             "reported_test": int(is_reported_test(r) and r["recording_id"] not in exclude_ids),
                              "clean_subset": int(is_clean_subset(r))})
             predictions += rows
             reported = [r for r in rows if r["reported_test"]]
@@ -250,9 +253,10 @@ def main() -> int:
         "all_sets_passed_by_classifier": {
             k: all(v["gate"]["passed"] for v in results[k].values()) for k in CLASSIFIERS},
         "results": results,
+        "excluded_recordings": sorted(exclude_ids),
     }
-    write_json(OUT / "gold_gate.json", summary)
-    write_csv(OUT / "gold_gate_predictions.csv", predictions,
+    write_json(out / "gold_gate.json", summary)
+    write_csv(out / "gold_gate_predictions.csv", predictions,
               ["dataset", "run", "recording_id", "sentence_id", "eval_group", "eval_fold", "label",
                *(f"pred_{k}" for k in CLASSIFIERS), "base", "reported_test", "clean_subset", "asr_dev"])
 
@@ -261,6 +265,8 @@ def main() -> int:
              "classifier on the gate sets: BanglaMUSE full and SIB-Fleurs full, primary folds). "
              f"Word classifier, same rule: **{'passed' if passed['word'] else 'failed'}**.", "",
              f"Normaliser v{mc.NORMALISER_VERSION}, strict view as classifier input.", "",
+             *([f"{len(exclude_ids)} recordings are excluded from every set below (the SIB-Fleurs recordings over 30 s; "
+                "owner's decision of 17 November 2026). Training is unchanged.", ""] if exclude_ids else []),
              "| Set | Classifier | Recordings | Groups | Gold macro-F1 [95% CI] | Gold accuracy | Majority accuracy [95% CI] | Gate |",
              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for key in results["char"]:
@@ -292,10 +298,25 @@ def main() -> int:
             lines.append(f"| {label} | {pc['support']:,} | {fmt(pc['precision'])} | {fmt(pc['recall'])} | "
                          f"{fmt(pc['f1'])} | {fmt(pw['precision'])} | {fmt(pw['recall'])} | {fmt(pw['f1'])} |")
         lines.append("")
-    (OUT / "GOLD_GATE.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    (out / "GOLD_GATE.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print("\n".join(lines[:n_table]))
     return 0 if summary["gate_passed"] else 1
 
 
+def _cli() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Gold gate on the frozen manifest")
+    ap.add_argument("--exclude-over-30s", action="store_true",
+                    help="drop the 8 recordings of excluded_over_30s.csv from every reported set; "
+                         "writes to gold_gate/excluding_over_30s/ and leaves the original result alone")
+    args = ap.parse_args()
+    if not args.exclude_over_30s:
+        return main()
+    with (P1 / "excluded_over_30s.csv").open(encoding="utf-8", newline="") as f:
+        ids = frozenset(r["recording_id"] for r in csv.DictReader(f))
+    return main(ids, OUT / "excluding_over_30s")
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_cli())
