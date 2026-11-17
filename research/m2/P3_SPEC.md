@@ -5,7 +5,8 @@ change is a dated amendment written here before the affected numbers are compute
 The P3 results for the char and word classifiers on the four week-1 systems were computed under the frozen
 version (`5eac514`). **Amendment 2 (section 10, a character-level CNN) was approved by the owner on 18 November 2026
 with three conditions (section 10.9) and is frozen by the commit that holds this text.** It was written before any CNN
-model was trained or any CNN result existed.
+model was trained or any CNN result existed. **Amendment 3 (section 11) is different: it is post-hoc, written after the CNN results
+were seen, dated 18 November 2026, and exploratory only; it changes no primary number.**
 
 Scope approved by the owner on 17 November 2026: run P3 on the four week-1 ASR systems now.
 whisper-large-v3 rows are added after week 2 under this same specification, unchanged.
@@ -226,6 +227,8 @@ with it and adds ρ. The week-1 numbers must come out identical (section 4).
     (0.7, 1.0], above 1.0.
   - Per bin it shows the share of recordings whose ASR prediction differs from the gold-text prediction
     ("flip rate"), and the accuracy. No intervals.
+- **X2 (amendment 3, section 11):** the CNN with the epoch cap raised from 30 to 60. Post-hoc, after seeing CNN results.
+  Reported only in its own exploratory table; never in the conclusions.
 - Anything not listed in this spec: other inputs (the primary view), other classifiers, retraining on ASR
   text, error examples, per-speaker breakdowns, or any analysis chosen after seeing P3 numbers.
 
@@ -421,3 +424,68 @@ finding. The exception is recorded in `HANDOFF.md` section 9.
 
 The open points of the draft are closed by these conditions: the licences by (c), the location of the `.pt`
 files by (b) (in the repository, under `models/experimental/`).
+
+## 11. Amendment 3 (owner's request, 18 November 2026): CNN epoch cap 60, post-hoc and exploratory
+
+**Status: post-hoc, after seeing CNN results.** Written on 18 November 2026 after the amendment-2 CNN results were
+seen and approved. The reason is something those results showed: the SIB-Fleurs CNN is much weaker on gold text than
+char TF-IDF (gold macro-F1 0.492 against 0.698) and its median best epoch is 26 of the 30-epoch cap, so the cap may be
+limiting it. The BanglaMUSE CNN is not limited this way (median best epoch 11). The owner approved one exploratory run
+to look at this and nothing else.
+
+**The primary results do not change.** The CNN of amendment 2 (cap 30) stays the CNN of P3: in T1 to T8, in the
+figures, in rho, in the report text and in the app models. Whatever the run shows, the primary CNN stays as it is; a
+change of the primary would need its own amendment, written by the owner's decision and not by this one.
+
+### 11.1 What is identical
+
+Everything in sections 10.0 to 10.5: architecture, vocabulary, maximum length, inner validation split and its salt,
+loss, optimiser, batch, seeds 11, 23 and 37 with averaged probabilities, CPU, 4 threads, deterministic algorithms, the
+same folds and fold runs, the same paired draws (5,000, seed 20261118), the same scopes and the same stop conditions
+of section 9.
+
+### 11.2 What is different
+
+- **Epoch cap: 60 instead of 30.** Early stopping patience stays 5. Nothing else is changed: no learning rate, width,
+  dropout, length or batch change.
+- A model that stops early on its own (best epoch plus 5 not above 30) follows exactly the same path as in the primary
+  run, since seed and order are the same; only models that reached epoch 30 can differ.
+- The exploratory run repeats the primary run in the same process (cap 30) and requires its CNN predictions to equal the
+  committed `p3_predictions.csv` columns of the primary P3 exactly. If they differ it stops: the comparison is then not
+  against the reported numbers.
+
+### 11.3 Scope
+
+Both datasets (BanglaMUSE and SIB-Fleurs) and every scope of the primary P3: BanglaMUSE published grouping and its
+near-duplicate run, SIB-Fleurs full and its clean subset. The systems are those in the primary P3 at the time of the
+run: the four week-1 systems now. whisper-large-v3 rows may be added by the same code after week 2 together with the
+primary rows; the week-1 rows cannot change then (same draws, deterministic training).
+
+### 11.4 Output: a separate exploratory table
+
+Folder `research/outputs/m2/p3/x2_cap60/` (no file of the primary P3 is written or changed):
+
+| File | Contents |
+| --- | --- |
+| `p3_x2_cnn_cap60.csv` | Every row has `exploratory = True` and `label = post-hoc, after seeing CNN results`. `row_type = gold`: CNN gold macro-F1 [95 %] at cap 30 and at cap 60 per scope and their paired difference. `row_type = drop`: per system and scope, the drop at cap 30 and at cap 60 [95 %], the difference (cap 60 minus cap 30, paired draws) and the cap-60 CNN minus char drop difference. `row_type = sanity`: the section 10.6 check applied to the cap-60 gold result, per-seed gold macro-F1, median best epoch and the number of models that ended at the cap, at 30 and at 60. |
+| `p3_x2_cnn_cap60_training_log.csv` | The training log of section 10.7 for the cap-60 models, plus `max_epochs`. |
+| `P3_X2_CAP60.md` | The same table rendered, under a banner stating that it is post-hoc and exploratory. |
+
+whisper-base stays the failure floor, in its own row, outside any comparison across systems. Nothing is averaged or
+ranked across systems. No figure is made.
+
+### 11.5 How it may be used
+
+- **Never in the conclusions, never in a claim.** It is not in `P3_REPORT.md` tables T1 to T8, F1 to F3, rho or the
+  conclusions. `P3_REPORT.md` and `HANDOFF.md` may point to the exploratory table, always labelled "post-hoc, after
+  seeing CNN results".
+- A cap-60 versus cap-30 difference is looked at only when its interval excludes zero. No cap is chosen from the table,
+  and no further cap, other hyperparameter or architecture change follows from it without a new amendment.
+- **App models:** not changed, not retrained. The saved app models and their fixed epoch counts (the cap-30 median best
+  epochs) stay as they are.
+
+### 11.6 Cost and checks
+
+The 60-minute runtime guard (10.5) applies to the cap-60 run on its own, and the bit-identical retrain check applies to
+it. The two runs (cap 30 and cap 60) need no more than about twenty minutes on the 8 GB CPU laptop; no GPU or Kaggle
+quota is used.
