@@ -32,7 +32,7 @@ def _conds(n_groups=40, n_classes=7, seed=1, systems=("a", "b", "c")):
     out = {"gold|char": rng.integers(0, 3, (n_groups, n_classes, n_classes)) + 5 * np.eye(n_classes, dtype=int),
            "gold|word": rng.integers(0, 3, (n_groups, n_classes, n_classes)) + 4 * np.eye(n_classes, dtype=int)}
     for s in systems:
-        for k in p3.KINDS:
+        for k in p3.TFIDF_KINDS:
             out[f"{s}|{k}"] = rng.integers(0, 4, (n_groups, n_classes, n_classes)) + np.eye(n_classes, dtype=int)
     return out
 
@@ -47,7 +47,7 @@ def test_adding_systems_does_not_change_the_earlier_numbers():
             assert e[key] == full[name][key]
         for key in ("d_macro7", "d_acc", "d_macro6"):
             assert np.array_equal(e[key], full[name][key])
-    for kind in p3.KINDS:
+    for kind in p3.TFIDF_KINDS:
         assert p3.drop_stats(small, "a", kind) == p3.drop_stats(full, "a", kind)
         assert p3.cvw_stats(small, "b") == p3.cvw_stats(full, "b")
 
@@ -153,23 +153,7 @@ def test_the_reported_set_has_no_asr_dev_and_none_of_the_eight():
 
 
 # ---------------------------------------------- real folds and the gold gate, synthetic hypotheses
-@pytest.fixture(scope="module")
-def pipeline():
-    inputs = p3.load_inputs()
-    ref = {r["recording_id"]: r["reference"] for r in inputs["manifest"]}
-    spec = {s["key"]: s for s in p3.SYSTEMS}
-    systems = [spec["whisper-large-v3-turbo"], spec["xls-r-300m-bengali"], spec["BanglaASR"], spec["whisper-base"]]
-    hyps = {
-        "whisper-large-v3-turbo": {r["recording_id"]: ref[r["recording_id"]] for r in inputs["reported"]},      # perfect
-        "xls-r-300m-bengali": {r["recording_id"]: " ".join(ref[r["recording_id"]].split()[: max(1, len(ref[r["recording_id"]].split()) // 2)])
-                               for r in inputs["reported"]},                                                       # half the words
-        "BanglaASR": {r["recording_id"]: ref[r["recording_id"]] for r in inputs["reported"]},
-        "whisper-base": {r["recording_id"]: "" if i % 3 == 0 else "hello" for i, r in enumerate(inputs["reported"])},    # empty and Latin
-    }
-    res = p3.compute(inputs, systems, hyps, n_boot=200, seed=p3.SEED)
-    res.update({"hashes": {}, "files": {}, "decision": {}})
-    res["timing"].update({"load_and_check_s": 0.0})
-    return res
+# the `pipeline` fixture (real folds, synthetic hypotheses) lives in conftest.py and is shared with test_p3_cnn_integration.py
 
 
 def test_gold_predictions_equal_the_gold_gate_without_the_eight(pipeline):
@@ -188,7 +172,7 @@ def test_t1_gold_equals_the_gold_gate_points(pipeline):
 def test_a_perfect_system_has_zero_drop_and_the_empty_system_is_scored_not_dropped(pipeline):
     for sc in p3.SCOPES:
         s = pipeline["scores"][sc["id"]]
-        for kind in p3.KINDS:
+        for kind in p3.TFIDF_KINDS:
             d = p3.drop_stats(s, "whisper-large-v3-turbo", kind)
             assert d["drop"] == 0 and d["drop_ci"] == [0.0, 0.0]
         n = len(pipeline["scope_inputs"][sc["id"]]["recs"])

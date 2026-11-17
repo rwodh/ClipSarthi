@@ -1,0 +1,69 @@
+{
+ "status": "Experimental",
+ "model_type": "character-level CNN (Kim-style), trained from scratch",
+ "dataset": "sib_fleurs_bn",
+ "task": "topic",
+ "labels": [
+  "entertainment",
+  "geography",
+  "health",
+  "politics",
+  "science/technology",
+  "sports",
+  "travel"
+ ],
+ "licence": "CC BY-SA 4.0",
+ "architecture": {
+  "embedding": 32,
+  "widths": [
+   3,
+   5,
+   7
+  ],
+  "filters": 64,
+  "dropout": 0.5,
+  "pooling": "global max over valid positions"
+ },
+ "max_length": 256,
+ "vocab_size": 103,
+ "epochs": 26,
+ "epochs_rule": "median best epoch of the 15 primary-fold models of the P3 CNN run",
+ "seeds": [
+  11,
+  23,
+  37
+ ],
+ "prediction": "average the softmax probabilities of the three seed models, then argmax",
+ "input": "strict-view text: research.m2.m2_common.normalise(text, 'strict')",
+ "optimiser": {
+  "name": "Adam",
+  "lr": 0.001,
+  "batch_size": 32
+ },
+ "training_sentences": 989,
+ "asr_dev_sentences_included": 60,
+ "training_text_sha256": "56b644003f4c2f1230d1d68089842d7e28b368bb8f1b89a23bc0493bb5e34ad8",
+ "trained_on": "all gold sentences of the dataset, asr_dev included; no held-out test",
+ "versions": {
+  "torch": "2.12.1+cpu",
+  "numpy": "2.4.6",
+  "python": "3.12.13"
+ },
+ "p3_spec_commit": "3a7394c",
+ "p3_amendment2_commit": "bc8df01",
+ "pt_files": [
+  {
+   "file": "seed11.pt",
+   "bytes": 145850
+  },
+  {
+   "file": "seed23.pt",
+   "bytes": 145850
+  },
+  {
+   "file": "seed37.pt",
+   "bytes": 145850
+  }
+ ],
+ "created_utc": "2026-11-17T18:48:52Z"
+}

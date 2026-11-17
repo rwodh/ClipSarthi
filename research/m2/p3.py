@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from research.m2 import freeze_record, fullrun as fr, fullrun_local as fl, gold_gate as gg, m2_common as mc, pilot
+from research.m2 import freeze_record, fullrun as fr, fullrun_local as fl, gold_gate as gg, m2_common as mc, p3_cnn, pilot
 
 ROOT = Path(__file__).resolve().parents[2]
 P1 = ROOT / "research" / "outputs" / "m2" / "p1"
@@ -29,9 +29,11 @@ SPEC = ROOT / "research" / "m2" / "P3_SPEC.md"
 OUT = ROOT / "research" / "outputs" / "m2" / "p3"
 
 SPEC_COMMIT = "3a7394c"
+AMENDMENT2_COMMIT = "bc8df01"                  # P3_SPEC.md section 10, approved and frozen 18 November 2026
 SEED = 20261118
 N_BOOT = 5000
-KINDS = ("char", "word")
+TFIDF_KINDS = ("char", "word")                   # fitted by fit_predict, unchanged by amendment 2
+KINDS = TFIDF_KINDS + ("cnn",)                  # amendment 2 (spec 10): the character-level CNN is the third classifier
 BM, SIB = fr.BM, fr.SIB
 ENTERTAINMENT = "entertainment"
 
@@ -86,14 +88,14 @@ SCOPES = [   # id, run name, which recordings, key of the gold gate result
 BINS = [("0", lambda w: w == 0), ("(0,0.2]", lambda w: 0 < w <= 0.2), ("(0.2,0.4]", lambda w: 0.2 < w <= 0.4),
         ("(0.4,0.7]", lambda w: 0.4 < w <= 0.7), ("(0.7,1.0]", lambda w: 0.7 < w <= 1.0), (">1.0", lambda w: w > 1.0)]
 
+CNN_OUTPUT_FILES = ["p3_t3b_cnn_vs_char.csv", "p3_t8_cnn_gold_sanity.csv", "p3_cnn_seed_predictions.csv", "p3_cnn_training_log.csv"]
 OUTPUT_FILES = ["P3_REPORT.md", "p3_results.json", "p3_predictions.csv", "p3_t1_gold.csv", "p3_t2_drop.csv",
                 "p3_t3_char_vs_word.csv", "p3_t4_entertainment.csv", "p3_t5_per_class.csv", "p3_t6_neardup.csv",
                 "p3_t7_wer_vs_drop.csv", "p3_fig1_drop_forest.png", "p3_fig2_wer_vs_drop.png",
                 "p3_fig3_per_class_sib.png", "p3_x1_flip_by_wer.csv"]
 
 
-class Stop(RuntimeError):
-    """A stop condition of spec section 9: nothing is reported."""
+Stop = p3_cnn.Stop                               # a stop condition of spec section 9 or 10: nothing is reported
 
 
 # ============================================================================ inputs and checks
@@ -182,13 +184,13 @@ def fit_predict(sentences: list[dict], run: dict, recs: list[dict], hyps: dict) 
     fold_key = run["fold_key"]
     texts = {s["sentence_id"]: norm(s["reference"]) for s in sentences}
     sent_fold = {s["sentence_id"]: s[fold_key] for s in sentences}
-    gold = {k: {} for k in KINDS}
-    asr = {k: {name: {} for name in hyps} for k in KINDS}
+    gold = {k: {} for k in TFIDF_KINDS}
+    asr = {k: {name: {} for name in hyps} for k in TFIDF_KINDS}
     for fold in sorted({s[fold_key] for s in sentences}):
         train = [s for s in sentences if s[fold_key] != fold]
         test = [s for s in sentences if s[fold_key] == fold]
         rec_fold = [r for r in recs if sent_fold[r["sentence_id"]] == fold]
-        for kind in KINDS:
+        for kind in TFIDF_KINDS:
             model = gg.make_model(kind).fit([texts[s["sentence_id"]] for s in train], [s["label"] for s in train])
             for s, p in zip(test, model.predict([texts[s["sentence_id"]] for s in test])):
                 gold[kind][s["sentence_id"]] = str(p)
@@ -273,13 +275,31 @@ def cvw_stats(scores: dict, system: str, metric: str = "macro7") -> dict:
     return {"diff": point, "ci": gg.ci(draws("word") - draws("char"))}
 
 
+def kind_diff_stats(scores: dict, system: str, kind_a: str, kind_b: str, metric: str = "macro7") -> dict:
+    """drop(kind_a) - drop(kind_b), paired draws. Positive: classifier a loses more than classifier b."""
+    def draws(kind):
+        return scores[f"gold|{kind}"]["d_" + metric] - scores[f"{system}|{kind}"]["d_" + metric]
+    point = drop_stats(scores, system, kind_a, metric)["drop"] - drop_stats(scores, system, kind_b, metric)["drop"]
+    return {"diff": point, "ci": gg.ci(draws(kind_a) - draws(kind_b))}
+
+
 def spearman(xs: list[float], ys: list[float]) -> float:
     from scipy.stats import spearmanr
     return float(spearmanr(xs, ys).statistic)
 
 
 # ================================================================================= run
-def build_scope_inputs(inputs: dict, systems: list[dict], preds: dict) -> dict:
+def majority_predictions(sentences: list[dict], fold_key: str) -> dict:
+    """sentence_id -> the majority label of its training folds (the gold gate's baseline; ties go to the first label)."""
+    out = {}
+    for fold in sorted({s[fold_key] for s in sentences}):
+        counts = collections.Counter(s["label"] for s in sentences if s[fold_key] != fold)
+        majority = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        out.update({s["sentence_id"]: majority for s in sentences if s[fold_key] == fold})
+    return out
+
+
+def build_scope_inputs(inputs: dict, systems: list[dict], preds: dict, kinds: tuple = TFIDF_KINDS) -> dict:
     """scope id -> {recs, labels, conds, groups}. Asserts that no asr_dev or excluded recording is scored."""
     sent_label = {}
     out = {}
@@ -299,12 +319,15 @@ def build_scope_inputs(inputs: dict, systems: list[dict], preds: dict) -> dict:
         groups = [sent_group[r["sentence_id"]] for r in recs]
         y = [idx[r["label"]] for r in recs]
         conds = {}
-        for kind in KINDS:
+        for kind in kinds:
             yg = [idx[gold[kind][r["sentence_id"]]] for r in recs]
             conds[f"gold|{kind}"], order = gg.group_confusions(groups, y, yg, len(labels))
             for s in systems:
                 yp = [idx[asr[kind][s["key"]][r["recording_id"]]] for r in recs]
                 conds[f"{s['key']}|{kind}"] = gg.group_confusions(groups, y, yp, len(labels))[0]
+        if "base" in gold:                                       # the majority-class baseline of the training folds (spec 10.6)
+            yb = [idx[gold["base"][r["sentence_id"]]] for r in recs]
+            conds["majority|base"] = gg.group_confusions(groups, y, yb, len(labels))[0]
         out[sc["id"]] = {"recs": recs, "labels": labels, "conds": conds, "n_groups": len(order), "groups": groups}
     return out
 
@@ -334,15 +357,43 @@ def gold_gate_check(preds: dict, inputs: dict) -> dict:
     return report
 
 
-def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT, seed: int = SEED) -> dict:
-    """Fit, predict, check against the gold gate, score. ``hyps``: system key -> {recording_id: hypothesis}."""
+def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT, seed: int = SEED,
+            cnn: bool = False, cnn_fn=None) -> dict:
+    """Fit, predict, check against the gold gate, score. ``hyps``: system key -> {recording_id: hypothesis}.
+
+    ``cnn`` adds the character-level CNN of spec section 10. ``cnn_fn`` replaces its training (tests only):
+    cnn_fn(sentences, run, recs, hyps, labels) -> the dict of ``p3_cnn.cnn_fit_predict``."""
     t_fit = time.perf_counter()
-    preds = {}
+    preds, cnn_extra, cnn_meta = {}, {}, {}
+    guard = keep = None
+    if cnn:
+        cnn_meta["settings"] = p3_cnn.set_cpu_determinism()
+        guard = p3_cnn.RuntimeGuard({BM: 2 * 5 * len(p3_cnn.SEEDS) + len(p3_cnn.SEEDS), SIB: 5 * len(p3_cnn.SEEDS) + len(p3_cnn.SEEDS)})
+        keep = {}
     for run in RUNS:
         recs = [r for r in inputs["reported"] if r["dataset"] == run["dataset"]]
-        preds[run["name"]] = fit_predict(inputs["sentences"][run["dataset"]], run, recs, hyps)
+        sents = inputs["sentences"][run["dataset"]]
+        gold, asr = fit_predict(sents, run, recs, hyps)
+        gold["base"] = majority_predictions(sents, run["fold_key"])
+        if cnn:
+            labels = sorted({s["label"] for s in sents})
+            if cnn_fn is None:
+                c = p3_cnn.cnn_fit_predict(sents, run, recs, hyps, labels, norm, guard, keep)
+            else:
+                c = cnn_fn(sents, run, recs, hyps, labels)
+            gold["cnn"], asr["cnn"] = c["gold"], c["asr"]
+            cnn_extra[run["name"]] = c
+        preds[run["name"]] = (gold, asr)
+    if cnn and cnn_fn is None:
+        if not p3_cnn.retrain_matches(keep):
+            raise Stop("the retrained CNN model differs from the first one: training is not deterministic here")
+        cnn_meta["retrain_identical"] = True
+        cnn_meta["unit_retrained"] = list(keep["unit"])
+        cnn_meta["peak_memory_mb"] = p3_cnn.peak_memory_mb()
+        cnn_meta["projection_minutes_after_first_trainings"] = round(guard.projection_minutes(), 1)
+    kinds = KINDS if cnn else TFIDF_KINDS
     gate = gold_gate_check(preds, inputs)
-    scope_inputs = build_scope_inputs(inputs, systems, preds)
+    scope_inputs = build_scope_inputs(inputs, systems, preds, kinds)
     t_boot = time.perf_counter()
     scores = {}
     for sc in SCOPES:
@@ -364,11 +415,12 @@ def compute(inputs: dict, systems: list[dict], hyps: dict, n_boot: int = N_BOOT,
                 if not same:
                     raise Stop(f"adding systems changed {sc['id']}/{name}")
     return {"inputs": inputs, "systems": systems, "hyps": hyps, "preds": preds, "gate": gate, "scope_inputs": scope_inputs,
-            "scores": scores, "invariance": invariance, "n_boot": n_boot, "seed": seed,
+            "scores": scores, "invariance": invariance, "n_boot": n_boot, "seed": seed, "kinds": kinds,
+            "cnn_extra": cnn_extra, "cnn_meta": cnn_meta,
             "timing": {"fit_predict_s": t_boot - t_fit, "bootstrap_s": time.perf_counter() - t_boot}}
 
 
-def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED, cnn: bool = True) -> dict:
     """Load and check every input (spec section 9), then compute. Returns the full result structure or raises Stop."""
     t0 = time.perf_counter()
     hashes = check_frozen_inputs()
@@ -386,7 +438,7 @@ def run_p3(system_keys: list[str], n_boot: int = N_BOOT, seed: int = SEED) -> di
         check_system_coverage(s["key"], loaded["hyp"], reported_ids)
         hyps[s["key"]], files[s["key"]] = loaded["hyp"], loaded["files"]
     t_loaded = time.perf_counter()
-    res = compute(inputs, systems, hyps, n_boot, seed)
+    res = compute(inputs, systems, hyps, n_boot, seed, cnn=cnn)
     res.update({"hashes": hashes, "files": files, "decision": decision})
     res["timing"]["load_and_check_s"] = t_loaded - t0
     return res
@@ -396,11 +448,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="P3 per P3_SPEC.md")
     ap.add_argument("--systems", choices=["week1", "all"], default="week1")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--no-cnn", action="store_true", help="char and word only (development; the spec's P3 includes the CNN)")
     args = ap.parse_args(argv)
     keys = WEEK1 if args.systems == "week1" else [s["key"] for s in SYSTEMS]
     t0 = time.perf_counter()
     try:
-        res = run_p3(keys)
+        res = run_p3(keys, cnn=not args.no_cnn)
         from research.m2 import p3_output
         p3_output.write_all(res, Path(args.out), t0)
     except Stop as e:

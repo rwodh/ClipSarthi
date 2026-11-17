@@ -25,7 +25,8 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
-| **P3 on the four week-1 systems** | **Done, CPU, 86 s (17 November).** `p3.py`, `p3_output.py`, `tests/test_p3.py`; outputs `../outputs/m2/p3/` (`P3_REPORT.md`). **Waiting for the owner's review.** whisper-large-v3 is added after week 2 under the same spec (`python -m research.m2.p3 --systems all`), which also computes rho |
+| **P3 on the four week-1 systems** | **Done, CPU (17 and 18 November): char, word and, by amendment 2, the character-level CNN (346 s in all, 45 CNN models in 4.7 min).** `p3.py`, `p3_cnn.py`, `p3_output.py`, `tests/test_p3*.py`; outputs `../outputs/m2/p3/` (`P3_REPORT.md`). Char and word numbers are bit-identical to the first P3 run (`5eac514`). **Waiting for the owner's review.** whisper-large-v3 is added after week 2 under the same spec (`python -m research.m2.p3 --systems all`), which also computes rho |
+| **Experimental CNN app models** | **Trained (18 November), not wired into the app.** `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `cnn_sib_fleurs_bn/` (CC BY-SA 4.0): three seeds each, each `.pt` about 140 kB, README labelled Experimental. `python -m research.m2.p3_app` |
 
 Scope: topic classification (SIB-Fleurs) and sentiment (BanglaMUSE) on
 reference versus ASR transcripts. Summarisation is out of M2. The custom
@@ -88,7 +89,11 @@ slightly higher than a count of real numbers.
 | `d534b23` | 17 November: week-1 test runs, scoring, `WEEK1_REPORT.md`, handoff |
 | `20284be` | 17 November: owner's week-1 decisions in this handoff (pushed) |
 | `3a7394c` | 17 November: P3 specification frozen (the earlier draft is `7634bbd`) |
-| see `git log` | 17 November: `p3.py`, tests, P3 week-1 outputs, handoff (local only, **not pushed**) |
+| `5eac514` | 17 November: `p3.py`, tests, P3 week-1 outputs (char and word), handoff (pushed) |
+| `2b46c6f` | 17 November: week 2 date change (decision 18) |
+| `4da03c0` | 17 November: P3 amendment 2 draft (character-level CNN) |
+| `bc8df01` | 18 November: **P3 amendment 2 frozen** with the owner's three conditions; quota line corrected |
+| see `git log` | 18 November: `p3_cnn.py`, `p3_app.py`, CNN P3 outputs, experimental app models, tests, handoff (local only, **not pushed**) |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -163,7 +168,7 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
     **Quota rule (corrected 18 November):** Kaggle resets the quota to the full 30 h every week and unused hours do not carry over. Running week 2 now therefore does not reduce
     next week's quota, and the 21.65 h that were left would have been lost at the reset on 2026-11-21 00:00 UTC.
 19. P3 week 1 approved (17 November) and pushed (`5eac514`).
-20. **P3 amendment 2 approved and frozen (18 November 2026):** a character-level CNN as a third downstream classifier, trained from scratch (`P3_SPEC.md` section 10), with three
+20. **P3 amendment 2 approved and frozen (18 November 2026, `bc8df01`; implemented and run the same day):** a character-level CNN as a third downstream classifier, trained from scratch (`P3_SPEC.md` section 10), with three
     conditions: (a) the torch already installed, no new dependency, stop if it is missing; (b) a push-rule exception for `models/experimental/cnn_*/*.pt`, each under 1 MB (section 9 of
     this file); (c) the SIB-Fleurs CNN is released under CC BY-SA 4.0 and the BanglaMUSE CNN under CC BY 4.0, with both datasets credited in each model's README. The app models are
     trained after the CNN P3 run and are labelled Experimental. No app code changes.
@@ -379,6 +384,24 @@ Run: `python -m research.m2.p3` (offline prefix; CPU; about 90 s). It checks eve
 Gold predictions equal the gold gate without the 8 recordings for every one of the 9,508 recording-and-run rows (0 mismatches), T1 equals the gold gate to four decimals, and a second full run
 gave bit-identical numbers. Scoring only two systems gives the same numbers as scoring four, checked on the real data (`invariance` in `p3_results.json`) and by `test_adding_systems_does_not_change_the_earlier_numbers`.
 Results are in `../outputs/m2/p3/P3_REPORT.md`. whisper-base is the last row of every table and outside every fit, rank and average; turbo carries the greedy limitation; rho is not computed until week 2.
+
+**CNN (amendment 2, run 18 November).** `python -m research.m2.p3` now includes the CNN (`--no-cnn` for char and word only). Settings are those of `P3_SPEC.md` section 10; torch 2.12.1 (CPU), 4 threads, deterministic
+algorithms on, 45 fold models (3 fold runs x 5 folds x 3 seeds) in 4.7 min, peak memory 490 MB, projected time 5.5 min against the 60-minute guard, a retrained model bit-identical to the first. Added outputs:
+`p3_t3b_cnn_vs_char.csv`, `p3_t8_cnn_gold_sanity.csv`, `p3_cnn_seed_predictions.csv`, `p3_cnn_training_log.csv`, and CNN rows in the other tables.
+
+- **Gold sanity check (T8): passed for both datasets**, so the CNN drops are interpretable. BanglaMUSE CNN gold macro-F1 0.904 [0.885, 0.922] against majority accuracy 0.501 [0.468, 0.534] (char 0.938);
+  SIB-Fleurs CNN 0.492 [0.455, 0.528] against 0.264 [0.234, 0.294] (char 0.698).
+- **The SIB-Fleurs CNN is much weaker than char TF-IDF on gold text** (0.49 against 0.70), and its median best epoch is 26 of the 30-epoch cap, so the cap may be limiting it. By the spec nothing was retuned.
+  Raising the cap is a possible further amendment for the owner to decide; it would change the SIB-Fleurs CNN numbers and the SIB-Fleurs app model. The CNN drops are absolute, so a lower gold baseline leaves less to lose:
+  read CNN-versus-char differences on SIB-Fleurs with that in mind.
+- **CNN minus char (T3b):** on BanglaMUSE no non-floor system has an interval excluding zero. On SIB-Fleurs full only turbo does (-0.087 [-0.132, -0.044], char loses more); on the clean subset only XLS-R
+  (-0.068 [-0.131, -0.004]). The failure floor row differs everywhere, as it should.
+- **Char and word numbers are bit-identical to `5eac514`** in every table (checked by script on all of T1 to T7, X1, the empty counts and the gold-gate check), and `test_adding_the_cnn_changes_no_char_or_word_number` pins it.
+
+**Experimental app models** (spec 10.8). `python -m research.m2.p3_app` trains, after the CNN P3 outputs, one model per dataset on all gold sentences (asr_dev included) for the median best epoch of the 15 primary-fold models
+(BanglaMUSE 11, SIB-Fleurs 26), three seeds. Saved under `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `models/experimental/cnn_sib_fleurs_bn/` (CC BY-SA 4.0): `seed11.pt`, `seed23.pt`, `seed37.pt` (each about 136 and
+146 kB), `vocab.json`, `config.json` (`"status": "Experimental"`), `README.md` (labelled Experimental, credits both datasets, states the licence). Training is bit-reproducible. No app code was changed. The `.pt` files fall under
+the push-rule exception of section 9.
 
 ## 7. P3 requirements (owner's, 15 November 2026)
 

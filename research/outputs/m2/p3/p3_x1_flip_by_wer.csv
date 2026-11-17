@@ -11,6 +11,12 @@ True,banglamuse_published,word,"(0.2,0.4]",2190,0.0744,0.8438
 True,banglamuse_published,word,"(0.4,0.7]",2522,0.1388,0.7954
 True,banglamuse_published,word,"(0.7,1.0]",2669,0.3069,0.6834
 True,banglamuse_published,word,>1.0,780,0.4615,0.5808
+True,banglamuse_published,cnn,0,1141,0.0,0.901
+True,banglamuse_published,cnn,"(0,0.2]",1954,0.0374,0.8715
+True,banglamuse_published,cnn,"(0.2,0.4]",2190,0.0543,0.8758
+True,banglamuse_published,cnn,"(0.4,0.7]",2522,0.1106,0.8386
+True,banglamuse_published,cnn,"(0.7,1.0]",2669,0.2158,0.7538
+True,banglamuse_published,cnn,>1.0,780,0.2962,0.6974
 True,sib_full,char,0,34,0.0,0.6765
 True,sib_full,char,"(0,0.2]",464,0.0668,0.7047
 True,sib_full,char,"(0.2,0.4]",1310,0.1008,0.6992
@@ -23,3 +29,9 @@ True,sib_full,word,"(0.2,0.4]",1310,0.1534,0.5374
 True,sib_full,word,"(0.4,0.7]",1901,0.2693,0.4787
 True,sib_full,word,"(0.7,1.0]",1847,0.4483,0.3568
 True,sib_full,word,>1.0,456,0.6096,0.2434
+True,sib_full,cnn,0,34,0.0,0.5294
+True,sib_full,cnn,"(0,0.2]",464,0.1013,0.5647
+True,sib_full,cnn,"(0.2,0.4]",1310,0.158,0.5221
+True,sib_full,cnn,"(0.4,0.7]",1901,0.2641,0.4761
+True,sib_full,cnn,"(0.7,1.0]",1847,0.5019,0.347
+True,sib_full,cnn,>1.0,456,0.6206,0.2325
