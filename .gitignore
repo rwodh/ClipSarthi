@@ -41,3 +41,8 @@ research/data/
 # Archives (backups live outside the repo)
 *.zip
 *.7z
+
+# Model files (never in git, except the two the app ships with)
+*.pkl
+!models/content_classifier.pkl
+!models/tfidf_vectorizer.pkl
