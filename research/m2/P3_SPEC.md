@@ -1,25 +1,22 @@
 # P3 specification: downstream classification on gold versus ASR transcripts
 
-Status: **draft for the owner's review, 17 November 2026. No P3 result has been computed.**
-Once approved, this file is frozen by its commit hash. Any later change is a dated amendment
-written here before the affected numbers are computed, as with the normaliser.
+Status: **frozen, 17 November 2026, approved by the owner with amendment 1 (section 1a). No P3 result has
+been computed.** The commit that holds this version is the frozen spec. Any later change is a dated
+amendment written here before the affected numbers are computed, as with the normaliser.
 
 Scope approved by the owner on 17 November 2026: run P3 on the four week-1 ASR systems now.
 whisper-large-v3 rows are added after week 2 under this same specification, unchanged.
 Source requirements: `HANDOFF.md` section 7 (owner's, 15 November 2026) and decisions 13 to 17 in
 section 5 (17 November 2026).
 
-## 0. Point to confirm before approval
+## 0. `asr_dev` sentences in classifier training (decided)
 
-**`asr_dev` sentences in classifier training.** This spec keeps them in training and out of every test
-set and every reported number. That is how the gold gate was run, and the standing rule in `HANDOFF.md`
-section 9 says the same: "`asr_dev` groups ... may stay in classifier training folds". With this choice,
-the gold condition here reproduces the gold gate run without the 8 long recordings
+**Owner's decision of 17 November 2026: keep them in training.** The 61 BanglaMUSE and 60 SIB-Fleurs
+`asr_dev` sentences stay in classifier training. They are out of every test set and every reported number.
+
+This is how the gold gate was run, and it follows the standing rule in `HANDOFF.md` section 9. As a
+result, the gold condition here reproduces the gold gate run without the 8 long recordings
 (`../outputs/m2/gold_gate/excluding_over_30s/`) prediction for prediction.
-
-The alternative is to drop the 61 BanglaMUSE and 60 SIB-Fleurs `asr_dev` sentences from training too.
-That changes every fold model, so the gold numbers would no longer match the gold gate. If the owner
-wants this, say so before approval and section 2.3 is changed.
 
 ## 1. Tasks, data and labels
 
@@ -34,6 +31,49 @@ wants this, say so before approval and section 2.3 is changed.
   8 SIB-Fleurs recordings over 30 s (`../outputs/m2/p1/excluded_over_30s.csv`). These are exactly the
   recordings decoded in the P2 test kernels, so gold and ASR use the same recording set.
 - The clean subset is `freeze.is_clean_subset`: SIB-Fleurs recordings whose sentence is in FLEURS dev or test.
+
+## 1a. Training-data overlap (amendment 1, owner's, 17 November 2026, before any P3 result)
+
+**Sources.** Each system's Hugging Face model card was read at **the exact revision that produced its P2
+transcripts** (the `revision` in the P2 `meta_*.jsonl` files). It was read again on 17 November 2026, and
+the result agrees with `../outputs/m2/p1/model_contamination.md` (15 November). The revision dates are the
+Hugging Face API's `lastModified` for that revision. The cards of the two base models were read at their
+current `main`.
+
+"Unverified" means the card does not say. It is not a finding that the data are absent.
+
+| System (revision, date) | Training datasets and splits stated on the card | FLEURS | BanglaMUSE |
+| --- | --- | --- | --- |
+| whisper-base (`e37978b9`, 2024-02-29) | "680,000 hours of audio and the corresponding transcripts collected from the internet", 98 languages. **No dataset or split named: unverified.** | Unverified | Not possible: revision predates the dataset |
+| whisper-large-v3-turbo (`41f01f3f`, 2024-10-04) | "Training Data: No information provided." A fine-tuned, pruned large-v3 (decoder layers 32 to 4). **Unverified.** | Unverified | Not possible: revision predates the dataset |
+| XLS-R 300m Bengali (`45ed7c70`, 2022-03-23) | Fine-tuned on **OpenSLR 53 (SLR53) Bengali, the first 95 % of utterances**; the last 5 % (10,935 utterances) held out for its evaluation. Optional 5-gram LM from IndicCorp, **not used here**. Base `facebook/wav2vec2-xls-r-300m` (`1a640f32`, 2022-08-10) is pretrained on 436k h of **unlabelled** speech: VoxPopuli, MLS, Common Voice, BABEL, VoxLingua107. | Not named on either card | Not possible: revision predates the dataset |
+| BanglaASR (`89c3a1b9`, 2023-11-13) | Fine-tuned on **Mozilla Common Voice Bangla, 40k training and 7k validation clips** (version unstated). Base `openai/whisper-small` (`973afd24`): the same 680,000 h web-scale data as whisper-base, **unverified**. | Not named; base unverified | Not possible: revision predates the dataset |
+| whisper-large-v3 (`06f233fe`, 2024-08-12; week 2) | "1 million hours of weakly labeled audio and 4 million hours of pseudo-labeled audio collected using Whisper large-v2". **No dataset or split named: unverified.** | Unverified | Not possible: revision predates the dataset |
+
+Measured text overlap (`../outputs/m2/p1/contamination_overlap.json`): none of the 1,989 evaluation sentences
+appears in OpenSLR 53 (109,242 distinct transcripts) or in the Common Voice Bangla prompt pool (560,969
+sentences). The two datasets share no sentence.
+
+**BanglaMUSE check.** No system can have been trained on BanglaMUSE. Every decoded revision is dated between
+March 2022 and October 2024, before BanglaMUSE was published (December 2025). No card names it either.
+
+So the condition for a "BanglaMUSE published-test subset" scope (a system that may have trained on BanglaMUSE
+train sentences) is not met, and **no such scope is added**. The split could not have been used anyway: the
+source archive (Mendeley `5yb4jjzrx3` v1) holds only `Text_folder.xlsx` (`sentence_id`, `text`, `sentiment`)
+and the audio, with no train or test column, and the manifest's `orig_split` is empty for all 3,996 BanglaMUSE
+recordings. One residual risk remains, recorded in section 8.
+
+**FLEURS check.** No card names FLEURS. The three Whisper checkpoints, and BanglaASR through its Whisper-small
+base, rest on web-scale data that is not itemised, so FLEURS audio or text **cannot be ruled out** for them.
+XLS-R's fine-tuning data (OpenSLR 53) is not FLEURS, and its base's pretraining list does not include FLEURS.
+
+**The SIB-Fleurs clean subset already covers this:** its 606 recordings come from sentences in FLEURS dev and
+test, never FLEURS train. Any system trained on FLEURS train is therefore evaluated there on sentences it
+cannot have trained on. It stays a reported sensitivity scope (T2, T4), with the same paired-draw method as
+section 4, and no extra scope is needed.
+
+**In the report:** every ASR row of T2, T3, T4, T6 and T7 carries a training-data column with this table's
+FLEURS and BanglaMUSE entries.
 
 ## 2. Classifiers and training
 
@@ -185,6 +225,18 @@ with it and adds ρ. The week-1 numbers must come out identical (section 4).
     ("flip rate"), and the accuracy. No intervals.
 - Anything not listed in this spec: other inputs (the primary view), other classifiers, retraining on ASR
   text, error examples, per-speaker breakdowns, or any analysis chosen after seeing P3 numbers.
+
+**Limitations stated with every result** (from section 1a and decisions 14 and 15):
+
+- **FLEURS (SIB-Fleurs):** for the Whisper checkpoints and BanglaASR's Whisper-small base, training on FLEURS
+  cannot be ruled out. The SIB-Fleurs full-set results carry this caveat. The clean subset is the
+  comparison free of it.
+- **BanglaMUSE:** no system can have been trained on the dataset (every revision predates it), and no
+  published train/test split exists in the source data. Residual and unverified: the origin of the
+  BanglaMUSE sentences is not documented in our records. If the sentence text was public before the dataset,
+  web-scale Whisper data could contain it. This applies to every BanglaMUSE system comparison, is stated
+  once in the report, and is judged low because none of the 1,000 sentences is in OpenSLR 53 or Common Voice.
+- **turbo** is greedy, not beam5 (decision 14). **whisper-base** is a failure floor (decision 15).
 
 ## 9. Stop conditions
 
