@@ -30,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[2]
 P1 = ROOT / "research" / "outputs" / "m2" / "p1"
 P2 = ROOT / "research" / "outputs" / "m2" / "p2_pilot"
 NOTEBOOK = ROOT / "research" / "m2" / "notebooks" / "03_full_run" / "03_asr_full.ipynb"
+P2FULL = ROOT / "research" / "outputs" / "m2" / "p2_full"
+DECISION_PATH = P2FULL / "confirmation" / "decoding_decision.json"
 USERNAME = "rwoddh"
 CODE_DATASET = f"{USERNAME}/clipsarthi-m2-p1"
 NB01_KERNEL = f"{USERNAME}/clipsarthi-m2-01-data-freeze"
@@ -72,6 +74,15 @@ def kaggle_quota() -> dict:
     return parse_quota(p.stdout)
 
 
+def load_decoding(path=None) -> dict | None:
+    """model -> config from the confirmed decision, or None while nothing is confirmed."""
+    p = Path(path or DECISION_PATH)
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return d["decoding"] if d.get("confirmed") is True else None
+
+
 def load_manifest():
     return pilot.read_manifest(P1 / "manifest.csv")
 
@@ -82,15 +93,16 @@ def scope_of(tag: str, manifest=None) -> list[dict]:
                           fr.read_ids(P2 / "pilot_clips.csv"), fr.read_ids(P1 / "excluded_over_30s.csv"))
 
 
-def estimate_run(tag: str, rtf: dict, manifest=None) -> dict:
-    """Decode hours = sum of RTF(model, config, dataset) x audio hours(dataset); plus a fixed overhead."""
-    run = fr.RUNS[tag]
+def estimate_run(tag: str, rtf: dict, manifest=None, decoding: dict | None = None) -> dict:
+    """Decode hours = sum of RTF(model, config, dataset) x audio hours(dataset); plus a fixed overhead.
+    ``decoding``: the confirmed model -> config map (test scope); None uses the proposal."""
+    plan = fr.plan_for(tag, decoding)
     clips = scope_of(tag, manifest)
     hours = collections.defaultdict(float)
     for c in clips:
         hours[c["dataset"]] += float(c["duration_s"]) / 3600
     per = {f"{m}|{cfg}": sum(rtf[(m, cfg, ds)] * h for ds, h in hours.items())
-           for m, cfgs in run["plan"].items() for cfg in cfgs}
+           for m, cfgs in plan.items() for cfg in cfgs}
     decode = sum(per.values())
     return {"tag": tag, "clips": len(clips), "audio_hours": {k: round(v, 3) for k, v in hours.items()},
             "decode_hours_by_config": {k: round(v, 3) for k, v in per.items()},
@@ -144,13 +156,13 @@ def build_kernel(tag: str, out_dir, time_budget_s=None, smoke: bool = False, sta
 
 
 # ==================================================================== verification
-def verify_outputs(results: list[dict], tag: str, manifest=None) -> dict:
+def verify_outputs(results: list[dict], tag: str, manifest=None, decoding: dict | None = None) -> dict:
     """Independent of the kernel's own claim: rebuild the expected keys from the manifest and the plan."""
     manifest = manifest or load_manifest()
     run = fr.RUNS[tag]
     clips = scope_of(tag, manifest)
     by_id = {r["recording_id"]: r for r in manifest}
-    expected = fr.expected_keys(clips, run["plan"])
+    expected = fr.expected_keys(clips, fr.plan_for(tag, decoding))
     counts = collections.Counter((r["model"], r["config"], r["recording_id"]) for r in results)
     have = set(counts)
     problems = []
@@ -262,19 +274,23 @@ def score_with_intervals(results: list[dict], manifest: list[dict], draws: int =
 
 
 # ==================================================== the decoding-confirmation rule
-RULE = ("Written before the confirmation run. On the 319 confirmation recordings (asr_dev, not pilot clips), "
-        "strict-view pooled WER of beam5 minus greedy, per Whisper-family model. The proposal chose beam5 for "
-        "whisper-large-v3-turbo, BanglaASR and whisper-large-v3, and greedy for whisper-base. A choice is "
-        "REVERSED if the point estimate favours the other config: beam5 minus greedy is above 0 for a beam5 "
-        "choice, or below 0 for the greedy choice. Any reversal, however small, stops the run for the owner. "
-        "The sentence-group bootstrap interval (5,000 draws) and the 369-clip pooled figure (pilot + confirmation) "
-        "are reported next to it; they do not change the rule.")
+RULE = ("Written before the confirmation run; part 1 and 2 include the owner's addition of 17 November 2026, "
+        "also made before any result was seen. Data: the 319 confirmation recordings (asr_dev, not pilot clips), "
+        "strict-view pooled WER of beam5 minus greedy per Whisper-family model, 95 % percentile interval from "
+        "5,000 resamples of whole sentence groups. (1) FINAL CHOICE: beam5 only if the whole interval is below "
+        "zero; if the interval includes zero (or lies above it) the choice is greedy, which is cheaper and faster. "
+        "(2) REVERSAL, which stops the run for the owner: the proposal was beam5 and the interval lies entirely "
+        "above zero (greedy is significantly better), or the proposal was greedy (whisper-base) and the interval "
+        "lies entirely below zero (beam5 is significantly better). A proposal of beam5 that becomes greedy "
+        "because the interval includes zero is a change, reported, not a reversal. The sign of the point estimate, "
+        "the by-dataset figures and the 369-recording pooled figure (pilot + confirmation) are reported and do not "
+        "change the rule. XLS-R has one config and is not tested.")
 
 
 def confirmation(results: list[dict], pilot_results: list[dict], manifest: list[dict], draws: int = BOOT_DRAWS) -> dict:
     by_id = {r["recording_id"]: r for r in manifest}
     group_of = {rid: r["group_id"] for rid, r in by_id.items()}
-    out = {"rule": RULE, "draws": draws, "models": {}, "reversed": []}
+    out = {"rule": RULE, "draws": draws, "models": {}, "reversed": [], "changed_to_greedy": []}
 
     def diff(records_a, records_b, view="strict"):
         ids = sorted({r["recording_id"] for r in records_a} & {r["recording_id"] for r in records_b})
@@ -290,19 +306,27 @@ def confirmation(results: list[dict], pilot_results: list[dict], manifest: list[
 
     for model in fr.WHISPER_IDS:
         sel = {c: [r for r in results if r["model"] == model and r["config"] == c] for c in ("greedy", "beam5")}
-        chosen = fr.DECODING[model]
-        entry = {"proposed": chosen, "confirmation": diff(sel["greedy"], sel["beam5"])}
+        proposed = fr.DECODING[model]
+        entry = {"proposed": proposed, "confirmation": diff(sel["greedy"], sel["beam5"])}
         entry["by_dataset"] = {ds: diff([r for r in sel["greedy"] if r["dataset"] == ds],
                                         [r for r in sel["beam5"] if r["dataset"] == ds])
                                for ds in (fr.BM, fr.SIB)}
         pil = {c: [r for r in pilot_results if r["model"] == model and r["config"] == c] for c in ("greedy", "beam5")}
         entry["pilot_plus_confirmation"] = diff(pil["greedy"] + sel["greedy"], pil["beam5"] + sel["beam5"])
-        d = entry["confirmation"]["wer"]["difference"]
-        entry["reversed"] = bool(d > 0 if chosen == "beam5" else d < 0)
-        entry["interval_excludes_zero"] = not (entry["confirmation"]["wer"]["ci95"][0] <= 0 <= entry["confirmation"]["wer"]["ci95"][1])
+        w = entry["confirmation"]["wer"]
+        lo, hi = w["ci95"]
+        entry["final"] = "beam5" if hi < 0 else "greedy"
+        entry["interval_includes_zero"] = bool(lo <= 0 <= hi)
+        entry["point_estimate_favours"] = "beam5" if w["difference"] < 0 else "greedy" if w["difference"] > 0 else "neither"
+        entry["reversed"] = bool((proposed == "beam5" and lo > 0) or (proposed == "greedy" and hi < 0))
+        entry["changed_to_greedy"] = bool(proposed == "beam5" and entry["final"] == "greedy" and not entry["reversed"])
         if entry["reversed"]:
             out["reversed"].append(model)
+        if entry["changed_to_greedy"]:
+            out["changed_to_greedy"].append(model)
         out["models"][model] = entry
+    out["final_decoding"] = {m: e["final"] for m, e in out["models"].items()}
+    out["final_decoding"]["arijitx/wav2vec2-xls-r-300m-bengali"] = "ctc_greedy"
     out["confirmed"] = not out["reversed"]
     return out
 
@@ -312,7 +336,8 @@ def decision_record(conf: dict, results_sha256: str) -> dict:
     if not conf["confirmed"]:
         raise ValueError("a choice was reversed: no decision file is written")
     return {"confirmed": True, "confirmed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "decoding": fr.DECODING, "rule": RULE, "confirmation_results_sha256": results_sha256}
+            "decoding": conf["final_decoding"], "proposal": fr.DECODING, "changed_to_greedy": conf["changed_to_greedy"],
+            "rule": RULE, "confirmation_results_sha256": results_sha256}
 
 
 # ======================================================================== reporting
@@ -324,22 +349,23 @@ def render_confirmation(conf: dict) -> str:
     L = ["# P2 decoding confirmation (319 `asr_dev` recordings)", "",
          "Not a reported result. " + conf["rule"], "",
          "WER points, strict view, beam5 minus greedy (negative: beam5 is better). Interval: 95 % percentile, whole sentence groups resampled.", "",
-         "| Model | Proposed | Recordings (groups) | Greedy WER | Beam5 WER | Difference [95 % interval] | CER difference [95 %] | Pilot + confirmation | Reversed |",
-         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+         "| Model | Proposed | Recordings (groups) | Greedy WER | Beam5 WER | Difference [95 % interval] | CER difference [95 %] | Pilot + confirmation | Final | Reversed |",
+         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for m, e in conf["models"].items():
         c, p = e["confirmation"], e["pilot_plus_confirmation"]
         L.append(f"| `{m}` | {e['proposed']} | {c['recordings']} ({c['groups']}) | {_pct(c['wer_greedy'])} | {_pct(c['wer_beam5'])} | "
                  f"{100 * c['wer']['difference']:+.1f} [{100 * c['wer']['ci95'][0]:+.1f}, {100 * c['wer']['ci95'][1]:+.1f}] | "
                  f"{100 * c['cer']['difference']:+.1f} [{100 * c['cer']['ci95'][0]:+.1f}, {100 * c['cer']['ci95'][1]:+.1f}] | "
                  f"{100 * p['wer']['difference']:+.1f} [{100 * p['wer']['ci95'][0]:+.1f}, {100 * p['wer']['ci95'][1]:+.1f}] ({p['recordings']}) | "
-                 f"**{'YES' if e['reversed'] else 'no'}** |")
+                 f"**{e['final']}**{' (changed)' if e['changed_to_greedy'] else ''} | **{'YES' if e['reversed'] else 'no'}** |")
     L += ["", "By dataset (information only; the rule uses the pooled figure):", "",
           "| Model | Dataset | Recordings | Greedy WER | Beam5 WER | Difference [95 %] |", "| --- | --- | --- | --- | --- | --- |"]
     for m, e in conf["models"].items():
         for ds, c in e["by_dataset"].items():
             L.append(f"| `{m}` | {ds} | {c['recordings']} | {_pct(c['wer_greedy'])} | {_pct(c['wer_beam5'])} | "
                      f"{100 * c['wer']['difference']:+.1f} [{100 * c['wer']['ci95'][0]:+.1f}, {100 * c['wer']['ci95'][1]:+.1f}] |")
-    L += ["", f"**Outcome: {'every choice confirmed' if conf['confirmed'] else 'REVERSED: ' + ', '.join(conf['reversed'])}.**", ""]
+    L += ["", f"**Outcome: {'no choice reversed' if conf['confirmed'] else 'REVERSED: ' + ', '.join(conf['reversed'])}"
+          f"{'; changed to greedy by the interval rule: ' + ', '.join(conf['changed_to_greedy']) if conf['changed_to_greedy'] else ''}.**", ""]
     return "\n".join(L)
 
 
@@ -410,11 +436,12 @@ def _load_jsonl(path):
 
 
 def _cmd_estimate(args) -> int:
-    rtf, manifest = pilot_rtf(), load_manifest()
+    rtf, manifest, decoding = pilot_rtf(), load_manifest(), load_decoding()
+    print("decoding:", "confirmed decision" if decoding else "proposal (nothing confirmed yet)")
     total = 0.0
     print(f"{'tag':20s} {'week':>4s} {'clips':>6s} {'decode h':>9s} {'estimate h':>10s} {'in-notebook budget':>19s} {'push cap -t':>12s}")
     for tag, run in fr.RUNS.items():
-        e = estimate_run(tag, rtf, manifest)
+        e = estimate_run(tag, rtf, manifest, decoding)
         total += e["estimate_hours"] if run["week"] == 1 else 0
         print(f"{tag:20s} {run['week']:>4d} {e['clips']:>6d} {e['decode_hours']:>9.2f} {e['estimate_hours']:>10.2f} "
               f"{e['time_budget_s']:>17d} s {push_cap_s(e):>10d} s")
@@ -423,7 +450,7 @@ def _cmd_estimate(args) -> int:
 
 
 def _cmd_quota_gate(args) -> int:
-    est = estimate_run(args.tag, pilot_rtf())
+    est = estimate_run(args.tag, pilot_rtf(), None, load_decoding())
     q = kaggle_quota()["GPU"]
     g = quota_gate(q["remaining"], est["estimate_hours"])
     print(json.dumps({"tag": args.tag, **g, "refresh_at": q["refresh_at"]}))
@@ -431,7 +458,7 @@ def _cmd_quota_gate(args) -> int:
 
 
 def _cmd_build(args) -> int:
-    est = estimate_run(args.tag, pilot_rtf())
+    est = estimate_run(args.tag, pilot_rtf(), None, load_decoding())
     meta = build_kernel(args.tag, args.out, est["time_budget_s"] if not args.smoke else None, args.smoke,
                         args.state_dataset, args.interrupt_after)
     print(json.dumps({"kernel": meta["id"], "estimate_hours": est["estimate_hours"], "time_budget_s": est["time_budget_s"],
@@ -461,10 +488,10 @@ def _cmd_confirm(args) -> int:
     return 3
 
 
-def replication_rows(results: list[dict], manifest: list[dict], intervals: dict) -> list[dict]:
+def replication_rows(results: list[dict], manifest: list[dict], intervals: dict, decoding: dict | None = None) -> list[dict]:
     out = []
     for model, published in PUBLISHED["banglamuse_strict_wer"].items():
-        cfg = fr.DECODING[model]
+        cfg = (decoding or fr.DECODING)[model]
         key = (model, cfg, fr.BM, "strict")
         if key not in intervals or not any(r["model"] == model and r["dataset"] == fr.BM for r in results):
             continue
@@ -477,13 +504,13 @@ def replication_rows(results: list[dict], manifest: list[dict], intervals: dict)
 
 def _cmd_score(args) -> int:
     """Verify and score finished test-scope runs. ``--run tag=DIR`` per kernel output folder."""
-    manifest = load_manifest()
+    manifest, decoding = load_manifest(), load_decoding()
     runs = dict(x.split("=", 1) for x in args.run)
     results, meta, verifications, envs = [], [], {}, {}
     for tag, d in runs.items():
         d = Path(d)
         recs = _load_jsonl(d / fr.results_name(tag))
-        verifications[tag] = verify_outputs(recs, tag, manifest)
+        verifications[tag] = verify_outputs(recs, tag, manifest, decoding)
         results += recs
         meta += _load_jsonl(d / fr.meta_name(tag))
         envs[tag] = json.loads((d / "environment.json").read_text(encoding="utf-8"))
@@ -493,7 +520,7 @@ def _cmd_score(args) -> int:
     specs = [s for s in pilot.MODELS if any(r["model"] == s["id"] for r in results)]
     rows = pilot.summarise(results, meta, manifest, specs)
     intervals = score_with_intervals(results, manifest)
-    repl = replication_rows(results, manifest, intervals)
+    repl = replication_rows(results, manifest, intervals, decoding)
     report = render_test_report(list(runs), rows, intervals, verifications, envs, repl, args.note or [])
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

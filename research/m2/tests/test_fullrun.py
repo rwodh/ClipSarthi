@@ -118,12 +118,28 @@ def test_a_test_kernel_needs_the_confirmed_decision(tmp_path):
     p.write_text(json.dumps({"confirmed": False, "decoding": fr.DECODING}))
     with pytest.raises(RuntimeError, match="confirmed: true"):
         fr.check_decoding_decision(p, "t2_turbo")
-    p.write_text(json.dumps({"confirmed": True, "decoding": {**fr.DECODING, "openai/whisper-large-v3-turbo": "greedy"}}))
-    with pytest.raises(RuntimeError, match="differs"):
+    p.write_text(json.dumps({"confirmed": True, "decoding": {**fr.DECODING, "openai/whisper-large-v3-turbo": "beam7"}}))
+    with pytest.raises(RuntimeError, match="not one of"):
         fr.check_decoding_decision(p, "t2_turbo")
+    p.write_text(json.dumps({"confirmed": True, "decoding": {**fr.DECODING, "arijitx/wav2vec2-xls-r-300m-bengali": "greedy"}}))
+    with pytest.raises(RuntimeError):
+        fr.check_decoding_decision(p, "t3_xlsr")
     p.write_text(json.dumps({"confirmed": True, "decoding": fr.DECODING}))
     for tag, r in fr.RUNS.items():
         assert fr.check_decoding_decision(p, tag)["needed"] == (r["scope"] == "test")
+
+
+def test_plan_for_takes_the_config_from_the_decision_for_test_runs_only():
+    proposal = {**fr.DECODING}
+    changed = {**fr.DECODING, "openai/whisper-large-v3-turbo": "greedy", "bangla-speech-processing/BanglaASR": "greedy"}
+    assert fr.plan_for("t2_turbo") == {"openai/whisper-large-v3-turbo": ["beam5"]}
+    assert fr.plan_for("t2_turbo", proposal) == {"openai/whisper-large-v3-turbo": ["beam5"]}
+    assert fr.plan_for("t2_turbo", changed) == {"openai/whisper-large-v3-turbo": ["greedy"]}
+    assert fr.plan_for("t4_banglaasr", changed) == {"bangla-speech-processing/BanglaASR": ["greedy"]}
+    assert fr.plan_for("t3_xlsr", changed) == {"arijitx/wav2vec2-xls-r-300m-bengali": ["ctc_greedy"]}
+    both = fr.plan_for("c1_confirm", changed)                        # the confirmation always runs both configs
+    assert all(cfgs == ["greedy", "beam5"] for cfgs in both.values())
+    assert fr.plan_for("t5_lv3_sib", changed) == {"openai/whisper-large-v3": ["beam5"]}
 
 
 # --------------------------------------------------------------------- time budget
@@ -231,6 +247,15 @@ def test_estimates_follow_the_pilot_rates(manifest):
     # the owner's week 1 must fit in what is left (28.68 h) with margin
     total = sum(fl.estimate_run(t, rtf, manifest)["estimate_hours"] for t, r in fr.RUNS.items() if r["week"] == 1)
     assert total + len([1 for r in fr.RUNS.values() if r["week"] == 1]) < 28.68
+
+
+def test_a_greedy_decision_lowers_the_estimate(manifest):
+    rtf = fl.pilot_rtf()
+    greedy = {**fr.DECODING, "bangla-speech-processing/BanglaASR": "greedy"}
+    beam = fl.estimate_run("t4_banglaasr", rtf, manifest)
+    cheap = fl.estimate_run("t4_banglaasr", rtf, manifest, greedy)
+    assert "BanglaASR|greedy" in next(iter(cheap["decode_hours_by_config"]))
+    assert cheap["estimate_hours"] < beam["estimate_hours"]
 
 
 # ----------------------------------------------------------------------- kernel builder
@@ -343,25 +368,48 @@ def _confirmation_results(manifest, beam5_better: dict):
     return out
 
 
-def test_confirmation_stops_on_any_reversal_and_writes_no_decision(manifest):
+def test_confirmation_applies_the_interval_rule(manifest):
     pilot_results = [r for r in pilot_results_cached() if r["config"] in ("greedy", "beam5")]
-    good = {m: m != "openai/whisper-base" for m in fr.WHISPER_IDS}          # beam5 better everywhere except base
-    # base is proposed greedy; here beam5 is worse for base (drops two words), so greedy stays: confirmed
-    res = _confirmation_results(manifest, good)
-    conf = fl.confirmation(res, pilot_results, manifest, draws=300)
-    assert conf["confirmed"] and conf["reversed"] == []
+    turbo, base = "openai/whisper-large-v3-turbo", "openai/whisper-base"
+    good = {m: m != base for m in fr.WHISPER_IDS}          # beam5 clearly better except for base (worse there)
+    conf = fl.confirmation(_confirmation_results(manifest, good), pilot_results, manifest, draws=300)
+    assert conf["confirmed"] and conf["reversed"] == [] and conf["changed_to_greedy"] == []
     assert all(e["confirmation"]["recordings"] == 319 for e in conf["models"].values())
-    assert fl.decision_record(conf, "abc")["decoding"] == fr.DECODING
-    bad = dict(good, **{"openai/whisper-large-v3-turbo": False})            # beam5 worse than greedy for a beam5 choice
+    assert conf["final_decoding"] == fr.DECODING
+    rec = fl.decision_record(conf, "abc")
+    assert rec["decoding"] == fr.DECODING and rec["confirmed"] is True
+
+    # beam5 significantly WORSE than greedy for a beam5 proposal: reversed, stop, no decision file
+    bad = dict(good, **{turbo: False})
     conf = fl.confirmation(_confirmation_results(manifest, bad), pilot_results, manifest, draws=300)
-    assert conf["reversed"] == ["openai/whisper-large-v3-turbo"] and not conf["confirmed"]
+    assert conf["reversed"] == [turbo] and not conf["confirmed"]
     with pytest.raises(ValueError):
         fl.decision_record(conf, "abc")
-    flip_base = dict(good, **{"openai/whisper-base": True})                 # beam5 better for the greedy choice
+    # beam5 significantly better for the greedy proposal (base): reversed
+    flip_base = dict(good, **{base: True})
     conf = fl.confirmation(_confirmation_results(manifest, flip_base), pilot_results, manifest, draws=300)
-    assert conf["reversed"] == ["openai/whisper-base"]
+    assert conf["reversed"] == [base]
     md = fl.render_confirmation(conf)
     assert "REVERSED" in md and "Written before the confirmation run" in md
+
+
+def test_an_interval_that_includes_zero_gives_greedy_without_stopping(manifest):
+    pilot_results = [r for r in pilot_results_cached() if r["config"] in ("greedy", "beam5")]
+    same = []
+    for c in fl.scope_of("c1_confirm", manifest):
+        for m, cfgs in fr.RUNS["c1_confirm"]["plan"].items():
+            for cfg in cfgs:
+                same.append({"model": m, "config": cfg, "recording_id": c["recording_id"], "dataset": c["dataset"],
+                             "hypothesis": c["reference"], "seconds": 0.5, "audio_seconds": float(c["duration_s"])})
+    conf = fl.confirmation(same, pilot_results, manifest, draws=200)
+    assert conf["confirmed"] and conf["reversed"] == []
+    assert conf["final_decoding"]["openai/whisper-base"] == "greedy"
+    for m in ("openai/whisper-large-v3-turbo", "bangla-speech-processing/BanglaASR", "openai/whisper-large-v3"):
+        assert conf["final_decoding"][m] == "greedy" and m in conf["changed_to_greedy"]
+        assert conf["models"][m]["interval_includes_zero"] is True
+    rec = fl.decision_record(conf, "x")
+    assert rec["changed_to_greedy"] == conf["changed_to_greedy"] and rec["proposal"] == fr.DECODING
+    assert "(changed)" in fl.render_confirmation(conf)
 
 
 _PILOT = []
@@ -374,7 +422,7 @@ def pilot_results_cached():
 
 
 def test_rule_text_matches_what_the_code_does():
-    for needle in ("point estimate", "strict-view", "319", "Any reversal"):
+    for needle in ("strict-view", "319", "whole interval is below zero", "includes zero", "REVERSAL", "owner's addition"):
         assert needle in fl.RULE
 
 

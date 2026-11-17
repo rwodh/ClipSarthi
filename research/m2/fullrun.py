@@ -40,7 +40,9 @@ EXPECTED_COUNTS = {
     ("test", None): 5756, ("test", BM): 3752, ("test", SIB): 2004,
 }
 
-# The decoding proposal of PILOT_REVIEW.md, approved on 17 November 2026 subject to the confirmation run.
+# The decoding PROPOSAL of PILOT_REVIEW.md, approved on 17 November 2026 subject to the confirmation run.
+# The configs a test kernel really runs come from decoding_decision.json (``plan_for``), which can
+# only differ from this by the owner's rule: beam5 is kept only if its confidence interval is below zero.
 DECODING = {
     "openai/whisper-base": "greedy",
     "openai/whisper-large-v3-turbo": "beam5",
@@ -130,11 +132,29 @@ def expected_keys(clips: list[dict], plan: dict) -> set:
 
 
 # ================================================================ decision check
+def plan_for(tag: str, decoding: dict | None = None) -> dict:
+    """The (model -> configs) plan of a run. A test-scope run takes its config from the confirmed
+    decision (``decoding``: model -> config); without one, the proposal in RUNS is returned."""
+    run = RUNS[tag]
+    plan = {m: list(cfgs) for m, cfgs in run["plan"].items()}
+    if run["scope"] != "test" or decoding is None:
+        return plan
+    specs = {m["id"]: m for m in pilot.MODELS}
+    out = {}
+    for m in plan:
+        cfg = decoding.get(m)
+        if cfg not in specs[m]["configs"]:
+            raise RuntimeError(f"{m}: decision config {cfg!r} is not one of {sorted(specs[m]['configs'])}")
+        out[m] = [cfg]
+    return out
+
+
 def check_decoding_decision(decision_path, tag: str) -> dict:
-    """A test-scope kernel runs only with the decoding settings the owner's rule confirmed.
+    """A test-scope kernel runs only with decoding settings that the confirmation rule produced.
 
     ``decoding_decision.json`` is written after the confirmation run is analysed. It must say
-    ``confirmed: true`` and name exactly the configs of DECODING. A confirm-scope kernel needs none."""
+    ``confirmed: true`` and give a valid config for every model of the run; the CTC model has
+    only one. A confirm-scope kernel needs none."""
     run = RUNS[tag]
     if run["scope"] != "test":
         return {"needed": False}
@@ -144,10 +164,10 @@ def check_decoding_decision(decision_path, tag: str) -> dict:
     d = json.loads(p.read_text(encoding="utf-8"))
     if d.get("confirmed") is not True:
         raise RuntimeError("decoding_decision.json does not say confirmed: true")
-    for model, cfgs in run["plan"].items():
-        if d.get("decoding", {}).get(model) != DECODING[model] or cfgs != [DECODING[model]]:
-            raise RuntimeError(f"{model}: confirmed decoding {d.get('decoding', {}).get(model)!r} "
-                               f"differs from the run plan {cfgs}")
+    plan = plan_for(tag, d.get("decoding", {}))           # raises on an unknown config
+    for m, cfgs in plan.items():
+        if m == _XLSR and cfgs != ["ctc_greedy"]:
+            raise RuntimeError(f"{m}: the CTC model has no choice, got {cfgs}")
     return {"needed": True, "confirmed_at": d.get("confirmed_at"), "decoding": d["decoding"]}
 
 
