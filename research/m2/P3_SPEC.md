@@ -1,8 +1,10 @@
 # P3 specification: downstream classification on gold versus ASR transcripts
 
-Status: **frozen, 17 November 2026, approved by the owner with amendment 1 (section 1a). No P3 result has
-been computed.** The commit that holds this version is the frozen spec. Any later change is a dated
-amendment written here before the affected numbers are computed, as with the normaliser.
+Status: **frozen, 17 November 2026, approved by the owner with amendment 1 (section 1a)** (`3a7394c`). Any later
+change is a dated amendment written here before the affected numbers are computed, as with the normaliser.
+The P3 results for the char and word classifiers on the four week-1 systems were computed under the frozen
+version (`5eac514`). **Amendment 2 (section 10, a character-level CNN) is a draft for the owner's review.**
+It was written on 17 November 2026, before any CNN model was trained or any CNN result existed.
 
 Scope approved by the owner on 17 November 2026: run P3 on the four week-1 ASR systems now.
 whisper-large-v3 rows are added after week 2 under this same specification, unchanged.
@@ -247,3 +249,160 @@ The run stops, and nothing is reported, if any of the following happens:
 - A system lacks a hypothesis for a reported test recording, or has an extra one.
 - Gold predictions differ from the gold gate without the 8 recordings.
 - An `asr_dev` or excluded recording appears in any scored set.
+
+## 10. Amendment 2 (owner's request, 17 November 2026): a character-level CNN as a third classifier
+
+**Status: draft for the owner's review.** Written before any CNN was trained and before any CNN result
+existed. Once approved it is frozen with the rest of this spec. Nothing below is tuned after a CNN result
+is seen: no change to any number here without a further dated amendment, and no use of a test fold for any
+choice.
+
+The only data facts used to write it are dataset-level descriptions of the gold text, computed without a
+model:
+
+- strict-view sentence length in characters (median, 99th percentile, maximum): BanglaMUSE 36, 60 and 78;
+  SIB-Fleurs 116, 252 and 322;
+- distinct characters: 59 and 109.
+
+They size the network. The run itself sets the maximum length from the training folds (10.2).
+
+### 10.0 What stays the same
+
+- **Text and labels:** the same strict-view gold text, labels, reported recordings and scopes (sections 1 to 3).
+- **Folds:** the same frozen folds and fold runs (BanglaMUSE published, BanglaMUSE near-duplicates merged,
+  SIB-Fleurs). The `asr_dev` sentences stay in training as decided in section 0.
+- **Training data:** one training row per sentence, gold transcripts only. ASR text never enters training.
+- **Conditions:** the CNN is a third classifier, `cnn`, next to `char` and `word`. It scores gold and every
+  ASR system with the same trained models per fold (section 3).
+- **Paired draws:** CNN conditions join the same per-scope draws: 5,000, seed `20261118` (section 4). They
+  are paired with char, word, gold and every system. Adding the CNN cannot change any existing char or word
+  number (same draws; a test checks this).
+
+### 10.1 Architecture (fixed)
+
+A Kim-style single-layer CNN over Unicode code points of the strict-view text, trained from scratch with no
+pretrained weights.
+
+| Part | Setting |
+| --- | --- |
+| Vocabulary | Code points seen at least twice in the **inner-training** sentences (10.3) of that fold. Index 0 = padding, 1 = unknown. Built per fold; no test-fold or inner-validation text is used. |
+| Embedding | 32 dimensions, `padding_idx=0`, random initialisation |
+| Convolutions | Three parallel `Conv1d` layers, widths 3, 5 and 7, 64 filters each, stride 1, "same" padding ((w − 1)/2 each side), ReLU |
+| Pooling | Global max over **valid positions only**, the first *n* positions for a text of *n* characters (*n* ≤ *L*). Padding never wins the max. An empty text gives an all-zero feature vector, so its prediction comes from the output bias (it is kept, as in section 3). |
+| Head | Concatenation (192 features) → dropout 0.5 → linear layer to the classes (2 or 7) |
+| Size | About 36k parameters for SIB-Fleurs, fewer for BanglaMUSE |
+
+### 10.2 Maximum input length
+
+- *L* is the 99th percentile of the strict-view lengths of the **inner-training** sentences of that fold,
+  rounded up to a multiple of 16, with a ceiling of 512.
+- Longer inputs keep their first *L* characters. Shorter ones are padded on the right.
+- The same *L* is used for gold and ASR text of that fold.
+- **Truncated ASR hypotheses** (for example repetition loops) are counted per system and scope and reported
+  in T8. The truncation applies to every system alike.
+
+### 10.3 Training
+
+| Item | Setting |
+| --- | --- |
+| Inner validation split | From the training folds only, never the test fold: 15 % of the training-fold sentence groups (`group_id`, or `neardup_group_id` in the near-duplicate run), chosen per label stratum. A group's label is the most frequent label among its sentences; ties go to the alphabetically first. Within each stratum, groups are ranked by `stable_hash("clipsarthi-m2-p3-cnn-val-v1", dataset, fold run, test fold, group)` and the first round(0.15 × stratum size) are taken. The split is the same for all three seeds. |
+| Loss | Cross-entropy, unweighted (the TF-IDF models are unweighted too) |
+| Optimiser | Adam, learning rate 1e-3, betas (0.9, 0.999), no weight decay, no gradient clipping |
+| Batch | 32 sentences, reshuffled every epoch by a generator seeded with the run seed |
+| Epochs | At most 30. After each epoch, macro-F1 on the inner-validation sentences. Early stopping with patience 5. The model kept is the best epoch's weights (ties go to the earlier epoch). It is not retrained on the validation part. |
+
+### 10.4 Seeds and the primary prediction
+
+- **Three fixed seeds: 11, 23 and 37.** Each seed sets Python, numpy and torch random state, the
+  initialisation, the dropout masks and the batch order.
+- **Primary prediction:** the softmax probabilities of the three seed models are averaged, then argmax
+  (ties go to the lower class index).
+- Per-seed predictions are saved. Per-seed gold macro-F1 is reported in T8 as a stability description,
+  not as a result.
+
+### 10.5 CPU, determinism, versions
+
+- **CPU only:** `torch.set_num_threads(4)`, `torch.set_num_interop_threads(1)` and
+  `torch.use_deterministic_algorithms(True)`. No data-loader workers.
+- **Reproducibility:** results are guaranteed only for the same versions and thread count.
+  - Before the full run, a unit test trains a tiny model twice and requires bit-identical weights.
+  - In the run, one (dataset, fold, seed) model is retrained at the end and its probabilities must equal
+    the first ones exactly, or the run stops.
+- **Recorded:** torch, numpy, scikit-learn and Python versions; the CPU model string; the thread count;
+  and for every model its *L*, vocabulary size, best epoch, inner-validation macro-F1 and training seconds.
+
+**Runtime budget (8 GB CPU laptop, under one hour in total):**
+
+- **Total:** 45 fold models (3 fold runs × 5 folds × 3 seeds), plus 6 app models (10.8).
+- **Stop rule:** after the first three trainings of each dataset, the run projects the total from measured
+  times. If the projection exceeds 60 minutes, it stops and reports. The architecture is not shrunk
+  without a further amendment.
+- **Memory:** peak memory is recorded.
+
+### 10.6 Gold sanity check (reported before any CNN drop is read)
+
+- **Comparison:** the CNN's gold macro-F1 against the majority-class baseline of the same training folds,
+  with the gold gate's rule and the P3 draws. It **passes** if the lower bound of its macro-F1 interval is
+  above the upper bound of the majority-class accuracy interval.
+- **Where it is decided:** on the primary scopes (BanglaMUSE published grouping, SIB-Fleurs full), per
+  dataset. The sensitivity scopes follow their dataset's verdict.
+- **Reported in T8:** CNN gold macro-F1 [95 %], majority accuracy [95 %], pass or fail, char TF-IDF gold
+  macro-F1 for reference, per-seed gold macro-F1, median best epoch, truncation counts, training time.
+- **If it fails for a dataset:** nothing is retuned. That dataset's CNN drops are still computed and written,
+  but they are labelled "gold sanity failed: drop not interpretable" and moved to exploratory. They enter no
+  reported table text, no ρ and no conclusion.
+- **No test-fold numbers are used for any choice.** The comparison with char TF-IDF is descriptive.
+
+### 10.7 Tables and figures that change
+
+| Output | Change |
+| --- | --- |
+| T1 `p3_t1_gold.csv` | CNN gold rows per scope. The gold-gate equality columns are n/a for the CNN; the char and word rows are unchanged. |
+| T2 `p3_t2_drop.csv` | Rows with `classifier = cnn` for every system and scope, with the same paired interval |
+| **T3b `p3_t3b_cnn_vs_char.csv` (new)** | drop(cnn) − drop(char) [95 %] per system and main scope. Positive means the CNN loses more. It is read as a difference only when the interval excludes zero. Same paired draws. |
+| T3 `p3_t3_char_vs_word.csv` | Unchanged |
+| T4 `p3_t4_entertainment.csv` | CNN condition rows with and without `entertainment`, plus `cnn_vs_char` rows with and without |
+| T5 `p3_t5_per_class.csv` | CNN per-class rows |
+| T6 `p3_t6_neardup.csv` | CNN rows |
+| T7 `p3_t7_wer_vs_drop.csv` | A `drop_cnn` column. In the final report, ρ for the CNN under the same rule as section 5 (four non-floor systems, whisper-base excluded), and only for a dataset whose CNN passed 10.6 |
+| **T8 `p3_t8_cnn_gold_sanity.csv` (new)** | Section 10.6 |
+| X1 `p3_x1_flip_by_wer.csv` | CNN rows (exploratory) |
+| `p3_predictions.csv` | `gold_cnn` and `<system>_cnn` columns (the averaged prediction) |
+| **`p3_cnn_seed_predictions.csv` (new)** | Per-seed predictions and averaged probabilities, gold and every system |
+| **`p3_cnn_training_log.csv` (new)** | One row per trained model: dataset, fold run, fold, seed, *L*, vocabulary size, inner-validation groups, best epoch, inner-validation macro-F1, seconds |
+| F1, F2 | A third marker for the CNN: categorical slot 3, aqua `#1baf7a`, square marker. The first three slots of the validated palette pass all-pairs. |
+| F3 | A third panel for the CNN |
+
+whisper-base stays the failure floor for the CNN too: its own row, outside every fit, ranking and average.
+Turbo keeps its limitation. Section 8's reported and exploratory split applies unchanged, plus the sanity
+rule of 10.6.
+
+### 10.8 App model (after P3; never part of any P3 number)
+
+- **When:** only after the CNN P3 outputs are written. The P3 numbers are the evaluation of this recipe; the
+  app models themselves have no held-out test.
+- **What:** for each dataset, one final model on **all** gold sentences of that dataset: 1,000 BanglaMUSE,
+  989 SIB-Fleurs, with `asr_dev` included. The settings are those of 10.1 to 10.5. The vocabulary and *L*
+  follow the same rules over all sentences.
+- **Epochs:** no validation split is held out. The model is trained for a fixed number of epochs: the median
+  best epoch of that dataset's 15 primary-fold models (5 folds × 3 seeds, BanglaMUSE published grouping
+  for BanglaMUSE).
+- **Seeds:** three seeds (11, 23, 37), with averaged probabilities at use time.
+- **Saved to** `models/experimental/cnn_banglamuse/` and `models/experimental/cnn_sib_fleurs_bn/`:
+  - `seed11.pt`, `seed23.pt`, `seed37.pt` (state dicts);
+  - `vocab.json`;
+  - `config.json`: architecture, *L*, labels, epochs, seeds, versions, the hashes of the training text,
+    the P3 commit, and `"status": "Experimental"`;
+  - `README.md`, which starts "**Experimental**", names the training data and its licence, and points to
+    the P3 report for its expected quality.
+- **No app code changes** in this amendment. Wiring the model into the app is a separate step for the owner
+  to approve.
+- **Git:** under the push rule's model-file ban, the `.pt` files are never committed or pushed. A
+  `.gitignore` line for `models/experimental/**/*.pt` is added when they are created. Only
+  `config.json`, `vocab.json` and `README.md` may be committed.
+
+**Open points for the owner**, not decided here:
+
+- **SIB-Fleurs licence:** the text is CC BY-SA 4.0. Whether a model trained on it carries share-alike terms
+  in the app is the owner's call. BanglaMUSE is CC BY 4.0.
+- **Where the `.pt` files live** for app use, given that they are not in git.
