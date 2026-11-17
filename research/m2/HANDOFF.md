@@ -21,7 +21,7 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | P2 50-clip pilot | Done (17 November), reviewed and approved by the owner the same day. 450 results, none missing or duplicated. `../outputs/m2/p2_pilot/` |
 | P2 decoding confirmation | **Done (17 November).** 319 `asr_dev` recordings x 8 model/config pairs, 2,552 of 2,552, none missing or duplicated. No choice reversed; turbo and BanglaASR became greedy by the interval rule. Section 6c |
 | **P2 full run, week 1** | **Done, scored and approved by the owner (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
-| P2 full run, week 2 | **Approved to run now (date changed 17 November, decision 18); deadline 22 November.** whisper-large-v3 beam5 as two gated kernels in sequence (BanglaMUSE, then SIB-Fleurs). Section 8 |
+| P2 full run, week 2 | **Approved to run now (date changed 17 November, decision 18); deadline 22 November.** whisper-large-v3 beam5 as two gated kernels in sequence. **`t5_lv3_banglamuse` finished and is verified (17 November 22:13 UTC): 3,752 records, none missing, duplicated or empty; environment unchanged; strict WER 68.9, CER 22.5, 4.44 h wall clock against 4.25 h estimated. `t5_lv3_sib` was gated (17.20 h remaining against 8.49 h needed) and started 22:16 UTC, cap 41,204 s.** Scoring waits for both. Section 8 |
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
@@ -439,6 +439,7 @@ Week 2 is approved to run **now** (the owner moved it forward from after 2026-11
 1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota`. The reset is 2026-11-21 00:00 UTC; the hours that count are the ones remaining when each kernel is gated.
 2. `python -m research.m2.fullrun_local quota-gate t5_lv3_banglamuse` (estimate 4.25 h; exit 1 means do not start), build, push with the printed `-t` cap (6.58 h), wait, download, verify. Then the same for
    `t5_lv3_sib` (estimate 7.49 h, cap 11.45 h). Check `kaggle quota` twice a minute apart after each run; never leave a session open. The decision file already says large-v3 beam5.
+   Status (UTC 17 November evening): step 2 is done for `t5_lv3_banglamuse` (quota moved 8.35 h to 12.80 h used (+4.45 h), against 4.44 h notebook wall clock; flat on two checks a minute apart); `t5_lv3_sib` is running.
 3. Both datasets must be complete before scoring: `fullrun_local score --run t5_lv3_banglamuse=<dir> --run t5_lv3_sib=<dir> --run ...` (add the week-1 runs to get one report), then the report has the
    BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown). Keep the notes on turbo and whisper-base from section 6c.
 4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
