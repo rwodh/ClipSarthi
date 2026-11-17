@@ -2,8 +2,8 @@
 
 Last updated 17 November 2026, at the end of **week 1 of the full P2 run**: decoding confirmed on
 `asr_dev`, whisper-base, whisper-large-v3-turbo, XLS-R and BanglaASR decoded on the whole reported test
-set and scored, then **approved by the owner**; week 2 (whisper-large-v3) is approved to run after the quota reset on
-2026-11-21 00:00 UTC. Before that: the
+set and scored, then **approved by the owner**; week 2 (whisper-large-v3) was approved to run after the quota reset on
+2026-11-21 00:00 UTC, and the owner then **moved the start to 17 November** (decision 18). Before that: the
 50-clip pilot (17 November) and normaliser v1.0.2 plus the gold gate (15 November). A new session
 starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 `../outputs/m2/p1/model_contamination.md`.
@@ -21,7 +21,7 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | P2 50-clip pilot | Done (17 November), reviewed and approved by the owner the same day. 450 results, none missing or duplicated. `../outputs/m2/p2_pilot/` |
 | P2 decoding confirmation | **Done (17 November).** 319 `asr_dev` recordings x 8 model/config pairs, 2,552 of 2,552, none missing or duplicated. No choice reversed; turbo and BanglaASR became greedy by the interval rule. Section 6c |
 | **P2 full run, week 1** | **Done, scored and approved by the owner (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
-| P2 full run, week 2 | **Approved, not started.** whisper-large-v3 beam5 as two gated kernels (BanglaMUSE, then SIB-Fleurs), only after the quota reset on 2026-11-21 00:00 UTC. Section 8 |
+| P2 full run, week 2 | **Approved to run now (date changed 17 November, decision 18); deadline 22 November.** whisper-large-v3 beam5 as two gated kernels in sequence (BanglaMUSE, then SIB-Fleurs). Section 8 |
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
@@ -157,7 +157,13 @@ Blockers: **none for the pilot (closed 17 November)**: token in place, username 
 17. **Week 2 approved** for after 2026-11-21 00:00 UTC: two gated kernels, `t5_lv3_banglamuse` then `t5_lv3_sib`, one at a time. The SIB-Fleurs estimate and cap were checked against the Kaggle
     session limit (section 6c).
 
-**Waiting for the owner:** nothing open for week 1. Week 2 results come back for review before P3 starts.
+18. **Date change (owner's, 17 November 2026, after the P3 week-1 approval):** week 2 starts **now**, not after the reset on 2026-11-21 00:00 UTC. Reason: the quota left
+    (21.65 h) is enough, since the two kernels are estimated at 11.74 h together. The deadline for the week-2 results is 22 November. Nothing else about week 2 changes: the same
+    two kernels, one at a time, each gated (remaining hours above its estimate plus 1 h), each verified exactly as in week 1. Week-2 outputs are not pushed until the owner approves.
+    Running now uses the current week's quota, so what remains after week 2 is lower when the quota resets; that is the owner's choice.
+19. P3 week 1 approved (17 November) and pushed (`5eac514`).
+
+**Waiting for the owner:** nothing open for week 1. Week 2 results come back for review; the P3 rows for whisper-large-v3 are added after that, under the same spec.
 
 Open decisions:
 
@@ -329,7 +335,7 @@ rule gave greedy, which scores about 100 % WER on the test set (below). A beam5 
 | `t5_lv3_sib` | 7.22 h | 7.24 h | 6.68 h (RTF 0.926) | 7.49 h | 11.11 h | 11.45 h |
 
 Both fit: the larger cap, 11.45 h, is 0.55 h under 12 h. If the SIB-Fleurs kernel runs more than 1.5 times slower than estimated it stops cleanly at the budget and is resumed through
-the state-dataset route; it does not hit the cap. Both estimates together are 11.74 h of the 30 h quota that returns at the reset. The quota gate runs before each push.
+the state-dataset route; it does not hit the cap. Both estimates together are 11.74 h; run now they come out of the 21.65 h left before the reset (decision 18). The quota gate runs before each push.
 
 **Integrity.** Every run: records equal expected, none missing, duplicated or unexpected, no `asr_dev` or excluded recording; verified inside the kernel and again locally from
 the manifest (`fullrun_local.verify_outputs`).
@@ -400,9 +406,9 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-Week 2 is approved to run **only after 2026-11-21 00:00 UTC**; before that, do not start a GPU kernel. Then, one kernel at a time:
+Week 2 is approved to run **now** (the owner moved it forward from after 2026-11-21 00:00 UTC on 17 November; deadline 22 November). One kernel at a time:
 
-1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota` (it should show a fresh 30 h and the next refresh date).
+1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota`. The reset is 2026-11-21 00:00 UTC; the hours that count are the ones remaining when each kernel is gated.
 2. `python -m research.m2.fullrun_local quota-gate t5_lv3_banglamuse` (estimate 4.25 h; exit 1 means do not start), build, push with the printed `-t` cap (6.58 h), wait, download, verify. Then the same for
    `t5_lv3_sib` (estimate 7.49 h, cap 11.45 h). Check `kaggle quota` twice a minute apart after each run; never leave a session open. The decision file already says large-v3 beam5.
 3. Both datasets must be complete before scoring: `fullrun_local score --run t5_lv3_banglamuse=<dir> --run t5_lv3_sib=<dir> --run ...` (add the week-1 runs to get one report), then the report has the
