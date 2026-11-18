@@ -301,3 +301,32 @@ Calibration (sections 9 to 12) is **not run until the regeneration is complete a
 recordings, none missing, none duplicated, none from `asr_dev` or the 8 excluded recordings, every record carrying the commit hash
 above. Any other state is a stop condition that is reported. The deterministic fold-model retrain and the frozen-CSV check
 (section 6) may run while the regeneration runs; they use no hypothesis of A7's own.
+
+### Note 2, 19 November 2026 (written before any calibration number exists)
+
+1. **Where the calibration analysis lives.** `research/m2/a7_calibrate.py` on `research/m2` (not `scripts/a7_calibrate.py` on the product
+   branch as section 15 listed), because it needs the research data and the P3 bootstrap. It imports the app's own
+   `nlp.bangla_classifier` **unchanged** from a git worktree of `product/m3-bangla-pathway` at commit
+   `559dd952e6813f70e89ed5aa31b40a2b252e2273`, which contains the hooks of sections 4 and 7 (per-seed logits, temperature before the softmax,
+   unrounded confidence, abstention decision, the download fix). The hash is checked at the start and recorded in every output.
+   The product branch later receives only `calibration.json` and the UI change.
+2. **Definitions the code implements (clarifications, not new methodology).**
+   - A prediction is **accepted** when its unrounded calibrated confidence is **at least** the threshold. Precision is the share of
+     accepted predictions whose label is correct; coverage is accepted divided by all recordings of the folds.
+   - A recording with an **empty transcript** (no text) has no confidence: it is not accepted, stays in every coverage denominator,
+     and is left out of the log-likelihood fit, ECE and the reliability bins (their number is reported).
+   - **Candidate thresholds** are the distinct unrounded confidence values of folds 0 to 2. The chosen threshold is the lowest one with
+     precision at least the target and at least 30 accepted predictions (section 11).
+   - **Intervals** are 95 % percentile intervals (2.5th and 97.5th percentiles) over 5,000 draws of whole sentence groups (`group_id`),
+     seed 20261118, the draws of `p3.draw_counts(n_groups, 5000, 20261118)` for the groups of the evaluated folds of that task. A draw
+     with no accepted prediction has no precision and is left out of that interval; the number of such draws is reported.
+     **"Reaches the target" uses the lower bound (2.5th percentile) of the precision interval** (section 11).
+   - **ECE** uses 10 equal-width bins of the top-label confidence over [1/C, 1], each bin weighted by its recording count; the mean
+     negative log-likelihood clips the true-label probability at 1e-12.
+   - The **temperature** grid is 1,001 values evenly spaced in log between 0.1 and 10; the minimum mean negative log-likelihood on
+     folds 0 to 2 wins, ties (within 1e-12) go to the value closest to 1.
+   - **Inputs scored** per task: the app-style hypothesis (primary), and for reference with the same temperature and threshold the
+     gold transcript and P2's XLS-R hypothesis, each as a single text.
+   - **Shown equals evaluated.** After the numbers are computed, 200 recordings per task are also scored through the app's
+     `classify()`; every label must be identical and `confidence_raw` equal to the evaluated value within 1e-9, or A7 stops.
+3. The Common Voice transfer diagnostic (section 13) stays optional (note 1) and is not part of this script's core run.
