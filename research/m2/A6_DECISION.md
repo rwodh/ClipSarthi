@@ -6,6 +6,8 @@ owner set the candidates, the must-pass criteria, the test set and the ranking r
 definitions that can be checked. Nothing in sections 1 to 6 is changed after a measurement exists. A change would be a
 dated amendment at the end of this file, written before the affected measurement.
 
+**Amendment 1 (section 8, 18 November 2026, not post-hoc): criterion 3 may also pass from one fixed FFmpeg `silencedetect` segmentation.**
+
 No app code is changed by A6. No model file and no audio is added to git.
 
 ## 0. What is already known when this is written (so it cannot be hidden later)
@@ -148,5 +150,59 @@ CPU decoding can differ.
 ## 7. Outputs
 
 `research/outputs/m2/a6/`: `A6_RESULTS.md` (the table, the decision and the limitation), `a6_results.json`, `a6_results.csv`
-(one row per candidate and recording), and the 22 SRT files written from the 11 files for each candidate (`srt/`).
-No audio, no model, no parquet.
+(one row per candidate and recording), and the SRT files written from the 11 files for each candidate and each timestamp
+source (`srt/`). No audio, no model, no parquet.
+
+## 8. Amendment 1 (owner's, 18 November 2026): criterion 3 may pass from a second timestamp source
+
+**Dated 18 November 2026. Not post-hoc.** The model-timestamp measurement of section 3 (the pipeline with
+`return_timestamps`) had been started before this amendment was requested. When this amendment was written, no
+timestamp result and no other measurement result of any kind had been read: the worker outputs and the run log were not
+opened. The run's own automatic analysis step still holds the unamended criterion 3 and writes preliminary result files
+(`A6_RESULTS.md`, `a6_results.json`); those are not read before the amended analysis and are overwritten by it. The
+amended analysis is written after this commit.
+
+**What changes.** Criterion 3 (section 4) is replaced by: *timestamps pass if usable SRT segments come either from the
+model's own timestamp output (source `model`, the checks of section 4, criterion 3) or from one fixed external
+segmentation step applied identically to both candidates (source `silencedetect`, below).* This replaces the sentence
+"nothing is added to rescue it in A6 (no forced aligner, no voice-activity segmenter)": FFmpeg `silencedetect` is the one
+permitted external step; nothing else is.
+
+### 8.1 The external step (fixed; FFmpeg is already a dependency of the app, `ffmpeg-python`)
+
+1. **Silence detection.** `ffmpeg -nostdin -i <file>.wav -af silencedetect=noise=-35dB:d=0.5 -f null -` on the 16 kHz mono
+   file (the test array written as 16-bit PCM WAV). **Noise threshold −35 dB, minimum silence duration 0.5 s.** The
+   `silence_start` and `silence_end` lines of its log are read; a silence still open at the end of the file ends at the
+   audio length.
+2. **Speech intervals** are what lies between the silences, within [0, audio length]. A file with no silence found is
+   one interval; a file that is all silence has no interval and fails.
+3. **Merge (every segment at least 1 s).** While an interval shorter than 1.0 s exists and there is more than one interval:
+   take the shortest such interval (the earliest on a tie) and join it to its neighbour across the smaller gap (the
+   previous one on a tie). The joined interval runs from the earlier start to the later end, silence between them included.
+4. **Split (every segment at most 15 s).** An interval longer than 15.0 s is cut into *n* = ceil(length / 15) equal parts.
+5. **Result:** disjoint segments, each between 1.0 and 15.0 s (checked, within 1 µs), in time order. They are the SRT cues' times.
+6. **Text.** Each segment's samples are transcribed on their own by the candidate, with the same model, precision, threads,
+   language and task as in section 3, greedy, **without** timestamps (BanglaASR: `return_timestamps=False`; XLS-R: plain CTC
+   decoding). A segment whose text is empty is not a cue (the number of such segments is reported). The transcript of a file
+   is the cue texts joined with single spaces.
+
+### 8.2 Checks for source `silencedetect` (all must hold, for each of the 11 files)
+
+At least one cue; cues disjoint and in order, each 1.0 to 15.0 s long; every `end` ≤ audio length + 1.0 s; every cue text
+non-empty; an SRT file written from the cues is read back by the strict parser and gives the same cues to the millisecond.
+Described, not pass/fail: cue count, median and maximum cue length, empty segments, and on the long file how many of the 5 known
+recording boundaries have a cue edge within 1.0 s.
+
+### 8.3 Which source and which run decide
+
+- **Both pipelines are run for both candidates**, on the same files, in fresh processes, offline, in the same order, so that
+  nothing differs between the candidates. The silencedetect run adds the FFmpeg time (the step itself) to its seconds, and its peak RAM is the
+  worker process's (FFmpeg is a separate short process, not included; this is stated, not hidden).
+- **Source recorded per candidate:** `model` if the model-timestamp checks pass on all 11 files; otherwise `silencedetect` if
+  its checks pass on all 11; otherwise `none`, and criterion 3 fails. When both pass, the source is `model` (the model's own
+  timing is preferred).
+- **Criteria 1, 2 and 5 are judged on the run of the source that passed criterion 3**, because that is the pipeline the app would
+  run: the model-timestamp run for `model`, the silencedetect run for `silencedetect`. Both runs are reported in full.
+- Ranking (section 5), the test set, the thresholds of criteria 1, 2, 4 and 5 and the limitation (section 6) are unchanged. The
+  limitation gains one sentence: the silence-based segmentation was tried only on read speech with clean silences; speech over
+  music or noise, where `silencedetect` at −35 dB finds no pauses, is not covered, and cutting at fixed 15 s parts can cut a word.
