@@ -1,0 +1,26 @@
+{
+ "app_commit": "262da2331640d3c96be5fae3de761b8a62299387",
+ "script": "research/m2/a7_regenerate.py",
+ "python": "3.12.13",
+ "torch": "2.12.1+cpu",
+ "torch_threads": 6,
+ "platform": "Windows-11-10.0.26300-SP0",
+ "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "offline": {
+  "UV_OFFLINE": "1",
+  "HF_HUB_OFFLINE": "1",
+  "TRANSFORMERS_OFFLINE": "1",
+  "HF_DATASETS_OFFLINE": "1"
+ },
+ "asr_model": {
+  "repo": "arijitx/wav2vec2-xls-r-300m-bengali",
+  "revision": "45ed7c704f276acb9ed6ef234b66e67a1a2cb864"
+ },
+ "banglamuse_archive_sha256": "8d7ed63385ad1458f45078d10c1145e9a78221d92b98728a198123764477fee6",
+ "sib_fleurs": {
+  "repo": "WueNLP/sib-fleurs",
+  "revision": "cca3194c3b179faec8b67a05d1a8d4ab47390e7a"
+ },
+ "started_utc": "2026-11-18T18:53:19Z",
+ "recordings_expected": 5756
+}

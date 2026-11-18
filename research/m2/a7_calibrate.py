@@ -478,6 +478,32 @@ def _py(o):
     raise TypeError(type(o))
 
 
+def descriptive(hyps: dict, manifest_rows: list[dict], results: dict) -> dict:
+    """Context numbers for the report (descriptive, not criteria): what abstention buys, the app-style word error rate against P2, what the
+    app's Auto language detection would have done, and how the audio was cut."""
+    from research.m2 import m2_common as mc
+
+    ref = {r["recording_id"]: r for r in manifest_rows}
+    out = {"no_abstention": {}, "wer_strict": {}, "auto_detection": {}, "segments": {}, "app_step_seconds": {}}
+    for t, r in results.items():
+        last = r["curves"]["calibrated"][-1]                          # the lowest threshold: every recording with text
+        out["no_abstention"][t] = {"precision": last["precision"], "coverage": last["coverage"], "accepted": last["accepted"]}
+    p2_wer = {p3.BM: 0.276, p3.SIB: 0.543}
+    for ds in (p3.BM, p3.SIB):
+        rs = [r for r in hyps.values() if r["dataset"] == ds]
+        w = mc.pooled_error_rates([ref[r["recording_id"]]["reference"] for r in rs], [r.get("transcript") or "" for r in rs], "strict")
+        out["wer_strict"][ds] = {"app_style": w["wer"], "p2_whole_clip_gpu": p2_wer[ds], "recordings": len(rs)}
+        det = [r for r in rs if r.get("detected_language")]
+        langs = collections.Counter(r["detected_language"] for r in det)
+        out["auto_detection"][ds] = {"recordings": len(det), "detected_bangla": langs.get("bn", 0), "share_bangla": langs.get("bn", 0) / len(det),
+                                     "other_languages": {k: v for k, v in langs.most_common(6) if k != "bn"},
+                                     "median_probability": float(np.median([r["detected_probability"] for r in det]))}
+        segs = collections.Counter(min(r.get("n_segments", 0), 5) for r in rs)
+        out["segments"][ds] = {("5 or more" if k == 5 else str(k)): v for k, v in sorted(segs.items())}
+        out["app_step_seconds"][ds] = {"median": float(np.median([r["seconds"] for r in rs if "seconds" in r])), "total_hours": sum(r["seconds"] for r in rs if "seconds" in r) / 3600}
+    return out
+
+
 def write_outputs(results: dict, out: Path, meta: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "a7_results.json").write_text(json.dumps({"meta": meta, "tasks": results}, indent=1, ensure_ascii=False, default=_py) + "\n", encoding="utf-8", newline="\n")
@@ -585,6 +611,22 @@ def render_report(results: dict, meta: dict) -> str:
         s = r["shown_equals_evaluated"]
         L += ["", f"**Shown equals evaluated:** {s['checked']} recordings scored through the app's `classify()`: identical labels and `confidence_raw` within {s['max_abs_difference']:.2e}: **{'yes' if s['identical'] else 'NO'}**.", "",
               f"![{t}](a7_{t}_reliability_and_coverage.png)", ""]
+    d = meta["descriptive"]
+    L += ["## Context (descriptive, not criteria)", "",
+          "**What abstention buys** (calibrated, folds 3 and 4): " + "; ".join(
+              f"{t}: precision {d['no_abstention'][t]['precision']:.3f} with no abstention (all {d['no_abstention'][t]['accepted']} recordings with text) against "
+              f"{results[t]['variants']['calibrated']['evaluation']['precision']:.3f} at the threshold, which answers {results[t]['variants']['calibrated']['evaluation']['coverage']:.1%} of recordings"
+              for t in results) + ".", "",
+          "**App-style transcripts against P2** (strict word error rate, all reported recordings): " + "; ".join(
+              f"{ds} {w['app_style'] * 100:.1f} % against {w['p2_whole_clip_gpu'] * 100:.1f} % (whole clip, GPU)" for ds, w in d["wer_strict"].items()) + ".", "",
+          "**What Auto language detection would have done** (Whisper `base`, the app's `detect_language`, on the MP3 the app makes): " + "; ".join(
+              f"{ds}: {a['detected_bangla']} of {a['recordings']} recordings ({a['share_bangla']:.1%}) detected as Bangla, median probability of the detected language {a['median_probability']:.2f}, "
+              f"most common other detections {a['other_languages']}" for ds, a in d["auto_detection"].items()) + ". "
+          "The rest would not reach the Bangla pathway unless the user chooses Bangla.", "",
+          "**Segments per recording:** " + "; ".join(f"{ds} {v}" for ds, v in d["segments"].items()) + ". "
+          "The two recordings with zero segments are the two very quiet clips of note 3.", "",
+          "**App step time per recording** (feature step plus decoding, one recording at a time): " + "; ".join(
+              f"{ds} median {a['median']:.2f} s, total {a['total_hours']:.1f} h" for ds, a in d["app_step_seconds"].items()) + ".", ""]
     L += ["## What this does and does not show", "",
           "- The verdicts are for the **P3 cross-validation models** scoring **read speech** decoded by the app's pipeline. They say nothing about the app's final models "
           "(trained on all sentences, with no held-out data) or about real video.",
@@ -634,6 +676,7 @@ def main(argv=None) -> int:
         meta = {"spec": "research/m2/A7_CALIBRATION.md (notes 1 and 2)", "research_commit": research_head, "product_commit": product_head, "hypotheses_app_commit": rg.APP_COMMIT,
                 "hypotheses_sha256": hashlib.sha256(Path(args.hypotheses).read_bytes()).hexdigest(), "fold_models_manifest_sha256": hashlib.sha256((OUT_DIR / "fold_models_manifest.json").read_bytes()).hexdigest(),
                 "gate": gate, "seed": SEED, "n_boot": N_BOOT, "python": platform.python_version(), "numpy": np.__version__, "torch": torch.__version__, "seconds": round(time.time() - t0)}
+        meta["descriptive"] = descriptive(hyps, manifest_rows, results)
         write_outputs(results, out_dir, meta)
         (out_dir / "A7_REPORT.md").write_text(render_report(results, meta), encoding="utf-8", newline="\n")
         print(f"A7a results written to {out_dir} in {meta['seconds']} s")

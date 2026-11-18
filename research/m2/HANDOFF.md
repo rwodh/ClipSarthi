@@ -27,6 +27,7 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
 | **P3, final, all five systems** | **Done, CPU (18 November): char, word and CNN, whisper-large-v3 added and rho computed; 527 s.** `python -m research.m2.p3 --systems all`. The week-1 numbers are unchanged (section 6e). Outputs `../outputs/m2/p3/` (`P3_REPORT.md`, final). **Waiting for the owner's review.** The exploratory X2 run (amendment 3) is in `../outputs/m2/p3/x2_cap60/`, not part of the report |
 | **A6, ASR model for the app** | **Measured (18 November); waiting for the owner's review; not pushed.** Criteria fixed before measuring (`A6_DECISION.md`, `ded1c62`) and amended once, before any result was read, so that criterion 3 may pass from the model's timestamps or from one fixed FFmpeg `silencedetect` step (section 8 of that file, `c9333d3`). **Outcome: XLS-R 300m Bengali passes all five criteria (timestamp source: the model's own CTC word offsets); BanglaASR fails criterion 2 (real-time factor 2.2 and 2.7 on CPU) and so criterion 5.** Section 6f. No app code changed |
+| **A7a, confidence and abstention for the Bangla CNNs** | **Results exist (19 November); waiting for the owner's review; not pushed.** `A7_CALIBRATION.md` (frozen before any result; notes 1 to 3). App-style XLS-R hypotheses regenerated for 5,756 of 5,756 recordings with the app at `262da23`; the P3 fold models were retrained and reproduce every frozen P3 row (34,536 of 34,536). **Both tasks: target not confirmed.** Sentiment precision 0.904 [0.876, 0.930] at 93.8 % coverage (target 0.90); topic 0.759 [0.690, 0.825] at 31.9 % coverage (target 0.70). Thresholds validated for the P3 fold models only; transfer to the app models unvalidated; real video unmeasured. Section 6g. UI, `calibration.json` and A7b (segmentation) not started |
 | **Experimental CNN app models** | **Trained (18 November), not wired into the app.** `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `cnn_sib_fleurs_bn/` (CC BY-SA 4.0): three seeds each, each `.pt` about 140 kB, README labelled Experimental. `python -m research.m2.p3_app` |
 
 Scope: topic classification (SIB-Fleurs) and sentiment (BanglaMUSE) on
@@ -100,7 +101,8 @@ slightly higher than a count of real numbers.
 | `99db8c9` | 18 November: `p3_x2.py`, its tests, `x2_cap60/` outputs (local only) |
 | `e9632b9` | 18 November: week-2 SIB-Fleurs output, week-2 and full scoring, final P3 on all five systems (**pushed**) |
 | `ded1c62`, `c9333d3` | 18 November: A6 criteria fixed before measuring; A6 amendment 1 (local only) |
-| see `git log` | 18 November: A6 code, tests, measurements and results, handoff (local only, **not pushed**) |
+| `f7355fd` | 18 November: A6 measured (**pushed**) |
+| see `git log` | 19 November: A7 spec and notes 1 to 3, `a7_regenerate.py`, `a7_export.py`, `a7_calibrate.py`, tests, A7a outputs, handoff (local only, **not pushed**); product `559dd95` local on `product/m3-bangla-pathway` |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -475,6 +477,47 @@ so the app should not hand XLS-R a long file as one chunked input without checki
 **Limitation:** read speech only; **no spontaneous or code-mixed speech was tested**; no video audio with music or noise; 11 files on one machine; timestamp accuracy was not measured, only structural validity; silence-based cutting was tried only on clean read speech.
 The one-time fetch (pinned model snapshots, about 2.3 GB, and the four SIB-Fleurs shards needed, about 1.6 GB) went to the Hugging Face cache outside the repository; the decoded test audio is in the git-ignored `scratch/a6_audio/`. No model, audio or parquet is in git.
 
+## 6g. A7a: confidence, abstention and thresholds (19 November 2026)
+
+**What the shown confidence was** (`nlp/bangla_classifier.py`): the softmax of each of the 3 seed networks per text piece, averaged as probabilities, then the character-length-weighted mean over all pieces
+of all segments, the maximum times 100, rounded to 0.1. Nothing calibrated it; no logits existed anywhere. The product commit `559dd95` (local, **not pushed**) keeps the per-seed logits, applies a
+temperature before the softmax, returns the unrounded confidence and an abstention decision (accept when confidence is at least the threshold), reads an optional `calibration.json`, and sets
+`DISABLE_SAFETENSORS_CONVERSION=true` before the XLS-R load (the cause of the unused 1.26 GB download: transformers' `Thread-auto_conversion`; validated online, control 1 call, with the fix 0 calls and nothing new in
+the cache; the cache snapshot is still there).
+
+**Method** (`A7_CALIBRATION.md`, frozen before any result; notes 1 to 3). Code: `a7_regenerate.py`, `a7_export.py`, `a7_calibrate.py` (research branch, tests `test_a7*.py`); outputs `../outputs/m2/a7/`.
+Regeneration: the app at `262da2331640` in a separate worktree, offline, every recording's original bytes through `extract_audio` and `transcribe_audio(language="bn")` (15,025 s). Fold models: the P3
+primary-fold CNNs retrained deterministically (frozen-CSV check: 22,512 of 22,512 BanglaMUSE and 12,024 of 12,024 SIB-Fleurs rows identical). Folds 0 to 2 select the temperature and threshold; folds 3 and 4
+evaluate with the threshold fixed; sentiment and topic are fully separate; intervals are 95 % percentile intervals over 5,000 draws of whole sentence groups (seed 20261118). The number the app shows equals
+the evaluated number exactly (200 recordings per task through the app's `classify()`, difference 0.0).
+
+| | Sentiment (BanglaMUSE, 2 classes) | Topic (SIB-Fleurs, 7 classes) |
+| --- | --- | --- |
+| Target precision (owner's product requirement) | 0.90 | 0.70 |
+| Temperature fitted on folds 0-2 | 0.631 (the 3-seed average is under-confident) | 0.409 |
+| Threshold from folds 0-2 (lowest reaching the target, at least 30 accepted) | 0.585 | 0.487 |
+| Folds 3-4: precision of accepted [95 %] | 0.904 [0.876, 0.930] | 0.759 [0.690, 0.825] |
+| Folds 3-4: coverage [95 %] | 0.938 [0.920, 0.955] | 0.319 [0.278, 0.363] |
+| **Verdict** (lower bound must reach the target) | **target not confirmed** | **target not confirmed** |
+| ECE before / after scaling | 0.075 / 0.023 | 0.234 / 0.066 |
+| Precision with no abstention | 0.880 | 0.510 |
+
+Reading: **sentiment**: the model is about as accurate as the target already (0.880 with no abstention), so abstention buys little (+2.4 points for dropping 6 %); the lower bound just misses. **Topic**: abstention
+helps a lot (0.510 to 0.759) but answers only 32 % of recordings, mostly science/technology (121 accepted, precision 0.653) and travel (79, 0.823); entertainment, geography and health are almost never accepted.
+**Synthetic multi-sentence documents** (descriptive, folds 3 and 4, not real-video evidence): averaging over pieces does not accumulate confidence. Sentiment same-label documents keep a median confidence of
+0.83 to 0.85 and mixed-label documents fall to about 0.6 (coverage 71 % to 52 %); topic confidence stays near 0.32 to 0.34 for k of 3 or more, so the single-recording threshold lets through only 11 % to 14 % of
+same-label documents and 0 % to 10 % of mixed ones: on real multi-sentence videos topic would mostly say "Not sure".
+
+**Findings outside the calibration question.** (1) *Auto language detection misroutes much more than the 1 in 11 first seen*: Whisper `base` (on the app's MP3) detected Bangla in only 81.3 % of BanglaMUSE and 88.7 % of
+SIB-Fleurs recordings (others: Hindi, Romanian, Korean, English, Greek, Turkish); the language choice (Bangla) fixes it. (2) *The segmenter fails on very quiet audio*: two BanglaMUSE clips (RMS -50.2 and -47.9 dBFS;
+median -24.0, 5th percentile -37.0) are almost entirely under the fixed -35 dB threshold, leaving a speech interval of 4 samples (XLS-R raises "Kernel size can't be greater than actual input size", a confirmed,
+deterministic app error) or 402 samples (empty transcript). Reported, not fixed (note 3); evidence for A7b and for a product guard. (3) The app-style transcripts score a strict WER of 29.9 % (BanglaMUSE) and 52.7 %
+(SIB-Fleurs) against 27.6 % and 54.3 % for P2's whole-clip decoding.
+
+**Limits (fixed wording).** Thresholds are validated only for the P3 cross-validation models; their transfer to the app's final models (trained on all sentences, no held-out data) is unvalidated. Reliability on
+real video (spontaneous, noisy or code-mixed speech) is unmeasured: every labelled recording is read speech. Thirty accepted predictions was only a safeguard; read the intervals. The optional Common Voice transfer
+diagnostic (section 13) was not run. Not done and waiting for the owner: `calibration.json` and the UI (plain sentence, "Not sure", topic in an Experimental section, details collapsed), A7b, cache cleanup, any push.
+
 ## 7. P3 requirements (owner's, 15 November 2026)
 
 P3 compares downstream classifiers on reference transcripts versus ASR transcripts.
@@ -506,7 +549,7 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-Week 2 is done and P3 is final for the owner's review (section 6e). A6 is measured and waiting for the owner's review (section 6f). Nothing is pushed since `5eac514`: the local commits after it hold amendment 2, the CNN, the experimental app models, amendment 3 with its exploratory run,
+Week 2 is done and P3 is final for the owner's review (section 6e). A6 is approved and pushed (section 6f). A7a results are waiting for the owner's review (section 6g); nothing of A7 is pushed. Nothing is pushed since `5eac514`: the local commits after it hold amendment 2, the CNN, the experimental app models, amendment 3 with its exploratory run,
 the week-2 outputs and the final P3. **Wait for the owner's review. Do not push before it.** After approval: the safety scan (section 9), then a plain `git push` of `research/m2`.
 
 Open items for the owner: week-2 and final-P3 review; whether the experimental CNN app models should ever be wired into the app (a separate step); the custom-dataset track and normaliser v1.1.0 (not started).
