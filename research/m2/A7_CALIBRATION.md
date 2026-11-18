@@ -330,3 +330,29 @@ above. Any other state is a stop condition that is reported. The deterministic f
    - **Shown equals evaluated.** After the numbers are computed, 200 recordings per task are also scored through the app's
      `classify()`; every label must be identical and `confidence_raw` equal to the evaluated value within 1e-9, or A7 stops.
 3. The Common Voice transfer diagnostic (section 13) stays optional (note 1) and is not part of this script's core run.
+
+### Note 3, 19 November 2026 (the regeneration has finished; written before any calibration number exists)
+
+**Facts.** The regeneration finished in 15,025 s: 5,756 of 5,756 records, none missing, duplicated or unexpected, one commit hash
+(`262da2331640d3c96be5fae3de761b8a62299387`) on every record. Two recordings gave no text. `muse_0792_m2` (3.2 s) has a recorded **app error**
+(`RuntimeError: transcription failed: ... Kernel size can't be greater than actual input size`). `muse_0778_m2` (3.0 s) has an **empty
+transcript**. A read-only reproduction with the app's own segmenter shows why: both clips are very quiet (RMS −50.2 and −47.9 dBFS after the
+app's MP3 step; for 200 other BanglaMUSE recordings the median is −24.0 and the 5th percentile −37.0), so `silencedetect` at −35 dB marks
+almost all of each clip as silence and leaves one speech interval of **4 samples** (`muse_0792_m2`: a segment shorter than XLS-R's
+minimum input, which its convolutions reject) and **402 samples** (`muse_0778_m2`: decoded to nothing). The merge rule cannot enlarge a
+single interval, so a sliver survives as the only segment.
+
+**Decisions.**
+
+1. An app error is **kept as recorded**: A7 measures the app at that commit, and the app is not changed. It is handled exactly like an
+   empty transcript: not accepted, kept in every coverage denominator, left out of the temperature fit, the log-likelihood, ECE and the
+   reliability bins. Their number and IDs are reported.
+2. An error record is accepted by the gate **only if one retry of that recording with the same code and settings gives the same error**
+   (a deterministic app failure, not an interruption). The retry and its result are stored in
+   `research/outputs/m2/a7/app_hypotheses_confirmed_errors.json`.
+3. The gate of note 1 is amended accordingly: 5,756 of 5,756, none missing, duplicated or unexpected, one commit hash on every record, and every
+   error record confirmed by a retry. Any unconfirmed error is a stop condition.
+4. The segmentation defect is **reported, not fixed**: a speech interval shorter than the model's minimum input crashes the decoder, and a
+   fixed −35 dB threshold reduces very quiet audio to a sliver or to nothing. Changing the segmentation is outside A7a (owner's instruction). It is
+   evidence for A7b (a loudness-relative threshold and a minimum segment length are candidates) and for the product (a guard against segments
+   shorter than the model can take).
