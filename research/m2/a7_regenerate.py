@@ -31,6 +31,7 @@ APP_COMMIT = "262da2331640d3c96be5fae3de761b8a62299387"
 OUT_DIR = ROOT / "research" / "outputs" / "m2" / "a7"
 OUT = OUT_DIR / "app_hypotheses_xlsr.jsonl"
 META = OUT_DIR / "app_hypotheses_meta.json"
+CONFIRMED = OUT_DIR / "app_hypotheses_confirmed_errors.json"      # note 3: an error record counts only if a retry reproduced it
 BM_ZIP = ROOT / "research" / "data" / "m2" / "raw" / "banglamuse" / "Multimodal_Dataset.zip"
 BM_ZIP_SHA256 = "8d7ed63385ad1458f45078d10c1145e9a78221d92b98728a198123764477fee6"
 SIB_REPO, SIB_REVISION = "WueNLP/sib-fleurs", "cca3194c3b179faec8b67a05d1a8d4ab47390e7a"
@@ -82,21 +83,42 @@ def read_records(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def verify(path: Path = OUT, reported: list[dict] | None = None) -> dict:
-    """The gate before calibration: 5,756 of 5,756, none missing, duplicated or unexpected, no error, one commit hash on every record."""
+def confirm_errors(path: Path, retry_path: Path, out: Path = CONFIRMED) -> dict:
+    """Note 3: every error record of ``path`` must be reproduced, with the same error text, by the retry in ``retry_path``. Writes ``out``."""
+    retries = {r["recording_id"]: r for r in read_records(retry_path)}
+    confirmed, unconfirmed = {}, []
+    for r in read_records(path):
+        if r.get("error") is None:
+            continue
+        again = retries.get(r["recording_id"])
+        if again is not None and again.get("error") == r["error"] and again.get("app_commit") == r.get("app_commit"):
+            confirmed[r["recording_id"]] = {"error": r["error"], "retry_error": again["error"], "app_commit": r["app_commit"], "audio_seconds": r["audio_seconds"]}
+        else:
+            unconfirmed.append(r["recording_id"])
+    if unconfirmed:
+        raise Stop(f"errors not reproduced by the retry: {unconfirmed}")
+    out.write_text(json.dumps(confirmed, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    return confirmed
+
+
+def verify(path: Path = OUT, reported: list[dict] | None = None, confirmed_path: Path = CONFIRMED) -> dict:
+    """The gate before calibration (notes 1 and 3): 5,756 of 5,756, none missing, duplicated or unexpected, one commit hash on every
+    record, and every error record confirmed by a retry (the same error text)."""
     if reported is None:
         reported = p3.load_inputs()["reported"]
+    confirmed = json.loads(confirmed_path.read_text(encoding="utf-8")) if confirmed_path.exists() else {}
     want = {r["recording_id"] for r in reported}
     recs = read_records(path) if path.exists() else []
     counts = collections.Counter(r["recording_id"] for r in recs)
     ids = set(counts)
     out = {"records": len(recs), "expected": len(want), "missing": len(want - ids), "unexpected": len(ids - want),
            "duplicates": sum(1 for c in counts.values() if c > 1), "with_error": sum(1 for r in recs if r.get("error") is not None),
+           "unconfirmed_errors": sum(1 for r in recs if r.get("error") is not None and confirmed.get(r["recording_id"], {}).get("error") != r["error"]),
            "commits": sorted({r.get("app_commit") for r in recs}),
            "wrong_schema": sum(1 for r in recs if r.get("schema") != SCHEMA),
            "empty_transcripts": sum(1 for r in recs if r.get("empty"))}
     out["ok"] = (out["records"] == out["expected"] == len(ids) and not out["missing"] and not out["unexpected"] and not out["duplicates"]
-                 and not out["with_error"] and not out["wrong_schema"] and out["commits"] == [APP_COMMIT])
+                 and not out["unconfirmed_errors"] and not out["wrong_schema"] and out["commits"] == [APP_COMMIT])
     return out
 
 
@@ -209,11 +231,15 @@ def transcribe_one(extract, transcriber, whisper, work: Path, row: dict, data: b
     return rec
 
 
-def run(app_root: Path, out: Path, limit: int | None, work: Path) -> dict:
+def run(app_root: Path, out: Path, limit: int | None, work: Path, only: list[str] | None = None) -> dict:
     t_start = time.time()
     commit = check_app_root(app_root)
     inputs = p3.load_inputs()
     reported = inputs["reported"]
+    if only:                                                        # a retry of named recordings (note 3), written to another file
+        reported = [r for r in reported if r["recording_id"] in set(only)]
+        if len(reported) != len(set(only)):
+            raise Stop(f"unknown recording IDs in --only: {sorted(set(only) - {r['recording_id'] for r in reported})}")
     if limit:                                                       # a small smoke run: the first recordings of each dataset
         reported = [r for r in reported if r["dataset"] == p3.BM][: limit // 2] + [r for r in reported if r["dataset"] == p3.SIB][: limit - limit // 2]
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +258,7 @@ def run(app_root: Path, out: Path, limit: int | None, work: Path) -> dict:
             "asr_model": {"repo": config.BANGLA_ASR_REPO, "revision": config.BANGLA_ASR_REVISION}, "banglamuse_archive_sha256": BM_ZIP_SHA256,
             "sib_fleurs": {"repo": SIB_REPO, "revision": SIB_REVISION}, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t_start)),
             "recordings_expected": len(reported)}
-    if not limit:
+    if not limit and not only:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         META.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
 
@@ -265,14 +291,19 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--work", default=str(ROOT / "scratch" / "a7_work"))
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--only", nargs="+", help="retry only these recording IDs (use a separate --out file)")
+    ap.add_argument("--confirm-errors", metavar="RETRY_FILE", help="write the confirmed-errors file from a retry run (note 3)")
     args = ap.parse_args(argv)
     try:
+        if args.confirm_errors:
+            print(json.dumps(confirm_errors(Path(args.out), Path(args.confirm_errors)), indent=1, ensure_ascii=False))
+            return 0
         if args.verify:
             v = verify(Path(args.out))
             print(json.dumps(v, indent=1))
             return 0 if v["ok"] else 2
         # every path is made absolute now: the run changes into the app worktree
-        print(json.dumps(run(Path(args.app_root).resolve(), Path(args.out).resolve(), args.limit, Path(args.work).resolve())))
+        print(json.dumps(run(Path(args.app_root).resolve(), Path(args.out).resolve(), args.limit, Path(args.work).resolve(), args.only)))
     except Stop as e:
         print(f"STOP (A7_CALIBRATION.md): {e}")
         return 2

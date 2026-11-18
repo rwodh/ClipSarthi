@@ -324,7 +324,7 @@ def analyse_task(task: str, spec: dict, bc, models: dict, manifest_rows: list[di
     y = np.array([idx_of[r["label"]] for r in recs])
     folds = np.array([r["fold"] for r in recs])
     sel_mask, eval_mask = np.isin(folds, SELECTION_FOLDS), np.isin(folds, EVAL_FOLDS)
-    inputs = {"app": {r["recording_id"]: [s["text"] for s in hyps[r["recording_id"]]["asr_segments"]] for r in recs},
+    inputs = {"app": {r["recording_id"]: [s["text"] for s in (hyps[r["recording_id"]].get("asr_segments") or [])] for r in recs},
               "gold": {r["recording_id"]: [r["reference"]] for r in recs},
               "p2": {r["recording_id"]: [p2[r["recording_id"]]] for r in recs}}
     data = {name: TaskData(bc, models, recs, texts) for name, texts in inputs.items()}
@@ -347,7 +347,10 @@ def analyse_task(task: str, spec: dict, bc, models: dict, manifest_rows: list[di
         draws_cache[key] = p3.draw_counts(n_groups, N_BOOT, SEED)
     counts = draws_cache[key]
 
-    result = {"task": task, "dataset": spec["dataset"], "labels": labels, "target": spec["target"], "recordings": len(recs),
+    no_text = [{"recording_id": r["recording_id"], "fold": r["fold"],
+                "reason": "app error" if hyps[r["recording_id"]].get("error") else "empty transcript" if hyps[r["recording_id"]].get("empty") else "no text after normalisation"}
+               for i, r in enumerate(recs) if not data["app"].rec_len[i].size]
+    result = {"task": task, "dataset": spec["dataset"], "labels": labels, "target": spec["target"], "recordings": len(recs), "app_input_without_text": no_text,
               "selection_recordings": int(sel_mask.sum()), "evaluation_recordings": int(eval_mask.sum()),
               "temperature_fit": fit, "variants": {}, "per_input": {}, "curves": {}, "reliability": {}, "bootstrap_groups_eval": n_groups}
     per_variant_conf = {}

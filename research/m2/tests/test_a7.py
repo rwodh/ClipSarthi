@@ -286,3 +286,47 @@ def test_the_frozen_p3_file_has_the_rows_the_check_expects():
         frozen = ex.frozen_rows(ex.FROZEN_CSV, spec["dataset"], spec["run"])
         assert len(frozen) == rows
         assert {c for _, c in frozen} == {"gold"} | {s["key"] for s in p3.SYSTEMS}
+
+
+# ---------------------------------------------------------------------------------- note 3: confirmed app errors
+def test_an_error_record_passes_the_gate_only_when_a_retry_confirmed_the_same_error(tmp_path, reported):
+    path, conf = tmp_path / "h.jsonl", tmp_path / "confirmed.json"
+    recs = [fake_record(r) for r in reported]
+    recs[7] = dict(recs[7], error="RuntimeError: transcription failed: boom")
+    write_jsonl(path, recs)
+
+    assert rg.verify(path, reported, conf)["ok"] is False and rg.verify(path, reported, conf)["unconfirmed_errors"] == 1
+    conf.write_text(json.dumps({recs[7]["recording_id"]: {"error": "RuntimeError: transcription failed: boom"}}), encoding="utf-8")
+    v = rg.verify(path, reported, conf)
+    assert v["ok"] is True and v["with_error"] == 1 and v["unconfirmed_errors"] == 0
+    conf.write_text(json.dumps({recs[7]["recording_id"]: {"error": "RuntimeError: a different error"}}), encoding="utf-8")
+    assert rg.verify(path, reported, conf)["ok"] is False
+
+
+def test_confirming_errors_needs_the_same_error_text_and_commit_from_the_retry(tmp_path):
+    main, retry, out = tmp_path / "m.jsonl", tmp_path / "r.jsonl", tmp_path / "c.json"
+    bad = {"recording_id": "muse_1", "error": "RuntimeError: x", "app_commit": rg.APP_COMMIT, "audio_seconds": 3.0}
+    write_jsonl(main, [{"recording_id": "muse_0", "error": None}, bad])
+
+    write_jsonl(retry, [dict(bad)])
+    assert list(rg.confirm_errors(main, retry, out)) == ["muse_1"] and json.loads(out.read_text(encoding="utf-8"))["muse_1"]["retry_error"] == "RuntimeError: x"
+    for changed in (dict(bad, error="RuntimeError: y"), dict(bad, error=None), dict(bad, app_commit="0" * 40)):
+        write_jsonl(retry, [changed])
+        with pytest.raises(rg.Stop, match="not reproduced"):
+            rg.confirm_errors(main, retry, out)
+    write_jsonl(retry, [])
+    with pytest.raises(rg.Stop, match="not reproduced"):
+        rg.confirm_errors(main, retry, out)
+
+
+def test_the_real_run_has_exactly_one_confirmed_app_error_and_it_is_the_quiet_clip():
+    confirmed = json.loads(rg.CONFIRMED.read_text(encoding="utf-8"))
+
+    assert list(confirmed) == ["muse_0792_m2"] and "Kernel size can't be greater than actual input size" in confirmed["muse_0792_m2"]["error"]
+    assert confirmed["muse_0792_m2"]["error"] == confirmed["muse_0792_m2"]["retry_error"] and confirmed["muse_0792_m2"]["app_commit"] == rg.APP_COMMIT
+
+
+def test_spec_note_3_states_the_handling_before_any_calibration_number():
+    note = " ".join(SPEC[SPEC.index("### Note 3, 19 November 2026"):].split())          # line breaks in the markdown do not matter
+    for phrase in ("kept as recorded", "exactly like an empty transcript", "confirmed by a retry", "reported, not fixed", "before any calibration number exists"):
+        assert phrase.lower() in note.lower(), phrase

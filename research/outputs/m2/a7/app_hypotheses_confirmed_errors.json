@@ -1,0 +1,8 @@
+{
+ "muse_0792_m2": {
+  "error": "RuntimeError: transcription failed: Calculated padded input size per channel: (4). Kernel size: (10). Kernel size can't be greater than actual input size",
+  "retry_error": "RuntimeError: transcription failed: Calculated padded input size per channel: (4). Kernel size: (10). Kernel size can't be greater than actual input size",
+  "app_commit": "262da2331640d3c96be5fae3de761b8a62299387",
+  "audio_seconds": 3.237
+ }
+}
