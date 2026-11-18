@@ -8,10 +8,28 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+BANGLA_CODE = "bn"
+
 
 @st.cache_resource
 def _load_whisper(model_name: str = "base"):
     return whisper.load_model(model_name)
+
+
+def detect_language(model, audio):
+    """
+    The language Whisper would detect for this audio: the same routine transcribe() runs
+    when no language is given (first 30 s, highest-probability language). Returns
+    (code, probability).
+    """
+    import torch
+
+    dtype = torch.float32 if model.device == torch.device("cpu") else torch.float16
+    mel = whisper.log_mel_spectrogram(audio, model.dims.n_mels, padding=whisper.audio.N_SAMPLES)
+    segment = whisper.audio.pad_or_trim(mel, whisper.audio.N_FRAMES).to(model.device).to(dtype)
+    _, probs = model.detect_language(segment)
+    code = max(probs, key=probs.get)
+    return code, float(probs[code])
 
 
 def transcribe_audio(audio_path, model_name=WHISPER_MODEL, output_folder=str(OUTPUTS_TRANS)):
@@ -20,6 +38,19 @@ def transcribe_audio(audio_path, model_name=WHISPER_MODEL, output_folder=str(OUT
 
     try:
         model = _load_whisper(model_name)
+
+        # Bangla goes to the experimental Bangla pathway; every other language takes the
+        # unchanged Whisper path below. If detection itself fails, the unchanged path runs.
+        try:
+            audio = whisper.load_audio(audio_path)
+            detected, probability = detect_language(model, audio)
+        except Exception:
+            logger.exception("Language detection failed for %s — using the default path", audio_path)
+            audio, detected, probability = None, None, 0.0
+        if detected == BANGLA_CODE:
+            logger.info("Detected Bangla (p=%.2f) — using the Bangla pathway", probability)
+            from transcription.bangla_asr import transcribe_bangla
+            return transcribe_bangla(audio, audio_path, output_folder)
 
         t_start = time.time()
         result  = model.transcribe(audio_path)

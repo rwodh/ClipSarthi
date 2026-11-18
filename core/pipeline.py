@@ -15,6 +15,7 @@ from subtitle.subtitle_generator import generate_srt
 from ml.predictor import predict_category
 from nlp.sentiment_analyzer import analyze_sentiment
 from nlp.keyword_extractor import extract_keywords
+from nlp.bangla_classifier import analyze_bangla
 
 logger = get_logger(__name__)
 
@@ -165,6 +166,20 @@ def run_pipeline(video_path: str) -> dict:
         keyword_result = extract_keywords(transcript)
         keywords = keyword_result.get("keywords", [])
 
+    # STEP 4c — BANGLA SENTIMENT AND TOPIC (experimental; only for the Bangla pathway)
+    bangla_extra = {}
+    if transcription_result.get("asr_segments") is not None:
+        _set_step("Analysing Bangla sentiment and topic (experimental)...")
+        try:
+            bangla_analysis = analyze_bangla([s["text"] for s in transcription_result["asr_segments"]])
+        except Exception as e:
+            logger.exception("Bangla sentiment and topic failed for %s", video_name)
+            bangla_analysis = {"success": False, "error": str(e)}
+        bangla_extra = {
+            "bangla_analysis": bangla_analysis,
+            "asr_model":       transcription_result.get("asr_model"),
+        }
+
     # STEP 5 — GENERATE SUBTITLES
     _set_step("Generating subtitles...")
     subtitle_path = os.path.join(str(OUTPUTS_SUBS), f"{video_name}.srt")
@@ -216,6 +231,7 @@ def run_pipeline(video_path: str) -> dict:
         "summary_domain":  summary_result.get("domain", "default"),
         "language_status": lang_status,
         "nlp_skipped":     nlp_skipped,
+        **bangla_extra,
     }
 
 

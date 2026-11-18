@@ -3,7 +3,7 @@ Language-support lookup. Must not import streamlit: the pipeline and the UI
 both use it, and tests run it without a Streamlit session.
 """
 
-from config import LANGUAGE_NAMES, LANGUAGE_SUPPORT
+from config import BANGLA_WER, LANGUAGE_NAMES, LANGUAGE_SUPPORT
 
 
 def _normalise(code) -> str:
@@ -15,12 +15,29 @@ def language_status(code) -> str:
     return LANGUAGE_SUPPORT.get(_normalise(code), "unsupported")
 
 
+def _bangla_notice() -> str:
+    pooled, banglamuse, sib = BANGLA_WER["pooled"], BANGLA_WER["banglamuse"], BANGLA_WER["sib_fleurs"]
+    return (
+        "Experimental language (Bangla): the transcript comes from the XLS-R 300m Bengali speech "
+        f"model, which had a measured word error rate of {pooled[0]}% on read speech "
+        f"(95% interval {pooled[1]} to {pooled[2]}; {banglamuse[0]}% on short studio-read "
+        f"sentences, {sib[0]}% on longer read FLEURS sentences), so expect many wrong words, "
+        "especially with spontaneous, noisy or mixed-language audio. Subtitle timing comes from "
+        "silence detection and word positions. Sentiment and topic are experimental: the models "
+        "were trained on single read sentences only. Category, keywords and summary are not "
+        "available for Bangla yet."
+    )
+
+
 def language_notice(code, status: str):
     """Returns the user-facing notice for a language status, or None if supported."""
     if status == "supported":
         return None
 
     norm = _normalise(code)
+
+    if status == "experimental" and norm == "bn":
+        return _bangla_notice()
 
     if status == "experimental":
         name = LANGUAGE_NAMES.get(norm) or (norm.upper() or "unknown")

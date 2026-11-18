@@ -218,17 +218,36 @@ uv run pytest -q
 | State | Languages | What you get |
 | --- | --- | --- |
 | Supported | English (`en`) | Transcript, subtitles, category, sentiment, keywords and summary |
-| Experimental | Bangla (`bn`) | Transcript and subtitles; accuracy has not been validated; no category, sentiment, keywords or summary |
+| Experimental | Bangla (`bn`) | Transcript and subtitles from a dedicated Bangla speech model (word error rate about 44% on read speech, see below); experimental sentiment and topic with their confidence; no category, keywords or summary |
 | Unsupported | Every other language | Transcript and subtitles as produced by the speech model, which may be unreliable; no category, sentiment, keywords or summary |
 
 The language is the one Whisper detects. Mixed-language (code-mixed) audio is not validated.
+
+### Bangla pathway (experimental)
+
+When Whisper `base` detects Bangla, the audio does not go through Whisper's own transcription. Instead:
+
+1. FFmpeg `silencedetect` (noise threshold -35 dB, minimum silence 0.5 s) cuts the audio at pauses; segments are merged or split to stay between 1 and 15 s.
+2. Each segment is transcribed on CPU by `arijitx/wav2vec2-xls-r-300m-bengali` (Apache-2.0), pinned to revision `45ed7c704f276acb9ed6ef234b66e67a1a2cb864`, with no language model. The first Bangla job downloads about 1.3 GB, so it needs a network connection once; later jobs run offline.
+3. Subtitle cues come from the CTC word offsets, at most 8 words per cue.
+4. Sentiment (a character-level CNN trained on BanglaMUSE, 2 classes, CC BY 4.0) and topic (a character-level CNN trained on SIB-Fleurs, 7 classes, CC BY-SA 4.0) are shown with their confidence and an **Experimental** badge. Each speech segment is normalised, split at word boundaries into pieces no longer than the model's input length, and every piece is classified; the result is the character-length-weighted average of the pieces. The weights are in `models/experimental/` (six `.pt` files, each under 1 MB).
+5. Summary, keywords and the English category are not available for Bangla.
+
+**What was measured** (research branch `research/m2`; the speech model, read speech only): strict word error rate 44.1% [43.0, 45.1] over 5,756 recordings (27.6% on short studio-read sentences, 54.3% on longer read FLEURS sentences). The sentiment CNN reached macro-F1 0.90 and the topic CNN 0.49 on clean text (always guessing the most common topic is right 26% of the time). **Neither was tested on speech recognition output, video audio with music or noise, spontaneous speech or code-mixed speech.**
+
+Both CNNs read text normalised with the frozen normaliser v1.0.2. Its two files are vendored byte-identical under `nlp/vendor/normaliser_v1_0_2/` (SHA-256 checked at load and in the tests) and loaded by path through `nlp/bangla_normaliser.py`: `m2_common.py` already falls back to `import m2_numparse`, so it works there unchanged and no path was altered. The only new direct dependency is `regex`, which the normaliser imports.
+
+**Speed and memory of this pathway**, measured on a 6-core laptop CPU (7.2 GB RAM, Windows): after the one-off model load (10 to 15 s) it ran at 0.22 to 0.26 times real time (a two-minute file in 26 s). The process peaked at 2.4 GB of working set (resident memory) with Whisper `base`, XLS-R and both CNNs loaded, and at 2.5 GB when an English job had run in the same process first. Peak *committed* memory, an upper bound that Windows' trimming of idle pages hides from the working set, was 3.9 GB and 6.3 GB in those two cases, mostly during the one-off load of the 1.3 GB XLS-R checkpoint. Reproduce with `uv run python scripts/check_bangla_memory.py clip.wav [--after-english english.wav]`, which runs everything in one process and prints both figures.
+
+Data and model credits: BanglaMUSE (Nayeem et al., 2025, Mendeley Data, CC BY 4.0); SIB-Fleurs (Schmidt et al., Fleurs-SLU, 2025, CC BY-SA 4.0), built on FLEURS (Conneau et al., 2022, CC BY 4.0) and SIB-200; XLS-R: `facebook/wav2vec2-xls-r-300m` fine-tuned on OpenSLR 53 by `arijitx`. These credits are also shown in the app next to the Bangla results.
 
 ---
 
 ## Known limitations
 
-* Downstream NLP (summary, sentiment, keywords) is English-only
-* Bangla transcription with Whisper `base` is unreliable and often written in Latin script (see `research/`)
+* Downstream NLP for English (category, sentiment, keywords, summary) is English-only; Bangla gets only the experimental sentiment and topic
+* Whisper `base` is used only to detect the language, and its Bangla detection has not been measured on audio from video; Bangla speech that is detected as another language takes the ordinary Whisper path and is unreliable (see `research/`)
+* The Bangla pathway was tested on read speech only; spontaneous, noisy or code-mixed speech is not validated
 * The category classifier's vectoriser was fitted on 200 English headlines and the classifier was trained on 160 of them; held-out accuracy 0.725 on the remaining 40 (95% CI 0.57–0.84)
 
 ---

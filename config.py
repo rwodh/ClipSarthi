@@ -28,3 +28,33 @@ SENTIMENT_MODEL_REVISION = "714eb0f"
 # Any language code not listed here is "unsupported".
 LANGUAGE_SUPPORT = {"en": "supported", "bn": "experimental"}
 LANGUAGE_NAMES   = {"en": "English", "bn": "Bangla"}
+
+# ── Bangla pathway (experimental; research/m2 A6 decision, commit f7355fd) ────
+# Speech model: pinned to the full revision that A6 measured.
+BANGLA_ASR_REPO     = "arijitx/wav2vec2-xls-r-300m-bengali"
+BANGLA_ASR_REVISION = "45ed7c704f276acb9ed6ef234b66e67a1a2cb864"
+
+# Silence-based segmentation: the A6 amendment 1 parameters (FFmpeg silencedetect).
+SILENCE_NOISE_DB    = -35
+SILENCE_MIN_S       = 0.5
+SEGMENT_MIN_S       = 1.0
+SEGMENT_MAX_S       = 15.0
+SUBTITLE_MAX_WORDS  = 8        # CTC words per subtitle cue
+
+# Sentiment (BanglaMUSE CNN) and topic (SIB-Fleurs CNN, 7 classes). Experimental.
+BANGLA_SENTIMENT_DIR = MODELS_DIR / "experimental" / "cnn_banglamuse"
+BANGLA_TOPIC_DIR     = MODELS_DIR / "experimental" / "cnn_sib_fleurs_bn"
+
+# Frozen text normaliser v1.0.2 that both CNNs were trained with (vendored, byte-identical).
+NORMALISER_DIR = BASE_DIR / "nlp" / "vendor" / "normaliser_v1_0_2"
+NORMALISER_SHA256 = {
+    "m2_common.py":   "819d2cfad3121577d772675972ab272094d2716af26d40ed9012a6ffb991a62a",
+    "m2_numparse.py": "fd16cb4780be8125b9ee06fb13d6ff27c677ea267f57149c05e71a1bec1f492d",
+}
+
+# Measured on read speech (research/m2 P2 full run, strict word error rate, 95 % interval).
+BANGLA_WER = {
+    "pooled":     (44.1, 43.0, 45.1),
+    "banglamuse": (27.6, 26.7, 28.5),
+    "sib_fleurs": (54.3, 53.1, 55.4),
+}

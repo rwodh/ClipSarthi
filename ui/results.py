@@ -44,6 +44,47 @@ def _render_language_notice(result: dict):
         st.warning(notice)
 
 
+BANGLA_CREDITS = (
+    "Bangla models and data: speech recognition by XLS-R 300m Bengali (arijitx/wav2vec2-xls-r-300m-bengali, "
+    "Apache-2.0; fine-tuned from facebook/wav2vec2-xls-r-300m on OpenSLR 53). Sentiment: a small character-level CNN "
+    "trained on BanglaMUSE (Nayeem et al., 2025, Mendeley Data, CC BY 4.0; model released under CC BY 4.0). Topic: a "
+    "small character-level CNN trained on SIB-Fleurs (Schmidt et al., Fleurs-SLU, 2025, CC BY-SA 4.0; built on FLEURS, "
+    "Conneau et al., 2022, CC BY 4.0, and SIB-200; model released under CC BY-SA 4.0). Measured on clean read text: "
+    "sentiment macro-F1 0.90, topic macro-F1 0.49 (always guessing the most common topic is right 26% of the time). "
+    "Neither model was tested on video transcripts."
+)
+
+
+def _render_bangla_analysis(result: dict):
+    """Experimental Bangla sentiment and topic, with confidence, the badge and the data credits.
+    Plain captions, not an expander: the batch view already renders this inside an expander."""
+    analysis = result.get("bangla_analysis")
+    if not analysis:
+        return
+
+    st.markdown("**Sentiment and topic (Bangla)**")
+    st.badge("Experimental", icon="🧪", color="orange")
+
+    if not analysis.get("success"):
+        st.caption(f"Sentiment and topic could not be computed: {analysis.get('error', 'unknown error')}")
+        return
+
+    sentiment, topic = analysis["sentiment"], analysis["topic"]
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric("Sentiment", str(sentiment["label"]).capitalize())
+        st.caption(f"Confidence {sentiment['confidence']}%")
+    with col2:
+        st.metric("Topic", str(topic["label"]).capitalize())
+        top3 = ", ".join(f"{p['category']} {p['confidence']}%" for p in topic["top_predictions"][:3])
+        st.caption(f"Confidence {topic['confidence']}% — top 3: {top3}")
+    st.caption(
+        f"Based on {sentiment['pieces']} pieces of text from {analysis['segments']} speech segments. "
+        "Experimental: the models were trained on single read sentences, so confidence can be high and still wrong."
+    )
+    st.caption(BANGLA_CREDITS)
+
+
 def _render_metadata_row(result: dict):
     """Renders the 4-column transcription metadata row."""
     col1, col2, col3, col4 = st.columns(4)
@@ -198,6 +239,7 @@ def render_results(results: dict):
     nlp_skipped = results.get("nlp_skipped", False)
     if nlp_skipped:
         _render_language_notice(results)
+        _render_bangla_analysis(results)
 
     st.markdown("")
 
@@ -340,6 +382,7 @@ def render_batch_results(batch: dict):
 
             if nlp_skipped:
                 _render_language_notice(result)
+                _render_bangla_analysis(result)
 
             st.markdown("")
 
