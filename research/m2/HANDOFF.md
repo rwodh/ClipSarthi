@@ -26,6 +26,7 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
 | **P3, final, all five systems** | **Done, CPU (18 November): char, word and CNN, whisper-large-v3 added and rho computed; 527 s.** `python -m research.m2.p3 --systems all`. The week-1 numbers are unchanged (section 6e). Outputs `../outputs/m2/p3/` (`P3_REPORT.md`, final). **Waiting for the owner's review.** The exploratory X2 run (amendment 3) is in `../outputs/m2/p3/x2_cap60/`, not part of the report |
+| **A6, ASR model for the app** | **Measured (18 November); waiting for the owner's review; not pushed.** Criteria fixed before measuring (`A6_DECISION.md`, `ded1c62`) and amended once, before any result was read, so that criterion 3 may pass from the model's timestamps or from one fixed FFmpeg `silencedetect` step (section 8 of that file, `c9333d3`). **Outcome: XLS-R 300m Bengali passes all five criteria (timestamp source: the model's own CTC word offsets); BanglaASR fails criterion 2 (real-time factor 2.2 and 2.7 on CPU) and so criterion 5.** Section 6f. No app code changed |
 | **Experimental CNN app models** | **Trained (18 November), not wired into the app.** `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `cnn_sib_fleurs_bn/` (CC BY-SA 4.0): three seeds each, each `.pt` about 140 kB, README labelled Experimental. `python -m research.m2.p3_app` |
 
 Scope: topic classification (SIB-Fleurs) and sentiment (BanglaMUSE) on
@@ -97,7 +98,9 @@ slightly higher than a count of real numbers.
 | `f3ce2ac` | 18 November: week 2 BanglaMUSE kernel verified; SIB-Fleurs kernel started (local only) |
 | `4aa9125` | 18 November: **P3 amendment 3** (post-hoc, CNN cap 60, exploratory) written before the run (local only) |
 | `99db8c9` | 18 November: `p3_x2.py`, its tests, `x2_cap60/` outputs (local only) |
-| see `git log` | 18 November: week-2 SIB-Fleurs output, week-2 and full scoring, final P3 on all five systems, handoff (local only, **not pushed**) |
+| `e9632b9` | 18 November: week-2 SIB-Fleurs output, week-2 and full scoring, final P3 on all five systems (**pushed**) |
+| `ded1c62`, `c9333d3` | 18 November: A6 criteria fixed before measuring; A6 amendment 1 (local only) |
+| see `git log` | 18 November: A6 code, tests, measurements and results, handoff (local only, **not pushed**) |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -444,6 +447,34 @@ BanglaMUSE replication check: published 0.687, ours 0.689 [0.675, 0.704], differ
   The WER order and the drop order agree exactly here; turbo (greedy) has the highest WER and the largest drop on both datasets.
 - The P3 report records the spec file's SHA-256 (now including amendment 3, which changes no P3 number).
 
+## 6f. A6: which ASR model goes into the app (18 November 2026)
+
+`A6_DECISION.md` (the criteria, the hash-selected test set of 10 reported recordings plus one 119.4 s file, the ranking rule and the limitation) was committed as `ded1c62` before any download or measurement, and amended once as
+`c9333d3` (section 8 of that file): criterion 3 passes if usable SRT segments come from the model's own timestamp output **or** from one fixed external step applied identically to both candidates, FFmpeg `silencedetect`
+(noise -35 dB, minimum silence 0.5 s, segments merged or split to stay between 1 and 15 s). The amendment was written after the model-timestamp run had started but before any result was read; it is **not post-hoc**.
+Code: `a6.py` (selection, audio preparation with provenance checks, checks, ranking, report), `a6_worker.py` (model-timestamp run), `a6_segment.py` and `a6_worker_seg.py` (the silencedetect run); tests `test_a6.py`, `test_a6_checks.py`.
+Outputs: `../outputs/m2/a6/` (`A6_RESULTS.md`, `a6_results.json`, `a6_results.csv`, `srt/<source>/<candidate>/`, `raw/` worker outputs and audio manifest).
+
+Measured on the laptop (Ryzen 5 7535HS, 7.2 GB, Windows 11), CPU, float32, 4 threads, offline prefix, a fresh process per candidate and per source; torch 2.12.1+cpu, transformers 4.57.6 (P2 used 5.20.2 on a GPU).
+
+| | BanglaASR | XLS-R 300m Bengali |
+| --- | --- | --- |
+| Timestamp source that passes | `silencedetect` (the model returns no usable timestamp tokens: one cue per clip, none with an end time on the long file; 9 of 11 files pass the model checks) | `model` (CTC word offsets, 11 of 11) |
+| 1. Peak RAM, judged run (limit 3,000 MB) | 1,481 MB, pass | 2,261 MB, pass |
+| 2. RTF, 10 short pooled / long file (limit 1.0) | **2.18 / 2.74, fail** (model run: 1.86 / 2.96, also a fail) | 0.45 / 0.70, pass (silencedetect run 0.39 / 0.39) |
+| 4. Licence (model / base) | MIT / Apache-2.0, pass | Apache-2.0 / Apache-2.0, pass |
+| 5. 2-minute input | fail, because criterion 2 fails (its own long-file checks pass on the silencedetect run) | pass |
+
+Ranking inputs (frozen P2 and P3): pooled strict WER 37.27 % [36.45, 38.08] for BanglaASR against 44.07 % [43.01, 45.07] for XLS-R; mean char drop 0.0422 against 0.0564. They decide nothing here, since only one candidate passes.
+**Decision: XLS-R 300m Bengali** (`arijitx/wav2vec2-xls-r-300m-bengali`, revision `45ed7c70`, Apache-2.0, no language model), because it is the only candidate that passes all five. **This is a speed decision, not an accuracy one:**
+BanglaASR is the more accurate model on the frozen results and fails only the speed criterion, under the fixed protocol (float32, 4 threads, the transformers pipeline). A faster Whisper runtime (int8, CTranslate2) or a GPU was not tested and is outside the criteria;
+trying it would be a new amendment.
+
+Descriptive, not criteria: on the 2-minute file XLS-R's strict WER is 74.0 % through the chunked model path and 47.3 % when the audio is first cut at silences (and its transcripts equal P2's for 7 of 10 short clips on the model path, 3 of 10 after cutting),
+so the app should not hand XLS-R a long file as one chunked input without checking quality; BanglaASR's silencedetect run produced a degenerate repetition loop in one 11 s segment of the long file; the 10 short clips are 5 BanglaMUSE and 5 SIB-Fleurs FLEURS-train recordings.
+**Limitation:** read speech only; **no spontaneous or code-mixed speech was tested**; no video audio with music or noise; 11 files on one machine; timestamp accuracy was not measured, only structural validity; silence-based cutting was tried only on clean read speech.
+The one-time fetch (pinned model snapshots, about 2.3 GB, and the four SIB-Fleurs shards needed, about 1.6 GB) went to the Hugging Face cache outside the repository; the decoded test audio is in the git-ignored `scratch/a6_audio/`. No model, audio or parquet is in git.
+
 ## 7. P3 requirements (owner's, 15 November 2026)
 
 P3 compares downstream classifiers on reference transcripts versus ASR transcripts.
@@ -475,7 +506,7 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-Week 2 is done and P3 is final for the owner's review (section 6e). Nothing is pushed since `5eac514`: the local commits after it hold amendment 2, the CNN, the experimental app models, amendment 3 with its exploratory run,
+Week 2 is done and P3 is final for the owner's review (section 6e). A6 is measured and waiting for the owner's review (section 6f). Nothing is pushed since `5eac514`: the local commits after it hold amendment 2, the CNN, the experimental app models, amendment 3 with its exploratory run,
 the week-2 outputs and the final P3. **Wait for the owner's review. Do not push before it.** After approval: the safety scan (section 9), then a plain `git push` of `research/m2`.
 
 Open items for the owner: week-2 and final-P3 review; whether the experimental CNN app models should ever be wired into the app (a separate step); the custom-dataset track and normaliser v1.1.0 (not started).

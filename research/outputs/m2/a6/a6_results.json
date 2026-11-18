@@ -1,0 +1,1602 @@
+{
+ "candidates": {
+  "BanglaASR": {
+   "label": "BanglaASR",
+   "model": "bangla-speech-processing/BanglaASR",
+   "revision": "89c3a1b9585be48d9527cd8964c150fe2eebdbaa",
+   "family": "whisper",
+   "source": "silencedetect",
+   "judged_on": "silencedetect",
+   "criteria": {
+    "1_ram": true,
+    "2_rtf": false,
+    "3_timestamps": true,
+    "4_licence": true,
+    "5_long_input": false
+   },
+   "passes_all": false,
+   "licence_model": "mit",
+   "licence_base": "apache-2.0",
+   "base_model": "openai/whisper-small",
+   "runs": {
+    "model": {
+     "source": "model",
+     "timestamps_ok": false,
+     "ram_mb": {
+      "after_imports": 267.5,
+      "after_load": 471.0,
+      "after_warmup": 1552.9,
+      "after_short_set": 1582.1,
+      "final": 1582.1
+     },
+     "ram_ok": true,
+     "rtf_short_pooled": 1.8576,
+     "rtf_long": 2.9571,
+     "rtf_ok": false,
+     "long_input": {
+      "checks": {
+       "no_exception": true,
+       "non_empty": true,
+       "bengali_share_at_least_90": true,
+       "covers_80_percent_of_audio": false,
+       "at_least_half_the_reference_words": true
+      },
+      "bengali_share": 1.0,
+      "last_end_share": null,
+      "hyp_words": 151,
+      "ref_words": 169
+     },
+     "long_input_checks_ok": false,
+     "worker_error": null,
+     "file_errors": {},
+     "load_seconds": 10.32,
+     "timestamps": {
+      "muse_0392_m2": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 5.72,
+       "max_cue_s": 5.72
+      },
+      "muse_0111_m2": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": false,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 8.0,
+       "max_cue_s": 8.0
+      },
+      "muse_0026_f1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.12,
+       "max_cue_s": 3.12
+      },
+      "muse_0987_m1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 4.16,
+       "max_cue_s": 4.16
+      },
+      "muse_0055_f1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.44,
+       "max_cue_s": 2.44
+      },
+      "sib_216_8299192327427251127": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 18.2,
+       "max_cue_s": 18.2
+      },
+      "sib_1140_14779904443413266911": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 13.0,
+       "max_cue_s": 13.0
+      },
+      "sib_1576_9603329847636300975": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 16.2,
+       "max_cue_s": 16.2
+      },
+      "sib_1549_835087613305637801": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 7.64,
+       "max_cue_s": 7.64
+      },
+      "sib_1111_4855658929333057251": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 16.2,
+       "max_cue_s": 16.2
+      },
+      "long_2min": {
+       "checks": {
+        "has_cues": true,
+        "times_present": false,
+        "ordered": false,
+        "within_audio": false,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "srt_roundtrip": false,
+        "not_window_only": false
+       },
+       "cues": 1,
+       "median_cue_s": null,
+       "max_cue_s": null
+      }
+     },
+     "boundary_hits_of_5": 0,
+     "hyp_short": {
+      "muse_0392_m2": "শিল্পকলায় লুকিয়ে থাকে শ্রীয়নশীলতার কোমল সুন্দর্য।",
+      "muse_0111_m2": "এই সত্যতার জন্য তোমি অবশ্যই পুরস্কার পাবে।",
+      "muse_0026_f1": "আজ দমি বেশ দায়িত্বশীল আচরণ করছো।",
+      "muse_0987_m1": "তার মুখটা আজ খুব বিষণ্য লাগ ছিল।",
+      "muse_0055_f1": "আজকের আদাতে ছিলে একদম হযোদা তার।",
+      "sib_216_8299192327427251127": "পিএস্পোল এবং স্বোট বলে পশ্চশী স্কোশ কারাপে এবং রোলান স্কোশ অলিম্পিক প্রোগ্রমেন যাওয়ার চেষে পুলিশ ছিল যা দুই হাজার্ড পাশালে ভোটে অলিম্পিক কেলমের বাইরে চলে জলে যায়।",
+      "sib_1140_14779904443413266911": "যদিও উল্ভেতা শেষ বিদায়ে আরবেক আফলুতে ছিল উলোখ সেতার ভোক্তদের নিকট পরিষ্কার করেছিল যে ফিরাজবে।",
+      "sib_1576_9603329847636300975": "অভ্যান্তরীণ বিস্ক্রিয়া তৎক্ষণাত স্ফষ্ট না-হতে পারে, ভূমিভাবের মতো উপসর্গগুলি খুবই সাধারণ যা তাক্ষণিকভাবে নিন্যয় করা যায়না।",
+      "sib_1549_835087613305637801": "একই সময়ে জার্মান নৌবাহিনী মূলত ইউনোকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টাকর ছিল।",
+      "sib_1111_4855658929333057251": "এই প্রাধুরভাবটি ভারত সরকারকে গুরুতরভাবে ক্ষতিগ্রস্ত অঞ্চল গলিতে সুকুর, শিকারকারীদের স্থাপনে হাজার-হাজার মসার বিনোষ্ঠ করতে এবং কিডনারশক স্প্রে করার মতম বিভিন্ন পদক্ষে বহম্বমাদ্য করেছে।"
+     },
+     "hyp_long": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ইভলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ঔশুদ ভালভভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে, একটি ভ্যাকসিম ইবোলা ও মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষোধ ভারত্ব ভালভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ঈ বলা মৃত্যুর হার হিরাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালভাবে প্রকাশ হয়নি।ইউএস-এ জিম্নেস্টিক্স মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপদ পরিবেশকে আরও বাড়িয়ে তুলতে অলিম্পিক পরিবারের প্রকৃত প্রয়োজনীয় তার কথা স্বীকার ার্টিফিকেশনের পরিবর্তে আমাতে সমস্তার মধ্যে অর্থভাও পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও আহলোভাবে সাহায্যওয়া হতে পারে।আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদে ক্রীড়াভীত ও ক্লাব এবং তাদের খেলাধুদার স্বার্থে ডি-সার্টিফিকেশনের পরির্তে আমাদে সংস্থার মধ্যে অর্থবাহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালভাবে সাহয্য হত্বে পারে।",
+     "versions": {
+      "python": "3.12.13",
+      "torch": "2.12.1+cpu",
+      "transformers": "4.57.6",
+      "numpy": "2.4.6",
+      "threads": 4,
+      "dtype": "float32",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+     },
+     "settings": {
+      "chunk_length_s": 30,
+      "stride_length_s": 5,
+      "call": {
+       "return_timestamps": true,
+       "generate_kwargs": {
+        "language": "bengali",
+        "task": "transcribe",
+        "num_beams": 1
+       }
+      }
+     },
+     "per_file": [
+      {
+       "name": "muse_0392_m2",
+       "audio_seconds": 5.733,
+       "seconds": 12.4436,
+       "rtf": 2.1705,
+       "runs_seconds": [
+        12.4436
+       ],
+       "error": null,
+       "text": "শিল্পকলায় লুকিয়ে থাকে শ্রীয়নশীলতার কোমল সুন্দর্য।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0111_m2",
+       "audio_seconds": 5.196,
+       "seconds": 10.4322,
+       "rtf": 2.0077,
+       "runs_seconds": [
+        10.4322
+       ],
+       "error": null,
+       "text": "এই সত্যতার জন্য তোমি অবশ্যই পুরস্কার পাবে।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0026_f1",
+       "audio_seconds": 2.952,
+       "seconds": 8.9016,
+       "rtf": 3.0156,
+       "runs_seconds": [
+        8.9016
+       ],
+       "error": null,
+       "text": "আজ দমি বেশ দায়িত্বশীল আচরণ করছো।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0987_m1",
+       "audio_seconds": 3.213,
+       "seconds": 8.4271,
+       "rtf": 2.6227,
+       "runs_seconds": [
+        8.4271
+       ],
+       "error": null,
+       "text": "তার মুখটা আজ খুব বিষণ্য লাগ ছিল।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0055_f1",
+       "audio_seconds": 2.116,
+       "seconds": 8.9214,
+       "rtf": 4.2163,
+       "runs_seconds": [
+        8.9214
+       ],
+       "error": null,
+       "text": "আজকের আদাতে ছিলে একদম হযোদা তার।",
+       "cues": 1
+      },
+      {
+       "name": "sib_216_8299192327427251127",
+       "audio_seconds": 19.08,
+       "seconds": 32.3458,
+       "rtf": 1.6953,
+       "runs_seconds": [
+        32.3458
+       ],
+       "error": null,
+       "text": "পিএস্পোল এবং স্বোট বলে পশ্চশী স্কোশ কারাপে এবং রোলান স্কোশ অলিম্পিক প্রোগ্রমেন যাওয়ার চেষে পুলিশ ছিল যা দুই হাজার্ড পাশালে ভোটে অলিম্পিক কেলমের বাইরে চলে জলে যায়।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1140_14779904443413266911",
+       "audio_seconds": 13.32,
+       "seconds": 18.6585,
+       "rtf": 1.4008,
+       "runs_seconds": [
+        18.6585
+       ],
+       "error": null,
+       "text": "যদিও উল্ভেতা শেষ বিদায়ে আরবেক আফলুতে ছিল উলোখ সেতার ভোক্তদের নিকট পরিষ্কার করেছিল যে ফিরাজবে।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1576_9603329847636300975",
+       "audio_seconds": 16.44,
+       "seconds": 27.7455,
+       "rtf": 1.6877,
+       "runs_seconds": [
+        27.7455
+       ],
+       "error": null,
+       "text": "অভ্যান্তরীণ বিস্ক্রিয়া তৎক্ষণাত স্ফষ্ট না-হতে পারে, ভূমিভাবের মতো উপসর্গগুলি খুবই সাধারণ যা তাক্ষণিকভাবে নিন্যয় করা যায়না।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1549_835087613305637801",
+       "audio_seconds": 7.62,
+       "seconds": 16.4496,
+       "rtf": 2.1587,
+       "runs_seconds": [
+        16.4496
+       ],
+       "error": null,
+       "text": "একই সময়ে জার্মান নৌবাহিনী মূলত ইউনোকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টাকর ছিল।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1111_4855658929333057251",
+       "audio_seconds": 16.92,
+       "seconds": 27.6731,
+       "rtf": 1.6355,
+       "runs_seconds": [
+        27.6731
+       ],
+       "error": null,
+       "text": "এই প্রাধুরভাবটি ভারত সরকারকে গুরুতরভাবে ক্ষতিগ্রস্ত অঞ্চল গলিতে সুকুর, শিকারকারীদের স্থাপনে হাজার-হাজার মসার বিনোষ্ঠ করতে এবং কিডনারশক স্প্রে করার মতম বিভিন্ন পদক্ষে বহম্বমাদ্য করেছে।",
+       "cues": 1
+      },
+      {
+       "name": "long_2min",
+       "audio_seconds": 119.4,
+       "seconds": 353.0755,
+       "rtf": 2.9571,
+       "runs_seconds": [
+        353.0755
+       ],
+       "error": null,
+       "text": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ইভলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ঔশুদ ভালভভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে, একটি ভ্যাকসিম ইবোলা ও মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষোধ ভারত্ব ভালভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ঈ বলা মৃত্যুর হার হিরাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালভাবে প্রকাশ হয়নি।ইউএস-এ জিম্নেস্টিক্স মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপদ পরিবেশকে আরও বাড়িয়ে তুলতে অলিম্পিক পরিবারের প্রকৃত প্রয়োজনীয় তার কথা স্বীকার ার্টিফিকেশনের পরিবর্তে আমাতে সমস্তার মধ্যে অর্থভাও পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও আহলোভাবে সাহায্যওয়া হতে পারে।আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদে ক্রীড়াভীত ও ক্লাব এবং তাদের খেলাধুদার স্বার্থে ডি-সার্টিফিকেশনের পরির্তে আমাদে সংস্থার মধ্যে অর্থবাহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালভাবে সাহয্য হত্বে পারে।",
+       "cues": 1
+      }
+     ]
+    },
+    "silencedetect": {
+     "source": "silencedetect",
+     "timestamps_ok": true,
+     "ram_mb": {
+      "after_imports": 267.3,
+      "after_load": 470.3,
+      "after_warmup": 1481.0,
+      "after_short_set": 1481.0,
+      "final": 1481.0
+     },
+     "ram_ok": true,
+     "rtf_short_pooled": 2.1841,
+     "rtf_long": 2.7442,
+     "rtf_ok": false,
+     "long_input": {
+      "checks": {
+       "no_exception": true,
+       "non_empty": true,
+       "bengali_share_at_least_90": true,
+       "covers_80_percent_of_audio": true,
+       "at_least_half_the_reference_words": true
+      },
+      "bengali_share": 1.0,
+      "last_end_share": 0.994,
+      "hyp_words": 194,
+      "ref_words": 169
+     },
+     "long_input_checks_ok": true,
+     "worker_error": null,
+     "file_errors": {},
+     "load_seconds": 9.28,
+     "timestamps": {
+      "muse_0392_m2": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 4.86,
+       "max_cue_s": 4.86,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "muse_0111_m2": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.05,
+       "max_cue_s": 3.05,
+       "empty_segments": 0,
+       "silences": 2
+      },
+      "muse_0026_f1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.95,
+       "max_cue_s": 2.95,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "muse_0987_m1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.21,
+       "max_cue_s": 3.21,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "muse_0055_f1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.12,
+       "max_cue_s": 2.12,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "sib_216_8299192327427251127": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 8.93,
+       "max_cue_s": 8.93,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "sib_1140_14779904443413266911": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 12.05,
+       "max_cue_s": 12.05,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "sib_1576_9603329847636300975": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 3,
+       "median_cue_s": 3.06,
+       "max_cue_s": 6.89,
+       "empty_segments": 0,
+       "silences": 4
+      },
+      "sib_1549_835087613305637801": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 3.27,
+       "max_cue_s": 4.24,
+       "empty_segments": 0,
+       "silences": 2
+      },
+      "sib_1111_4855658929333057251": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 8.46,
+       "max_cue_s": 8.46,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "long_2min": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 14,
+       "median_cue_s": 7.8,
+       "max_cue_s": 13.98,
+       "empty_segments": 0,
+       "silences": 12
+      }
+     },
+     "boundary_hits_of_5": 4,
+     "hyp_short": {
+      "muse_0392_m2": "শিল্পকলায় লুকিয়ে থাকে শ্রীজনশীলতার কমল সুন্দর্য।",
+      "muse_0111_m2": "এই সত্যতার জন্য তোমি অবশ্যই পুরস্কার পাবে।",
+      "muse_0026_f1": "আজ দমি বেশ দায়িত্বশীল আচরণ করছো।",
+      "muse_0987_m1": "তার মুখটা আজ খুব বিষণ্য লাগ ছিল।",
+      "muse_0055_f1": "আজকের আদাতে ছিলে একদম হযোদা তার।",
+      "sib_216_8299192327427251127": "ইয়েস্ট বল এবং স্ফোর্ট বলে পাশাপাশি স্কোর্স কারাপে এবং মূললাল স্কোর্স অলিম্পিক প্রোগ্রামে। যা অর্জ্জ্যেষ্টা পুলিশ ছিল যা গ্রীহাজার্ড পাশালে ভুটে ওলিম্পিক কেমের বাইরে চলে যায়।",
+      "sib_1140_14779904443413266911": "যদিও উলুল শ্বেতা শেষ বিদায়ে আরবেক আপলতে ছিল শ্বেতার ভোক্তদের নিকট পরিষ্কার করেছিল যে, ফিরা আসবে।",
+      "sib_1576_9603329847636300975": "অভ্যান্তরীণ বিষক্রিয়া চত্বানাথনে। স্ফষ্ট নাও হতে পারে, ভমিভাবের মতো উপসর্গগুলি খুবই সাদারণ যাহ। নিন্যায় করা যায় না।",
+      "sib_1549_835087613305637801": "একই সময়ে জার্মান নৌবাহিনী। মূলত ইউনোকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টা করছিল।",
+      "sib_1111_4855658929333057251": "এই প্রাদুলভাবটি ভারত সরকারকে গুরুতর ভাবে ক্ষতিগ্রস্ত অঞ্চল গড়ে তে, সুকুর শিকারকারীদের স্থাপনে হাদে। বিনজ্যার হাজার মসার বিনোষ্ঠ করতে এবং কিডনার্শক স্প্রে করার মতোম বিভিন্ন পদক্ষে বহন বাধ্য করেছে।"
+     },
+     "hyp_long": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাক্সিন ইবলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ঔষদ, ভালোভাবে প্রকাশ হয়নি। যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিম ইবলা ও মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের রইশরার করতে হয়েছিলেন, করতে সমনা করত্বতিত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্ব�ত্�ত্ব�ত্�ত্�ত্ত্�ত্ত� চিকিৎসার জন্য উপযুক্ত কোন ঔর্ষদ ভালোভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন-ক্ষদক্ষ্মিক্ষ্মিক্ষ্ণিত্রক্ষ্ণিত্রক্ষ্ণিত্রক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্যক্যক্যক্যক� ঈবলা মৃত্যুর হার হিরাস করতে সক্ষম হয়েছে তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোনো ওষুধ ভালোভাবে প্রকাশ হয়নি। ইউএসএ জিম্নাস্ট্রিক মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপদ পরিবেশকে। আরও বাড়িয়ে তুলতে অলিম্পিক পরিবারের প্রকৃত প্রয়োজনীয় তার কথা স্বীকার করে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের পাইয়ে কমিলিটির এই বক্তব্যের ফিয়েছিল কমিলন্ত কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রকমিলন্ত্রকমিলন্প্যকমিলন্পিলন্পিলন্প� সাথে এক মজ্জীব। আমাদের ক্রীড়াবিদ ও ক্লাব এবং তাদের খেলাধুলার শার্থে ডি-সার্টিফিকেশনের পরিবর্তে। যাকে সংস্থার মধ্যে অর্থভাও পরিবর্তনের সাথে এগুলে বিষয়টিতে আরও আহ্লভাবে সাহায্যওগ হতে পারেন। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদে ক্রীড়াভীত ও ক্লাব এবং তাদের খেলাধুদা স্বারতে। ডি-সার্টিফিকেশনে পরিবর্তে আমাদে সংস্থার মধ্যে অর্থবাহ পরিবর্তনের সাথে। এগোলে, বিষয়টিতে আরো ভালভাবে সাহায্য হতে পারে।",
+     "versions": {
+      "python": "3.12.13",
+      "torch": "2.12.1+cpu",
+      "transformers": "4.57.6",
+      "numpy": "2.4.6",
+      "threads": 4,
+      "dtype": "float32",
+      "platform": "Windows-11-10.0.26300-SP0"
+     },
+     "settings": {
+      "noise_db": -35,
+      "min_silence_s": 0.5,
+      "segment_s": [
+       1.0,
+       15.0
+      ],
+      "ffmpeg": "ffmpeg -nostdin -hide_banner -i <file>.wav -af silencedetect=noise=-35dB:d=0.5 -f null -"
+     },
+     "per_file": [
+      {
+       "name": "muse_0392_m2",
+       "audio_seconds": 5.733,
+       "seconds": 12.3075,
+       "rtf": 2.1468,
+       "runs_seconds": [
+        12.3075
+       ],
+       "error": null,
+       "text": "শিল্পকলায় লুকিয়ে থাকে শ্রীজনশীলতার কমল সুন্দর্য।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0111_m2",
+       "audio_seconds": 5.196,
+       "seconds": 10.4391,
+       "rtf": 2.009,
+       "runs_seconds": [
+        10.4391
+       ],
+       "error": null,
+       "text": "এই সত্যতার জন্য তোমি অবশ্যই পুরস্কার পাবে।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0026_f1",
+       "audio_seconds": 2.952,
+       "seconds": 12.2667,
+       "rtf": 4.1556,
+       "runs_seconds": [
+        12.2667
+       ],
+       "error": null,
+       "text": "আজ দমি বেশ দায়িত্বশীল আচরণ করছো।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0987_m1",
+       "audio_seconds": 3.213,
+       "seconds": 8.5816,
+       "rtf": 2.6708,
+       "runs_seconds": [
+        8.5816
+       ],
+       "error": null,
+       "text": "তার মুখটা আজ খুব বিষণ্য লাগ ছিল।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0055_f1",
+       "audio_seconds": 2.116,
+       "seconds": 9.2059,
+       "rtf": 4.3507,
+       "runs_seconds": [
+        9.2059
+       ],
+       "error": null,
+       "text": "আজকের আদাতে ছিলে একদম হযোদা তার।",
+       "cues": 1
+      },
+      {
+       "name": "sib_216_8299192327427251127",
+       "audio_seconds": 19.08,
+       "seconds": 36.9589,
+       "rtf": 1.937,
+       "runs_seconds": [
+        36.9589
+       ],
+       "error": null,
+       "text": "ইয়েস্ট বল এবং স্ফোর্ট বলে পাশাপাশি স্কোর্স কারাপে এবং মূললাল স্কোর্স অলিম্পিক প্রোগ্রামে। যা অর্জ্জ্যেষ্টা পুলিশ ছিল যা গ্রীহাজার্ড পাশালে ভুটে ওলিম্পিক কেমের বাইরে চলে যায়।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1140_14779904443413266911",
+       "audio_seconds": 13.32,
+       "seconds": 19.3312,
+       "rtf": 1.4513,
+       "runs_seconds": [
+        19.3312
+       ],
+       "error": null,
+       "text": "যদিও উলুল শ্বেতা শেষ বিদায়ে আরবেক আপলতে ছিল শ্বেতার ভোক্তদের নিকট পরিষ্কার করেছিল যে, ফিরা আসবে।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1576_9603329847636300975",
+       "audio_seconds": 16.44,
+       "seconds": 31.9668,
+       "rtf": 1.9445,
+       "runs_seconds": [
+        31.9668
+       ],
+       "error": null,
+       "text": "অভ্যান্তরীণ বিষক্রিয়া চত্বানাথনে। স্ফষ্ট নাও হতে পারে, ভমিভাবের মতো উপসর্গগুলি খুবই সাদারণ যাহ। নিন্যায় করা যায় না।",
+       "cues": 3
+      },
+      {
+       "name": "sib_1549_835087613305637801",
+       "audio_seconds": 7.62,
+       "seconds": 21.2417,
+       "rtf": 2.7876,
+       "runs_seconds": [
+        21.2417
+       ],
+       "error": null,
+       "text": "একই সময়ে জার্মান নৌবাহিনী। মূলত ইউনোকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টা করছিল।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1111_4855658929333057251",
+       "audio_seconds": 16.92,
+       "seconds": 39.9277,
+       "rtf": 2.3598,
+       "runs_seconds": [
+        39.9277
+       ],
+       "error": null,
+       "text": "এই প্রাদুলভাবটি ভারত সরকারকে গুরুতর ভাবে ক্ষতিগ্রস্ত অঞ্চল গড়ে তে, সুকুর শিকারকারীদের স্থাপনে হাদে। বিনজ্যার হাজার মসার বিনোষ্ঠ করতে এবং কিডনার্শক স্প্রে করার মতোম বিভিন্ন পদক্ষে বহন বাধ্য করেছে।",
+       "cues": 2
+      },
+      {
+       "name": "long_2min",
+       "audio_seconds": 119.4,
+       "seconds": 327.6544,
+       "rtf": 2.7442,
+       "runs_seconds": [
+        327.6544
+       ],
+       "error": null,
+       "text": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাক্সিন ইবলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ঔষদ, ভালোভাবে প্রকাশ হয়নি। যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিম ইবলা ও মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের রইশরার করতে হয়েছিলেন, করতে সমনা করত্বতিত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্বত্ব�ত্�ত্ব�ত্�ত্�ত্ত্�ত্ত� চিকিৎসার জন্য উপযুক্ত কোন ঔর্ষদ ভালোভাবে প্রকাশ হয়নি।যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন-ক্ষদক্ষ্মিক্ষ্মিক্ষ্ণিত্রক্ষ্ণিত্রক্ষ্ণিত্রক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্ষ্যক্যক্যক্যক্যক� ঈবলা মৃত্যুর হার হিরাস করতে সক্ষম হয়েছে তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোনো ওষুধ ভালোভাবে প্রকাশ হয়নি। ইউএসএ জিম্নাস্ট্রিক মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপদ পরিবেশকে। আরও বাড়িয়ে তুলতে অলিম্পিক পরিবারের প্রকৃত প্রয়োজনীয় তার কথা স্বীকার করে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের পাইয়ে কমিলিটির এই বক্তব্যের ফিয়েছিল কমিলন্ত কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রক কমিলন্ত্রকমিলন্ত্রকমিলন্প্যকমিলন্পিলন্পিলন্প� সাথে এক মজ্জীব। আমাদের ক্রীড়াবিদ ও ক্লাব এবং তাদের খেলাধুলার শার্থে ডি-সার্টিফিকেশনের পরিবর্তে। যাকে সংস্থার মধ্যে অর্থভাও পরিবর্তনের সাথে এগুলে বিষয়টিতে আরও আহ্লভাবে সাহায্যওগ হতে পারেন। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদে ক্রীড়াভীত ও ক্লাব এবং তাদের খেলাধুদা স্বারতে। ডি-সার্টিফিকেশনে পরিবর্তে আমাদে সংস্থার মধ্যে অর্থবাহ পরিবর্তনের সাথে। এগোলে, বিষয়টিতে আরো ভালভাবে সাহায্য হতে পারে।",
+       "cues": 14
+      }
+     ]
+    }
+   },
+   "side_checks": {
+    "model": {
+     "same_text_as_frozen_p2_of_10": 3,
+     "wer_short_10": 0.5275590551181102,
+     "wer_long": 0.3431952662721893
+    },
+    "silencedetect": {
+     "same_text_as_frozen_p2_of_10": 3,
+     "wer_short_10": 0.5354330708661418,
+     "wer_long": 0.378698224852071
+    }
+   }
+  },
+  "xls-r-300m-bengali": {
+   "label": "XLS-R 300m Bengali",
+   "model": "arijitx/wav2vec2-xls-r-300m-bengali",
+   "revision": "45ed7c704f276acb9ed6ef234b66e67a1a2cb864",
+   "family": "ctc",
+   "source": "model",
+   "judged_on": "model",
+   "criteria": {
+    "1_ram": true,
+    "2_rtf": true,
+    "3_timestamps": true,
+    "4_licence": true,
+    "5_long_input": true
+   },
+   "passes_all": true,
+   "licence_model": "apache-2.0",
+   "licence_base": "apache-2.0",
+   "base_model": "facebook/wav2vec2-xls-r-300m",
+   "runs": {
+    "model": {
+     "source": "model",
+     "timestamps_ok": true,
+     "ram_mb": {
+      "after_imports": 266.8,
+      "after_load": 428.3,
+      "after_warmup": 1631.1,
+      "after_short_set": 1925.9,
+      "final": 2261.4
+     },
+     "ram_ok": true,
+     "rtf_short_pooled": 0.4471,
+     "rtf_long": 0.7026,
+     "rtf_ok": true,
+     "long_input": {
+      "checks": {
+       "no_exception": true,
+       "non_empty": true,
+       "bengali_share_at_least_90": true,
+       "covers_80_percent_of_audio": true,
+       "at_least_half_the_reference_words": true
+      },
+      "bengali_share": 1.0,
+      "last_end_share": 1.0,
+      "hyp_words": 142,
+      "ref_words": 169
+     },
+     "long_input_checks_ok": true,
+     "worker_error": null,
+     "file_errors": {},
+     "load_seconds": 10.31,
+     "timestamps": {
+      "muse_0392_m2": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 4.82,
+       "max_cue_s": 4.82
+      },
+      "muse_0111_m2": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.56,
+       "max_cue_s": 3.56
+      },
+      "muse_0026_f1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.58,
+       "max_cue_s": 2.58
+      },
+      "muse_0987_m1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.4,
+       "max_cue_s": 2.4
+      },
+      "muse_0055_f1": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 1.8,
+       "max_cue_s": 1.8
+      },
+      "sib_216_8299192327427251127": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 3,
+       "median_cue_s": 4.12,
+       "max_cue_s": 8.62
+      },
+      "sib_1140_14779904443413266911": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 5.93,
+       "max_cue_s": 6.76
+      },
+      "sib_1576_9603329847636300975": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 7.99,
+       "max_cue_s": 8.78
+      },
+      "sib_1549_835087613305637801": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 3.67,
+       "max_cue_s": 4.36
+      },
+      "sib_1111_4855658929333057251": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 4,
+       "median_cue_s": 3.62,
+       "max_cue_s": 5.56
+      },
+      "long_2min": {
+       "checks": {
+        "has_cues": true,
+        "times_present": true,
+        "ordered": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "text_matches_transcript": true,
+        "one_offset_per_word": true,
+        "word_offsets_ordered": true,
+        "srt_roundtrip": true
+       },
+       "cues": 18,
+       "median_cue_s": 6.14,
+       "max_cue_s": 12.78
+      }
+     },
+     "boundary_hits_of_5": 4,
+     "hyp_short": {
+      "muse_0392_m2": "শিল্পকলায় লুকিয়ে থাকে সৃজনশীলতা কুমল সুন্দর্য।",
+      "muse_0111_m2": "এই সত্যার জন্য তুমি অবশে পুরস্কার পাবে",
+      "muse_0026_f1": "আজ তুমি বেশ দায়িত্বশীল আচরণ করেছে",
+      "muse_0987_m1": "তার মুখটা আজখু বিষণ্ণ লাগছিল",
+      "muse_0055_f1": "আজকে রাডদাতা ছিল একদম মজাদার",
+      "sib_216_8299192327427251127": "ইসপুস্ল অব বরঅশি সক্যা্স কারে বংরলান পসককো ছ্অল্পক ্র ম জায়ার্চচেসট লে্ছিলঅ জা ২০ ৫ সালেে ে িমপি কেের াইরের চলে  যায়।",
+      "sib_1140_14779904443413266911": "যদ্দিও উল্টরের তা শেষ িতদারয়  আরেদ কফলে ছিল  স্িেতার পরদরেনি পরপরস্কার রসকিল যে ফিরা আসবে।",
+      "sib_1576_9603329847636300975": "অধ্যান্তরীণ বিষক্রিয়া ৎকনাস্পষ্ট নাও হতে পারে মীভাবের মতো উপসরগগলি ্ুবই সাধারণ যা তাৎক্ষণিকভাবে নির্ণয় করা যায়না।",
+      "sib_1549_835087613305637801": "একই সময়ে জার্মান নবাহিনী মূলত ইউ নৌকা ব্যবহার করে এই ট্রাফিক ামানোর চেষ্টা করছিল।",
+      "sib_1111_4855658929333057251": "এই প্রাদুরভা তি ভারত সরকারকে ুরুতরভাবে ক্ষতিগ্রস্ত অন্চলগুলিতে শুকুর শিকারকারীদে স্তাপনে হাজার হাজার মশার বিনষ্ঠ করত বং কিটনারশক স্ত্রে করার মত বিভিন্ন পদক্তষে গ্রহণ বাধ্য করেছে।"
+     },
+     "hyp_long": "যদ এখনো র্যন্ত পরীক্ষামূলকভাবে টি ভ্যাকসিন ইবলা মুহার রাশ করতে সক্ষ  হয়েছে বে উপস্থিত সংপরমণে চিকিৎসা ন্য পরত কোনো ওষুধ ালোভাবে প্রকা হয়নিদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একতি ্যাকসিন িবোলা মৃত্যুরহার রার্স পর্ট সকষম য় চে তবে উপস্থিৎ সংকরমণের চিকিৎসার জন্য উপযুক্ত কন উরষ ালোভাবে প্রকাশ হয়নিযদিও এখনো পর্যন্ত রীক্ষামূলকভাবে এ হ্যাকসিনিবলা মত তর হার িহাস করতে সক্ষ হয়েছে তবে ইউএসএ জিমন্যাসটিক্স মার্কিন্যুক্তরাষ্ট্রে অলিম্পিক কমিটির চিঠিকে সমর্থন কর এবং মাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপথপরিবেশকে আরো বাড়িয়ে ুলতে অিম্পিক পরবারের প্রকৃত প্রয়োজনীয়তার কথা শিকার করেআমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পি কমিটিই বর্ব সাথে এক মাদের িরিয়াবি র ং াদের খেলার সর ডিসার্টিটিকেইনর রিবরে মদের সংস্থর মদে অ্তথভহ পরিবর্তনের সাতে এ গোলে বিশয়টিত আরও ভালোভাবে সাহা্য হতে পারে।আমরা মার্িন যুক্তরাষ্ট্রে অলিম্পিক কমিটির ই ব পেশত এক র আমাদেয়াবি  ্লাববং তাদের খেলাদুদার সারথে িসার্টি্রিকেশনে রিবত আমাদ সংস্থারমে অরবহ পরিবর্তনের সাথে এগোল বিষয়টিতে আর ভালভাবের সাহায্য হতে পারে।",
+     "versions": {
+      "python": "3.12.13",
+      "torch": "2.12.1+cpu",
+      "transformers": "4.57.6",
+      "numpy": "2.4.6",
+      "threads": 4,
+      "dtype": "float32",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+     },
+     "settings": {
+      "chunk_length_s": 30,
+      "stride_length_s": 5,
+      "call": {
+       "return_timestamps": "word"
+      }
+     },
+     "per_file": [
+      {
+       "name": "muse_0392_m2",
+       "audio_seconds": 5.733,
+       "seconds": 2.4629,
+       "rtf": 0.4296,
+       "runs_seconds": [
+        2.4629
+       ],
+       "error": null,
+       "text": "শিল্পকলায় লুকিয়ে থাকে সৃজনশীলতা কুমল সুন্দর্য।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0111_m2",
+       "audio_seconds": 5.196,
+       "seconds": 2.3279,
+       "rtf": 0.448,
+       "runs_seconds": [
+        2.3279
+       ],
+       "error": null,
+       "text": "এই সত্যার জন্য তুমি অবশে পুরস্কার পাবে",
+       "cues": 1
+      },
+      {
+       "name": "muse_0026_f1",
+       "audio_seconds": 2.952,
+       "seconds": 1.3777,
+       "rtf": 0.4667,
+       "runs_seconds": [
+        1.3777
+       ],
+       "error": null,
+       "text": "আজ তুমি বেশ দায়িত্বশীল আচরণ করেছে",
+       "cues": 1
+      },
+      {
+       "name": "muse_0987_m1",
+       "audio_seconds": 3.213,
+       "seconds": 1.4895,
+       "rtf": 0.4636,
+       "runs_seconds": [
+        1.4895
+       ],
+       "error": null,
+       "text": "তার মুখটা আজখু বিষণ্ণ লাগছিল",
+       "cues": 1
+      },
+      {
+       "name": "muse_0055_f1",
+       "audio_seconds": 2.116,
+       "seconds": 1.0092,
+       "rtf": 0.4769,
+       "runs_seconds": [
+        1.0092
+       ],
+       "error": null,
+       "text": "আজকে রাডদাতা ছিল একদম মজাদার",
+       "cues": 1
+      },
+      {
+       "name": "sib_216_8299192327427251127",
+       "audio_seconds": 19.08,
+       "seconds": 8.8664,
+       "rtf": 0.4647,
+       "runs_seconds": [
+        8.8664
+       ],
+       "error": null,
+       "text": "ইসপুস্ল অব বরঅশি সক্যা্স কারে বংরলান পসককো ছ্অল্পক ্র ম জায়ার্চচেসট লে্ছিলঅ জা ২০ ৫ সালেে ে িমপি কেের াইরের চলে  যায়।",
+       "cues": 3
+      },
+      {
+       "name": "sib_1140_14779904443413266911",
+       "audio_seconds": 13.32,
+       "seconds": 5.9185,
+       "rtf": 0.4443,
+       "runs_seconds": [
+        5.9185
+       ],
+       "error": null,
+       "text": "যদ্দিও উল্টরের তা শেষ িতদারয়  আরেদ কফলে ছিল  স্িেতার পরদরেনি পরপরস্কার রসকিল যে ফিরা আসবে।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1576_9603329847636300975",
+       "audio_seconds": 16.44,
+       "seconds": 7.2546,
+       "rtf": 0.4413,
+       "runs_seconds": [
+        7.2546
+       ],
+       "error": null,
+       "text": "অধ্যান্তরীণ বিষক্রিয়া ৎকনাস্পষ্ট নাও হতে পারে মীভাবের মতো উপসরগগলি ্ুবই সাধারণ যা তাৎক্ষণিকভাবে নির্ণয় করা যায়না।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1549_835087613305637801",
+       "audio_seconds": 7.62,
+       "seconds": 3.202,
+       "rtf": 0.4202,
+       "runs_seconds": [
+        3.202
+       ],
+       "error": null,
+       "text": "একই সময়ে জার্মান নবাহিনী মূলত ইউ নৌকা ব্যবহার করে এই ট্রাফিক ামানোর চেষ্টা করছিল।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1111_4855658929333057251",
+       "audio_seconds": 16.92,
+       "seconds": 7.4838,
+       "rtf": 0.4423,
+       "runs_seconds": [
+        7.4838
+       ],
+       "error": null,
+       "text": "এই প্রাদুরভা তি ভারত সরকারকে ুরুতরভাবে ক্ষতিগ্রস্ত অন্চলগুলিতে শুকুর শিকারকারীদে স্তাপনে হাজার হাজার মশার বিনষ্ঠ করত বং কিটনারশক স্ত্রে করার মত বিভিন্ন পদক্তষে গ্রহণ বাধ্য করেছে।",
+       "cues": 4
+      },
+      {
+       "name": "long_2min",
+       "audio_seconds": 119.4,
+       "seconds": 83.8902,
+       "rtf": 0.7026,
+       "runs_seconds": [
+        83.8902
+       ],
+       "error": null,
+       "text": "যদ এখনো র্যন্ত পরীক্ষামূলকভাবে টি ভ্যাকসিন ইবলা মুহার রাশ করতে সক্ষ  হয়েছে বে উপস্থিত সংপরমণে চিকিৎসা ন্য পরত কোনো ওষুধ ালোভাবে প্রকা হয়নিদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একতি ্যাকসিন িবোলা মৃত্যুরহার রার্স পর্ট সকষম য় চে তবে উপস্থিৎ সংকরমণের চিকিৎসার জন্য উপযুক্ত কন উরষ ালোভাবে প্রকাশ হয়নিযদিও এখনো পর্যন্ত রীক্ষামূলকভাবে এ হ্যাকসিনিবলা মত তর হার িহাস করতে সক্ষ হয়েছে তবে ইউএসএ জিমন্যাসটিক্স মার্কিন্যুক্তরাষ্ট্রে অলিম্পিক কমিটির চিঠিকে সমর্থন কর এবং মাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপথপরিবেশকে আরো বাড়িয়ে ুলতে অিম্পিক পরবারের প্রকৃত প্রয়োজনীয়তার কথা শিকার করেআমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পি কমিটিই বর্ব সাথে এক মাদের িরিয়াবি র ং াদের খেলার সর ডিসার্টিটিকেইনর রিবরে মদের সংস্থর মদে অ্তথভহ পরিবর্তনের সাতে এ গোলে বিশয়টিত আরও ভালোভাবে সাহা্য হতে পারে।আমরা মার্িন যুক্তরাষ্ট্রে অলিম্পিক কমিটির ই ব পেশত এক র আমাদেয়াবি  ্লাববং তাদের খেলাদুদার সারথে িসার্টি্রিকেশনে রিবত আমাদ সংস্থারমে অরবহ পরিবর্তনের সাথে এগোল বিষয়টিতে আর ভালভাবের সাহায্য হতে পারে।",
+       "cues": 18
+      }
+     ]
+    },
+    "silencedetect": {
+     "source": "silencedetect",
+     "timestamps_ok": true,
+     "ram_mb": {
+      "after_imports": 268.3,
+      "after_load": 430.9,
+      "after_warmup": 1539.8,
+      "after_short_set": 1805.1,
+      "final": 1869.2
+     },
+     "ram_ok": true,
+     "rtf_short_pooled": 0.3878,
+     "rtf_long": 0.3856,
+     "rtf_ok": true,
+     "long_input": {
+      "checks": {
+       "no_exception": true,
+       "non_empty": true,
+       "bengali_share_at_least_90": true,
+       "covers_80_percent_of_audio": true,
+       "at_least_half_the_reference_words": true
+      },
+      "bengali_share": 1.0,
+      "last_end_share": 0.994,
+      "hyp_words": 159,
+      "ref_words": 169
+     },
+     "long_input_checks_ok": true,
+     "worker_error": null,
+     "file_errors": {},
+     "load_seconds": 9.13,
+     "timestamps": {
+      "muse_0392_m2": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 4.86,
+       "max_cue_s": 4.86,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "muse_0111_m2": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.05,
+       "max_cue_s": 3.05,
+       "empty_segments": 0,
+       "silences": 2
+      },
+      "muse_0026_f1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.95,
+       "max_cue_s": 2.95,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "muse_0987_m1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 3.21,
+       "max_cue_s": 3.21,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "muse_0055_f1": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 2.12,
+       "max_cue_s": 2.12,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "sib_216_8299192327427251127": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 8.93,
+       "max_cue_s": 8.93,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "sib_1140_14779904443413266911": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 1,
+       "median_cue_s": 12.05,
+       "max_cue_s": 12.05,
+       "empty_segments": 0,
+       "silences": 1
+      },
+      "sib_1576_9603329847636300975": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 3,
+       "median_cue_s": 3.06,
+       "max_cue_s": 6.89,
+       "empty_segments": 0,
+       "silences": 4
+      },
+      "sib_1549_835087613305637801": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 3.27,
+       "max_cue_s": 4.24,
+       "empty_segments": 0,
+       "silences": 2
+      },
+      "sib_1111_4855658929333057251": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 2,
+       "median_cue_s": 8.46,
+       "max_cue_s": 8.46,
+       "empty_segments": 0,
+       "silences": 0
+      },
+      "long_2min": {
+       "checks": {
+        "has_cues": true,
+        "segments_1_to_15_s": true,
+        "ordered_disjoint": true,
+        "within_audio": true,
+        "text_nonempty": true,
+        "srt_roundtrip": true
+       },
+       "cues": 14,
+       "median_cue_s": 7.8,
+       "max_cue_s": 13.98,
+       "empty_segments": 0,
+       "silences": 12
+      }
+     },
+     "boundary_hits_of_5": 4,
+     "hyp_short": {
+      "muse_0392_m2": "শিল্পকলায় লুকিয়ে থাকে সৃজনশীলতার কুমল সুন্দর্য।",
+      "muse_0111_m2": "ই সত্যতার জন্য তুমি অমশে পুরস্কার পাবে।",
+      "muse_0026_f1": "আজ তুমি বেশ দায়িত্বশীল আচরণ করেছে",
+      "muse_0987_m1": "তার মুখটা আজখু বিষণ্ণ লাগছিল",
+      "muse_0055_f1": "আজকে রাডদাতা ছিল একদম মজাদার",
+      "sib_216_8299192327427251127": "সপু এবং স গ পাশপাশি স্কো কারারে এবং  লাান  স্পোোর্টসঅলিম্পিক পপ্রোগ্রামে চচেষ্্টা পলি ছিল  জা ০২০৫ সালে  ভোটে অলিম্পিক কেনদরের বারাইরে চলে যালায়।",
+      "sib_1140_14779904443413266911": "দদিও  উইলফেতা শশেষ িতদায়  আবের হলেছিল  পছস্িোর পর দে নির রস্কার পপরেছিল যে ফিরে আসবে।",
+      "sib_1576_9603329847636300975": "অভ্যান্তরীণ বিস্ক্রিয়া টৎখানা স্পষ্ট নাও হতে পারে মীভাবের মতো পসরগগলি খুবই সাধারণ যা তাৎক্ষণিকভাবে নির্ণয় করা যায়না",
+      "sib_1549_835087613305637801": "একই সময় জার্মান নৌবাহিনী মূলত ইউনৌকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টা করছি",
+      "sib_1111_4855658929333057251": "এই প্রাদুরভ্রাপ্তি ভারত সরকারকে গুরুতরভাবে ক্ষতিগ্রস্ত অঞ্চলগুলিতে শুকুর শিকারকারীদের স্থাপনের ার হাজার মশার বিনষ্ট করতে এবং কিটনাশক স্প্রে করার মতো বিভিন্ন পদক্ষেপগ্রহণ বাধ্য করেছে।"
+     },
+     "hyp_long": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ইবলা মৃতুহার রাস কোর্টে সক্ষম হয়েছে তবে উপস্থিত সংক্রমণের চিকিৎৎসার ন্য পরযুক্ত কোনো ওশু ভালোভাবে প্রকাশ হয়নি যদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিম িগোলা ুমৃতযুরহার রাস কর্তি সক্ষম হয়েছে তবে উপস্থিত সংক্রমণে। চিকিৎসার জন্য উপযুক্ত পনওষ ভালোভাবে প্রকাশ হয়নিযদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসেন। ই বোলা মৃত তর হার িহাস করতে সক্ষম হয়েছে তবে পস্থিত ংক্রমণের চিকিৎসার্য উপযুক্ত কোনো উসুত ভালোভাবে রকাশ হয়নি। ইউএসএ জিমন্যাসটস মার্কিন যুকতরাষ্ট্রে অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপথ পরিবেশকে। আরো বাড়িয়ে তুলতে অলিম্পিক পরিবারের ্রকৃত প্রয়োজনীয়তার কথা শিকার করে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটি এই বক্তব্যে সাতি এক মরজি মাদের ক্রিয়াবিদ ওপ ক্লাব এবং খাদের খেলাদুলার সার্থে ডিসার্টিফিকেশনের রিবর্তে আমাদ সস্থার মধ্যে অর্থভহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালোাবে সাহায্য হতে পারে আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমতযে আমাদের িয়াবি  ক্লাব বং তাদের খেলাদুলার সার্থে ডিসারটিক্রিকেশনে পরিব্ত আমাদের সংস্থার মতে অর্্রহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালোভাবে সাহায্য হতে পারে",
+     "versions": {
+      "python": "3.12.13",
+      "torch": "2.12.1+cpu",
+      "transformers": "4.57.6",
+      "numpy": "2.4.6",
+      "threads": 4,
+      "dtype": "float32",
+      "platform": "Windows-11-10.0.26300-SP0"
+     },
+     "settings": {
+      "noise_db": -35,
+      "min_silence_s": 0.5,
+      "segment_s": [
+       1.0,
+       15.0
+      ],
+      "ffmpeg": "ffmpeg -nostdin -hide_banner -i <file>.wav -af silencedetect=noise=-35dB:d=0.5 -f null -"
+     },
+     "per_file": [
+      {
+       "name": "muse_0392_m2",
+       "audio_seconds": 5.733,
+       "seconds": 2.2537,
+       "rtf": 0.3931,
+       "runs_seconds": [
+        2.2537
+       ],
+       "error": null,
+       "text": "শিল্পকলায় লুকিয়ে থাকে সৃজনশীলতার কুমল সুন্দর্য।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0111_m2",
+       "audio_seconds": 5.196,
+       "seconds": 1.4302,
+       "rtf": 0.2753,
+       "runs_seconds": [
+        1.4302
+       ],
+       "error": null,
+       "text": "ই সত্যতার জন্য তুমি অমশে পুরস্কার পাবে।",
+       "cues": 1
+      },
+      {
+       "name": "muse_0026_f1",
+       "audio_seconds": 2.952,
+       "seconds": 1.354,
+       "rtf": 0.4587,
+       "runs_seconds": [
+        1.354
+       ],
+       "error": null,
+       "text": "আজ তুমি বেশ দায়িত্বশীল আচরণ করেছে",
+       "cues": 1
+      },
+      {
+       "name": "muse_0987_m1",
+       "audio_seconds": 3.213,
+       "seconds": 1.467,
+       "rtf": 0.4566,
+       "runs_seconds": [
+        1.467
+       ],
+       "error": null,
+       "text": "তার মুখটা আজখু বিষণ্ণ লাগছিল",
+       "cues": 1
+      },
+      {
+       "name": "muse_0055_f1",
+       "audio_seconds": 2.116,
+       "seconds": 1.0345,
+       "rtf": 0.4889,
+       "runs_seconds": [
+        1.0345
+       ],
+       "error": null,
+       "text": "আজকে রাডদাতা ছিল একদম মজাদার",
+       "cues": 1
+      },
+      {
+       "name": "sib_216_8299192327427251127",
+       "audio_seconds": 19.08,
+       "seconds": 7.5867,
+       "rtf": 0.3976,
+       "runs_seconds": [
+        7.5867
+       ],
+       "error": null,
+       "text": "সপু এবং স গ পাশপাশি স্কো কারারে এবং  লাান  স্পোোর্টসঅলিম্পিক পপ্রোগ্রামে চচেষ্্টা পলি ছিল  জা ০২০৫ সালে  ভোটে অলিম্পিক কেনদরের বারাইরে চলে যালায়।",
+       "cues": 2
+      },
+      {
+       "name": "sib_1140_14779904443413266911",
+       "audio_seconds": 13.32,
+       "seconds": 5.3656,
+       "rtf": 0.4028,
+       "runs_seconds": [
+        5.3656
+       ],
+       "error": null,
+       "text": "দদিও  উইলফেতা শশেষ িতদায়  আবের হলেছিল  পছস্িোর পর দে নির রস্কার পপরেছিল যে ফিরে আসবে।",
+       "cues": 1
+      },
+      {
+       "name": "sib_1576_9603329847636300975",
+       "audio_seconds": 16.44,
+       "seconds": 5.3201,
+       "rtf": 0.3236,
+       "runs_seconds": [
+        5.3201
+       ],
+       "error": null,
+       "text": "অভ্যান্তরীণ বিস্ক্রিয়া টৎখানা স্পষ্ট নাও হতে পারে মীভাবের মতো পসরগগলি খুবই সাধারণ যা তাৎক্ষণিকভাবে নির্ণয় করা যায়না",
+       "cues": 3
+      },
+      {
+       "name": "sib_1549_835087613305637801",
+       "audio_seconds": 7.62,
+       "seconds": 2.9363,
+       "rtf": 0.3853,
+       "runs_seconds": [
+        2.9363
+       ],
+       "error": null,
+       "text": "একই সময় জার্মান নৌবাহিনী মূলত ইউনৌকা ব্যবহার করে এই ট্রাফিক থামানোর চেষ্টা করছি",
+       "cues": 2
+      },
+      {
+       "name": "sib_1111_4855658929333057251",
+       "audio_seconds": 16.92,
+       "seconds": 7.1587,
+       "rtf": 0.4231,
+       "runs_seconds": [
+        7.1587
+       ],
+       "error": null,
+       "text": "এই প্রাদুরভ্রাপ্তি ভারত সরকারকে গুরুতরভাবে ক্ষতিগ্রস্ত অঞ্চলগুলিতে শুকুর শিকারকারীদের স্থাপনের ার হাজার মশার বিনষ্ট করতে এবং কিটনাশক স্প্রে করার মতো বিভিন্ন পদক্ষেপগ্রহণ বাধ্য করেছে।",
+       "cues": 2
+      },
+      {
+       "name": "long_2min",
+       "audio_seconds": 119.4,
+       "seconds": 46.0423,
+       "rtf": 0.3856,
+       "runs_seconds": [
+        46.0423
+       ],
+       "error": null,
+       "text": "যদিও এখনও পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিন ইবলা মৃতুহার রাস কোর্টে সক্ষম হয়েছে তবে উপস্থিত সংক্রমণের চিকিৎৎসার ন্য পরযুক্ত কোনো ওশু ভালোভাবে প্রকাশ হয়নি যদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসিম িগোলা ুমৃতযুরহার রাস কর্তি সক্ষম হয়েছে তবে উপস্থিত সংক্রমণে। চিকিৎসার জন্য উপযুক্ত পনওষ ভালোভাবে প্রকাশ হয়নিযদিও এখনো পর্যন্ত পরীক্ষামূলকভাবে একটি ভ্যাকসেন। ই বোলা মৃত তর হার িহাস করতে সক্ষম হয়েছে তবে পস্থিত ংক্রমণের চিকিৎসার্য উপযুক্ত কোনো উসুত ভালোভাবে রকাশ হয়নি। ইউএসএ জিমন্যাসটস মার্কিন যুকতরাষ্ট্রে অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলেটিদের ক্ষেত্রে নিরাপথ পরিবেশকে। আরো বাড়িয়ে তুলতে অলিম্পিক পরিবারের ্রকৃত প্রয়োজনীয়তার কথা শিকার করে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটি এই বক্তব্যে সাতি এক মরজি মাদের ক্রিয়াবিদ ওপ ক্লাব এবং খাদের খেলাদুলার সার্থে ডিসার্টিফিকেশনের রিবর্তে আমাদ সস্থার মধ্যে অর্থভহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালোাবে সাহায্য হতে পারে আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমতযে আমাদের িয়াবি  ক্লাব বং তাদের খেলাদুলার সার্থে ডিসারটিক্রিকেশনে পরিব্ত আমাদের সংস্থার মতে অর্্রহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালোভাবে সাহায্য হতে পারে",
+       "cues": 14
+      }
+     ]
+    }
+   },
+   "side_checks": {
+    "model": {
+     "same_text_as_frozen_p2_of_10": 7,
+     "wer_short_10": 0.5669291338582677,
+     "wer_long": 0.7396449704142012
+    },
+    "silencedetect": {
+     "same_text_as_frozen_p2_of_10": 3,
+     "wer_short_10": 0.5039370078740157,
+     "wer_long": 0.47337278106508873
+    }
+   }
+  }
+ },
+ "pooled_wer": {
+  "xls-r-300m-bengali": {
+   "wer": 0.44073191433794723,
+   "lo": 0.4300915574559757,
+   "hi": 0.4506515562232601
+  },
+  "BanglaASR": {
+   "wer": 0.37266583964481587,
+   "lo": 0.3645313730637963,
+   "hi": 0.38084134848926454
+  }
+ },
+ "p3_drops": {
+  "BanglaASR": {
+   "char_bm": 0.0245,
+   "char_sib": 0.0599,
+   "char_mean": 0.0422,
+   "word_mean": 0.051000000000000004
+  },
+  "xls-r-300m-bengali": {
+   "char_bm": 0.0181,
+   "char_sib": 0.0947,
+   "char_mean": 0.056400000000000006,
+   "word_mean": 0.08199999999999999
+  }
+ },
+ "audio": {
+  "short": [
+   "muse_0392_m2",
+   "muse_0111_m2",
+   "muse_0026_f1",
+   "muse_0987_m1",
+   "muse_0055_f1",
+   "sib_216_8299192327427251127",
+   "sib_1140_14779904443413266911",
+   "sib_1576_9603329847636300975",
+   "sib_1549_835087613305637801",
+   "sib_1111_4855658929333057251"
+  ],
+  "long": {
+   "name": "long_2min",
+   "constituents": [
+    "sib_1007_10173214416112429222",
+    "sib_1007_1394296299615339342",
+    "sib_1007_9969543251790849252",
+    "sib_1010_17849035764892238809",
+    "sib_1011_8038255511853466933",
+    "sib_1011_8664990033458211399"
+   ],
+   "boundaries_s": [
+    18.54,
+    35.82,
+    51.9,
+    69.48,
+    93.0
+   ],
+   "audio_sha256": "a4966870225094136f3efcad88267ce7b732d3f15faa810f43278b3ffb19c1b9",
+   "seconds": 119.4,
+   "reference": "যদিও এখনও পর্যন্ত পরীক্ষামূলক ভাবে একটি ভ্যাকসিন ইবোলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালোভাবে প্রকাশ হয়নি। যদিও এখনও পর্যন্ত পরীক্ষামূলক ভাবে একটি ভ্যাকসিন ইবোলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালোভাবে প্রকাশ হয়নি। যদিও এখনও পর্যন্ত পরীক্ষামূলক ভাবে একটি ভ্যাকসিন ইবোলা মৃত্যুর হার হ্রাস করতে সক্ষম হয়েছে, তবে উপস্থিত সংক্রমণের চিকিৎসার জন্য উপযুক্ত কোন ওষুধ ভালোভাবে প্রকাশ হয়নি। ইউএসএ জিমন্যাস্টিকস মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির চিঠিকে সমর্থন করে এবং আমাদের সকল অ্যাথলিটদের ক্ষেত্রে নিরাপদ পরিবেশকে আরও বাড়িয়ে তুলতে অলিম্পিক পরিবারের প্রকৃত প্রয়োজনীয়তার কথা স্বীকার করে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদের ক্রীড়াবিদ ও ক্লাব এবং তাদের খেলাধূলার স্বার্থে, ডি সার্টিফিকেশনের পরিবর্তে আমাদের সংস্থার মধ্যে অর্থবহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালভাবে সাহায্য হতে পারে। আমরা মার্কিন যুক্তরাষ্ট্রের অলিম্পিক কমিটির এই বক্তব্যের সাথে একমত যে আমাদের ক্রীড়াবিদ ও ক্লাব এবং তাদের খেলাধূলার স্বার্থে, ডি সার্টিফিকেশনের পরিবর্তে আমাদের সংস্থার মধ্যে অর্থবহ পরিবর্তনের সাথে এগোলে বিষয়টিতে আরও ভালভাবে সাহায্য হতে পারে।"
+  }
+ },
+ "decision": {
+  "chosen": "xls-r-300m-bengali",
+  "rule": "the only candidate that passes all five criteria; no ranking needed",
+  "passers": [
+   "xls-r-300m-bengali"
+  ]
+ }
+}
