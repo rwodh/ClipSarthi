@@ -61,6 +61,7 @@ class BanglaModel:
     networks: list
     licence: str
     dataset: str
+    calibration: dict | None = None      # {"temperature": T, "threshold": t, ...} from calibration.json; None until calibrated
 
 
 def load_model(directory) -> BanglaModel:
@@ -75,7 +76,10 @@ def load_model(directory) -> BanglaModel:
         net = _build_network(len(vocab), len(cfg["labels"]))
         net.load_state_dict(torch.load(directory / f"seed{seed}.pt", map_location="cpu", weights_only=True))
         networks.append(net.eval())
-    return BanglaModel(directory.name, cfg["labels"], cfg["max_length"], vocab, networks, cfg["licence"], cfg["dataset"])
+    calibration = None
+    if (directory / "calibration.json").exists():
+        calibration = json.loads((directory / "calibration.json").read_text(encoding="utf-8"))
+    return BanglaModel(directory.name, cfg["labels"], cfg["max_length"], vocab, networks, cfg["licence"], cfg["dataset"], calibration)
 
 
 @st.cache_resource
@@ -110,8 +114,8 @@ def split_pieces(text: str, max_length: int) -> list[str]:
     return pieces
 
 
-def predict_pieces(model: BanglaModel, pieces: list[str]) -> np.ndarray:
-    """(n_pieces, n_classes): softmax probabilities averaged over the model's seed networks."""
+def piece_logits(model: BanglaModel, pieces: list[str]) -> np.ndarray:
+    """(n_seeds, n_pieces, n_classes) float32 logits of the model's seed networks, before any softmax."""
     import torch
 
     ids = torch.zeros((len(pieces), model.max_length), dtype=torch.long)
@@ -123,26 +127,63 @@ def predict_pieces(model: BanglaModel, pieces: list[str]) -> np.ndarray:
     runs = []
     with torch.inference_mode():
         for net in model.networks:
-            parts = [torch.softmax(net(ids[i:i + BATCH], lengths[i:i + BATCH]), dim=-1) for i in range(0, len(pieces), BATCH)]
-            runs.append(torch.cat(parts).numpy().astype(np.float64))
-    return np.mean(np.stack(runs), axis=0)
+            runs.append(torch.cat([net(ids[i:i + BATCH], lengths[i:i + BATCH]) for i in range(0, len(pieces), BATCH)]).numpy())
+    return np.stack(runs)
 
 
-def classify(model: BanglaModel, segment_texts: list[str]) -> dict:
-    """Probabilities for a whole transcript: the character-length-weighted average over every piece of every segment."""
+def piece_probabilities(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    """(n_pieces, n_classes): the mean over seeds of softmax(logits / temperature). With temperature 1.0 this is exactly the
+    uncalibrated value (dividing float32 logits by 1.0 changes nothing)."""
+    import torch
+
+    if not (isinstance(temperature, (int, float)) and np.isfinite(temperature) and temperature > 0):
+        raise ValueError(f"temperature must be a positive number, got {temperature!r}")
+    probs = torch.softmax(torch.from_numpy(logits) / float(temperature), dim=-1).numpy().astype(np.float64)
+    return np.mean(probs, axis=0)
+
+
+def aggregate(logits: np.ndarray, lengths, temperature: float = 1.0) -> np.ndarray:
+    """(n_classes,): the character-length-weighted average of the pieces' probabilities. The one place the transcript-level
+    probabilities are computed; the app and the A7 evaluation both use it."""
+    probs = piece_probabilities(logits, temperature)
+    weights = np.asarray(lengths, dtype=np.float64)
+    return (probs * weights[:, None]).sum(axis=0) / weights.sum()
+
+
+def predict_pieces(model: BanglaModel, pieces: list[str], temperature: float = 1.0) -> np.ndarray:
+    """(n_pieces, n_classes): probabilities averaged over the model's seed networks."""
+    return piece_probabilities(piece_logits(model, pieces), temperature)
+
+
+def prepare(model: BanglaModel, segment_texts: list[str]) -> list[str]:
+    """Every segment normalised (frozen strict normaliser) and split into pieces of at most the model's input length."""
     pieces = []
     for text in segment_texts:
         pieces += split_pieces(normalise_strict(text), model.max_length)
+    return pieces
+
+
+def classify(model: BanglaModel, segment_texts: list[str], temperature=None, threshold=None) -> dict:
+    """Probabilities for a whole transcript. ``temperature`` and ``threshold`` default to the model's calibration.json (temperature 1.0
+    and no threshold when there is none). ``confidence`` is the display value; ``confidence_raw`` is the same number unrounded, as a
+    fraction, and is what ``abstain`` compares with the threshold: abstain when it is below the threshold."""
+    calibration = model.calibration or {}
+    temperature = temperature if temperature is not None else calibration.get("temperature", 1.0)
+    threshold = threshold if threshold is not None else calibration.get("threshold")
+    pieces = prepare(model, segment_texts)
     if not pieces:
         return {"success": False, "error": "no text to classify"}
-    probs = predict_pieces(model, pieces)
-    weights = np.array([len(p) for p in pieces], dtype=np.float64)
-    mean = (probs * weights[:, None]).sum(axis=0) / weights.sum()
+    mean = aggregate(piece_logits(model, pieces), [len(p) for p in pieces], temperature)
     order = np.argsort(-mean, kind="stable")
+    top = float(mean[order[0]])
     return {
         "success":         True,
         "label":           model.labels[int(order[0])],
-        "confidence":      round(float(mean[order[0]]) * 100, 1),
+        "confidence":      round(top * 100, 1),
+        "confidence_raw":  top,
+        "temperature":     temperature,
+        "threshold":       threshold,
+        "abstain":         threshold is not None and bool(top < threshold),
         "top_predictions": [{"category": model.labels[int(i)], "confidence": round(float(mean[i]) * 100, 1)} for i in order],
         "pieces":          len(pieces),
     }

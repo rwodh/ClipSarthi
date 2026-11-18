@@ -127,17 +127,23 @@ class StubModel:
     labels = ["negative", "positive"]
     max_length = 10
     name, licence, dataset = "stub", "CC BY 4.0", "stub"
+    calibration = None
+
+
+def logits_for(probs):
+    """Float32 logits (one seed) whose softmax is ``probs``."""
+    return np.log(np.asarray(probs, dtype=np.float64))[None, :, :].astype(np.float32)
 
 
 def test_probabilities_are_averaged_weighted_by_piece_length(monkeypatch):
     # pieces after normalisation and splitting at 10 characters: "aaaa bbbb" (9), "cc" (2)
     seen = []
 
-    def fake_predict(model, pieces):
+    def fake_logits(model, pieces):
         seen.extend(pieces)
-        return np.array([[0.2, 0.8], [0.9, 0.1]])
+        return logits_for([[0.2, 0.8], [0.9, 0.1]])
 
-    monkeypatch.setattr(bc, "predict_pieces", fake_predict)
+    monkeypatch.setattr(bc, "piece_logits", fake_logits)
     monkeypatch.setattr(bc, "normalise_strict", lambda t: t)
 
     result = bc.classify(StubModel(), ["aaaa bbbb cc"])
@@ -152,7 +158,7 @@ def test_probabilities_are_averaged_weighted_by_piece_length(monkeypatch):
 
 def test_pieces_never_cross_segments(monkeypatch):
     seen = []
-    monkeypatch.setattr(bc, "predict_pieces", lambda m, p: (seen.extend(p), np.full((len(p), 2), 0.5))[1])
+    monkeypatch.setattr(bc, "piece_logits", lambda m, p: (seen.extend(p), np.zeros((1, len(p), 2), dtype=np.float32))[1])
     monkeypatch.setattr(bc, "normalise_strict", lambda t: t)
 
     bc.classify(StubModel(), ["aa bb", "cc dd"])

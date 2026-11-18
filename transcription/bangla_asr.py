@@ -35,6 +35,9 @@ def _load_bangla_asr():
     import torch
     from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
+    # The pinned revision has no model.safetensors, so transformers would start a background thread that downloads a
+    # converted copy (about 1.26 GB) from a Hub pull request. The copy is never used: switch that conversion off.
+    os.environ["DISABLE_SAFETENSORS_CONVERSION"] = "true"
     try:
         processor = Wav2Vec2Processor.from_pretrained(BANGLA_ASR_REPO, revision=BANGLA_ASR_REVISION)
         model = Wav2Vec2ForCTC.from_pretrained(
