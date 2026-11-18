@@ -278,3 +278,26 @@ talk; equal cuts ignore pauses and can split words. That justifies the test, not
 - The app-style hypotheses use the app's code at one commit and one machine; another CPU or thread count could change a few
   outputs.
 - Topic may not meet its target at any useful coverage; that outcome is reported as it is.
+
+## 19. Dated notes (amendments, each written before the number it affects)
+
+### Note 1, 19 November 2026 (the owner's two changes; written before any A7 result)
+
+1. **Where the app-style regeneration runs (changes the "code" line of section 5).** In a **separate git worktree of
+   `product/m3-bangla-pathway`, checked out at `262da2331640d3c96be5fae3de761b8a62299387`** (the pushed head) and not "the commit that
+   contains section 4". Offline prefix: `UV_OFFLINE=1 UV_NO_SYNC=1 UV_FROZEN=1 PYTHONUTF8=1 PYTHONIOENCODING=utf-8 HF_HUB_OFFLINE=1
+   TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1`. The full 40-character commit hash is read from the worktree at the start, must be
+   the one above (otherwise the run stops), and is **recorded in every output record** and in the run's metadata. Consequences, stated
+   now: that commit does not yet contain the download fix of section 4 (the conversion thread cannot start offline, and the fix
+   changes only an environment variable before the model load, so the later commit cannot change a hypothesis); the script is
+   `research/m2/a7_regenerate.py` on `research/m2` and takes the worktree path (not a product-branch script as listed in
+   section 15); the app code it runs is the worktree's, imported unchanged.
+2. **Section 13 (Common Voice transfer diagnostic) becomes optional.** It runs only after all core A7a results (sections 5 to 12)
+   exist, and only if time allows. If it is skipped, the report says so; no verdict, threshold or UI rule depends on it.
+
+### The gate between regeneration and calibration (the owner's instruction, 19 November 2026)
+
+Calibration (sections 9 to 12) is **not run until the regeneration is complete and verified**: exactly 5,756 of 5,756 reported
+recordings, none missing, none duplicated, none from `asr_dev` or the 8 excluded recordings, every record carrying the commit hash
+above. Any other state is a stop condition that is reported. The deterministic fold-model retrain and the frozen-CSV check
+(section 6) may run while the regeneration runs; they use no hypothesis of A7's own.
