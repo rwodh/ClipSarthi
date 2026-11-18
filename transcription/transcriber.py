@@ -3,7 +3,7 @@ import time
 import streamlit as st
 import whisper
 
-from config import OUTPUTS_TRANS, WHISPER_MODEL
+from config import LANGUAGE_AUTO, LANGUAGE_CHOICES, OUTPUTS_TRANS, WHISPER_MODEL
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -32,28 +32,46 @@ def detect_language(model, audio):
     return code, float(probs[code])
 
 
-def transcribe_audio(audio_path, model_name=WHISPER_MODEL, output_folder=str(OUTPUTS_TRANS)):
+def transcribe_audio(audio_path, model_name=WHISPER_MODEL, output_folder=str(OUTPUTS_TRANS), language=LANGUAGE_AUTO):
+    """
+    ``language`` is the user's choice: "auto" (default, Whisper detects the language), "bn" or "en".
+    A manual choice skips detection: "bn" goes straight to the Bangla pathway (Whisper is not even
+    loaded), "en" makes Whisper transcribe as English.
+    """
 
     os.makedirs(output_folder, exist_ok=True)
 
     try:
+        if language not in LANGUAGE_CHOICES:
+            raise ValueError(f"Unknown language choice: {language!r} (expected one of {sorted(LANGUAGE_CHOICES)})")
+
+        if language == BANGLA_CODE:
+            logger.info("Language chosen manually: Bangla — using the Bangla pathway without detection")
+            from transcription.bangla_asr import transcribe_bangla
+            return transcribe_bangla(whisper.load_audio(audio_path), audio_path, output_folder)
+
         model = _load_whisper(model_name)
 
-        # Bangla goes to the experimental Bangla pathway; every other language takes the
-        # unchanged Whisper path below. If detection itself fails, the unchanged path runs.
-        try:
-            audio = whisper.load_audio(audio_path)
-            detected, probability = detect_language(model, audio)
-        except Exception:
-            logger.exception("Language detection failed for %s — using the default path", audio_path)
-            audio, detected, probability = None, None, 0.0
-        if detected == BANGLA_CODE:
-            logger.info("Detected Bangla (p=%.2f) — using the Bangla pathway", probability)
-            from transcription.bangla_asr import transcribe_bangla
-            return transcribe_bangla(audio, audio_path, output_folder)
+        if language == LANGUAGE_AUTO:
+            # Bangla goes to the experimental Bangla pathway; every other language takes the
+            # unchanged Whisper path below. If detection itself fails, the unchanged path runs.
+            try:
+                audio = whisper.load_audio(audio_path)
+                detected, probability = detect_language(model, audio)
+            except Exception:
+                logger.exception("Language detection failed for %s — using the default path", audio_path)
+                audio, detected, probability = None, None, 0.0
+            if detected == BANGLA_CODE:
+                logger.info("Detected Bangla (p=%.2f) — using the Bangla pathway", probability)
+                from transcription.bangla_asr import transcribe_bangla
+                return transcribe_bangla(audio, audio_path, output_folder)
 
         t_start = time.time()
-        result  = model.transcribe(audio_path)
+        if language == LANGUAGE_AUTO:
+            result = model.transcribe(audio_path)
+        else:
+            logger.info("Language chosen manually: %s — detection skipped", language)
+            result = model.transcribe(audio_path, language=language)
         t_end   = time.time()
 
         transcript_text  = result["text"]

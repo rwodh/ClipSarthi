@@ -58,3 +58,10 @@ BANGLA_WER = {
     "banglamuse": (27.6, 26.7, 28.5),
     "sib_fleurs": (54.3, 53.1, 55.4),
 }
+
+# ── Language choice in the UI ──────────────────────────────────────────────────
+# "auto" is the default and keeps the original behaviour (Whisper detects the language).
+# A manual choice skips detection: "bn" goes straight to the Bangla pathway, "en" makes
+# Whisper transcribe as English.
+LANGUAGE_AUTO    = "auto"
+LANGUAGE_CHOICES = {"auto": "Auto-detect", "bn": "Bangla", "en": "English"}

@@ -221,7 +221,9 @@ uv run pytest -q
 | Experimental | Bangla (`bn`) | Transcript and subtitles from a dedicated Bangla speech model (word error rate about 44% on read speech, see below); experimental sentiment and topic with their confidence; no category, keywords or summary |
 | Unsupported | Every other language | Transcript and subtitles as produced by the speech model, which may be unreliable; no category, sentiment, keywords or summary |
 
-The language is the one Whisper detects. Mixed-language (code-mixed) audio is not validated.
+By default the language is the one Whisper detects. Mixed-language (code-mixed) audio is not validated.
+
+**Language choice.** Above the tabs, *Spoken language* offers **Auto-detect** (the default, exactly the behaviour described above), **Bangla** and **English**. A manual choice skips detection: *Bangla* goes straight to the Bangla pathway (Whisper `base` is not even loaded), *English* makes Whisper transcribe the audio as English. Use it when the detector gets the language wrong; in the Bangla smoke test it called one of 11 Bangla recordings Greek. The choice applies to a URL, an upload and a whole batch. A wrong manual choice gives poor output (English chosen for Bangla audio produces nonsense and then runs the English analysis on it).
 
 ### Bangla pathway (experimental)
 
@@ -237,7 +239,9 @@ When Whisper `base` detects Bangla, the audio does not go through Whisper's own 
 
 Both CNNs read text normalised with the frozen normaliser v1.0.2. Its two files are vendored byte-identical under `nlp/vendor/normaliser_v1_0_2/` (SHA-256 checked at load and in the tests) and loaded by path through `nlp/bangla_normaliser.py`: `m2_common.py` already falls back to `import m2_numparse`, so it works there unchanged and no path was altered. The only new direct dependency is `regex`, which the normaliser imports.
 
-**Speed and memory of this pathway**, measured on a 6-core laptop CPU (7.2 GB RAM, Windows): after the one-off model load (10 to 15 s) it ran at 0.22 to 0.26 times real time (a two-minute file in 26 s). The process peaked at 2.4 GB of working set (resident memory) with Whisper `base`, XLS-R and both CNNs loaded, and at 2.5 GB when an English job had run in the same process first. Peak *committed* memory, an upper bound that Windows' trimming of idle pages hides from the working set, was 3.9 GB and 6.3 GB in those two cases, mostly during the one-off load of the 1.3 GB XLS-R checkpoint. Reproduce with `uv run python scripts/check_bangla_memory.py clip.wav [--after-english english.wav]`, which runs everything in one process and prints both figures.
+**Speed.** Measured on a 6-core laptop CPU (7.2 GB RAM, Windows): after the one-off model load (10 to 15 s) the Bangla pathway ran at 0.22 to 0.26 times real time (a two-minute file in 26 s).
+
+**Memory.** Resident memory (the working set) is **about 2.5 GB** with Whisper `base`, XLS-R and both Bangla CNNs loaded (2.4 GB in a Bangla-only session, 2.5 GB when an English job had run in the same process first). **Committed memory reaches about 6.3 GB in the worst case**, a Bangla job after an English job in the same session (3.9 GB for Bangla alone), mostly during the one-off load of the 1.3 GB XLS-R checkpoint; it is **backed by the page file** rather than all being resident, because Windows trims idle pages out of the working set. On an 8 GB laptop keep the system-managed page file enabled: with little free RAM, a Bangla job after an English one can be slow while pages move to the page file. Reproduce with `uv run python scripts/check_bangla_memory.py clip.wav [--after-english english.wav]`, which runs everything in one process and prints both figures.
 
 Data and model credits: BanglaMUSE (Nayeem et al., 2025, Mendeley Data, CC BY 4.0); SIB-Fleurs (Schmidt et al., Fleurs-SLU, 2025, CC BY-SA 4.0), built on FLEURS (Conneau et al., 2022, CC BY 4.0) and SIB-200; XLS-R: `facebook/wav2vec2-xls-r-300m` fine-tuned on OpenSLR 53 by `arijitx`. These credits are also shown in the app next to the Bangla results.
 
@@ -246,7 +250,7 @@ Data and model credits: BanglaMUSE (Nayeem et al., 2025, Mendeley Data, CC BY 4.
 ## Known limitations
 
 * Downstream NLP for English (category, sentiment, keywords, summary) is English-only; Bangla gets only the experimental sentiment and topic
-* Whisper `base` is used only to detect the language, and its Bangla detection has not been measured on audio from video; Bangla speech that is detected as another language takes the ordinary Whisper path and is unreliable (see `research/`)
+* Whisper `base` is used only to detect the language, and its Bangla detection has not been measured on audio from video (it misrouted 1 of 11 test recordings); Bangla speech that is detected as another language takes the ordinary Whisper path and is unreliable, so choose *Bangla* manually when that happens (see `research/`)
 * The Bangla pathway was tested on read speech only; spontaneous, noisy or code-mixed speech is not validated
 * The category classifier's vectoriser was fitted on 200 English headlines and the classifier was trained on 160 of them; held-out accuracy 0.725 on the remaining 40 (95% CI 0.57–0.84)
 

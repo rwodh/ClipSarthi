@@ -13,7 +13,7 @@ from core.pipeline import (
 )
 from ui.results import render_results, render_sentiment, render_batch_results
 from utils.downloader import fetch_available_formats, download_video_format
-from config import OUTPUTS_AUDIO
+from config import LANGUAGE_AUTO, LANGUAGE_CHOICES, OUTPUTS_AUDIO
 from utils.logger import get_logger
 logger = get_logger(__name__)
 
@@ -144,6 +144,20 @@ st.markdown(
     '''
 )
 
+language_choice = st.radio(
+    "Spoken language",
+    options=list(LANGUAGE_CHOICES),
+    format_func=LANGUAGE_CHOICES.get,
+    index=list(LANGUAGE_CHOICES).index(LANGUAGE_AUTO),
+    horizontal=True,
+    key="language_choice",
+    disabled=st.session_state.processing,
+    help=(
+        "Auto-detect lets Whisper decide, as before. Choosing Bangla or English skips detection: "
+        "use it when the detector gets the language wrong. Bangla is experimental."
+    ),
+)
+
 tab1, tab2, tab3 = st.tabs(["🌐 Process URL", "📁 Upload File", "📋 Batch Process"])
 
 # ── TAB 1 — URL ────────────────────────────────────────────────────────────────
@@ -179,7 +193,7 @@ with tab1:
                         len(fmt_result["audio_formats"])
                     )
 
-            start_background_pipeline(run_from_url, video_url)
+            start_background_pipeline(run_from_url, video_url, language_choice)
             st.rerun()
 
 # ── TAB 2 — UPLOAD ─────────────────────────────────────────────────────────────
@@ -201,7 +215,7 @@ with tab2:
             st.session_state.prepared_video    = None
             st.session_state.prepared_audio    = None
             video_path = save_uploaded_file(uploaded_video)
-            start_background_pipeline(run_pipeline, video_path)
+            start_background_pipeline(run_pipeline, video_path, language_choice)
             st.rerun()
 
 # ── TAB 3 — BATCH ─────────────────────────────────────────────────────────────
@@ -246,7 +260,7 @@ with tab3:
             st.warning(f"Invalid URLs found:\n" + "\n".join(invalid))
         else:
             st.session_state.batch_results = None
-            start_batch_pipeline(urls)
+            start_batch_pipeline(urls, language_choice)
             st.rerun()
 
 # ── LIVE PROGRESS ──────────────────────────────────────────────────────────────

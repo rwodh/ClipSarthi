@@ -3,7 +3,7 @@ import threading
 import streamlit as st
 from streamlit.runtime.scriptrunner import get_script_run_ctx
 
-from config import TEMP_DIR, OUTPUTS_VIDEO, OUTPUTS_AUDIO, OUTPUTS_TRANS, OUTPUTS_SUMM, OUTPUTS_SUBS
+from config import LANGUAGE_AUTO, TEMP_DIR, OUTPUTS_VIDEO, OUTPUTS_AUDIO, OUTPUTS_TRANS, OUTPUTS_SUMM, OUTPUTS_SUBS
 from core.file_manager import cleanup_old_files
 from core.language import language_status
 from utils.logger import get_logger
@@ -86,9 +86,10 @@ def _set_batch_counters(index: int, total: int):
             _progress_store[session_id]["batch_total"] = total
 
 
-def run_pipeline(video_path: str) -> dict:
+def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
     """
     Runs the full processing pipeline from a video file path.
+    ``language`` is the user's choice ("auto", "bn" or "en"); "auto" is the original behaviour.
     Returns a results dict on success, or {"success": False, "error": ...} on failure.
     """
 
@@ -111,7 +112,10 @@ def run_pipeline(video_path: str) -> dict:
 
     # STEP 2 — TRANSCRIBE
     _set_step("Transcribing audio with Whisper AI...")
-    transcription_result = transcribe_audio(audio_path)
+    if language == LANGUAGE_AUTO:
+        transcription_result = transcribe_audio(audio_path)
+    else:
+        transcription_result = transcribe_audio(audio_path, language=language)
     if not transcription_result["success"]:
         logger.error("Transcription failed for: %s", audio_path)
         return transcription_result
@@ -235,14 +239,14 @@ def run_pipeline(video_path: str) -> dict:
     }
 
 
-def run_from_url(url: str) -> dict:
+def run_from_url(url: str, language: str = LANGUAGE_AUTO) -> dict:
     """Downloads the video from a URL then runs the full pipeline."""
     _set_step("Downloading video...")
     download_result = download_video(url)
     if not download_result["success"]:
         logger.error("Download failed for: %s", url)
         return download_result
-    return run_pipeline(download_result["filepath"])
+    return run_pipeline(download_result["filepath"], language)
 
 
 # ── Background runner ──────────────────────────────────────────────────────────
@@ -291,9 +295,9 @@ def start_background_pipeline(fn, *args):
     t.start()
 
 
-def run_batch_from_urls(urls: list) -> dict:
+def run_batch_from_urls(urls: list, language: str = LANGUAGE_AUTO) -> dict:
     """
-    Processes a list of URLs sequentially.
+    Processes a list of URLs sequentially, all with the same language choice.
     Returns {"success": True, "results": [...], "failed": [...]}
     """
     results = []
@@ -306,7 +310,7 @@ def run_batch_from_urls(urls: list) -> dict:
         _set_batch_counters(i, total)
         _set_step(f"Processing {i} of {total}: {url[:60]}...")
 
-        result = run_from_url(url)
+        result = run_from_url(url, language)
 
         if result["success"]:
             results.append(result)
@@ -321,13 +325,13 @@ def run_batch_from_urls(urls: list) -> dict:
     }
 
 
-def start_batch_pipeline(urls: list):
+def start_batch_pipeline(urls: list, language: str = LANGUAGE_AUTO):
     """Kicks off batch processing in a background thread."""
     session_id = _get_session_id()
     _reset_progress(session_id)
     t = threading.Thread(
         target=_background_run,
-        args=(run_batch_from_urls, session_id, urls),
+        args=(run_batch_from_urls, session_id, urls, language),
         daemon=True,
     )
     t.start()
