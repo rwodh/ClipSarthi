@@ -370,8 +370,8 @@ def render_confirmation(conf: dict) -> str:
 
 
 def render_test_report(tags: list[str], rows: list[dict], intervals: dict, verifications: dict, envs: dict,
-                       replication: list[dict], quota_notes: list[str]) -> str:
-    L = ["# P2 full run, week 1: reported test set", "",
+                       replication: list[dict], quota_notes: list[str], title: str = "P2 full run, week 1: reported test set") -> str:
+    L = [f"# {title}", "",
          "Scored with the frozen normaliser v1.0.2 (`m2_common`). Reported test set: every recording outside `asr_dev`, "
          "without the 8 SIB-Fleurs recordings over 30 s. WER and CER are percentages pooled over recordings; intervals are "
          "95 % percentile intervals with whole sentence groups resampled (5,000 draws). CER = code points; CER-g = grapheme "
@@ -521,11 +521,11 @@ def _cmd_score(args) -> int:
     rows = pilot.summarise(results, meta, manifest, specs)
     intervals = score_with_intervals(results, manifest)
     repl = replication_rows(results, manifest, intervals, decoding)
-    report = render_test_report(list(runs), rows, intervals, verifications, envs, repl, args.note or [])
+    report = render_test_report(list(runs), rows, intervals, verifications, envs, repl, args.note or [], args.title)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / args.name).write_text(report, encoding="utf-8", newline="\n")
-    (out / "summary_week1.json").write_text(json.dumps(
+    (out / args.summary).write_text(json.dumps(
         {"runs": list(runs), "rows": rows, "replication": repl, "verification": {t: {k: (v if not isinstance(v, list) else len(v)) for k, v in x.items()} for t, x in verifications.items()},
          "intervals": [{"model": k[0], "config": k[1], "scope": k[2], "view": k[3], **v} for k, v in intervals.items()]},
         ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
@@ -571,6 +571,8 @@ def main(argv=None) -> int:
     sc.add_argument("--run", action="append", required=True, help="tag=DIR with that kernel's output files")
     sc.add_argument("--out", required=True)
     sc.add_argument("--name", default="FULL_RUN_REPORT.md")
+    sc.add_argument("--title", default="P2 full run, week 1: reported test set")
+    sc.add_argument("--summary", default="summary_week1.json", help="name of the JSON summary written next to the report")
     sc.add_argument("--note", action="append")
     sc.set_defaults(fn=_cmd_score)
     e = sp.add_parser("env-compare")

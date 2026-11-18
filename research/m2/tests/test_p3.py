@@ -131,16 +131,17 @@ def test_a_system_must_cover_the_reported_recordings_exactly():
         p3.check_system_coverage("s", {"a": "x", "b": "y", "c": "z", "d": "w"}, ids)
 
 
-def test_the_week_1_results_files_pass_the_system_checks():
+def test_the_results_files_of_all_five_systems_pass_the_system_checks():
     inputs = p3.load_inputs()
     decision = json.loads(p3.PINNED["decision"][1].read_text(encoding="utf-8"))
     reported = {r["recording_id"] for r in inputs["reported"]}
-    assert len(reported) == 5756
-    for s in p3.SYSTEMS[:4]:
+    assert len(reported) == 5756 and len(p3.SYSTEMS) == 5
+    for s in p3.SYSTEMS:                                                  # week 1 and, since 18 November, whisper-large-v3
         loaded = p3.load_system(s, decision, inputs["manifest"])
         p3.check_system_coverage(s["key"], loaded["hyp"], reported)
+    ghost = {**p3.SYSTEMS[4], "key": "ghost", "tags": ["t9_missing"]}
     with pytest.raises(p3.Stop, match="missing"):
-        p3.load_system(p3.SYSTEMS[4], decision, inputs["manifest"])    # whisper-large-v3 is week 2
+        p3.load_system(ghost, decision, inputs["manifest"])               # a system whose results file does not exist stops the run
 
 
 def test_the_reported_set_has_no_asr_dev_and_none_of_the_eight():

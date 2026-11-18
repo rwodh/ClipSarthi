@@ -21,11 +21,11 @@ starts from this file. Read it, then `PHASE_C_SPEC.md`, `README.md` and
 | P2 50-clip pilot | Done (17 November), reviewed and approved by the owner the same day. 450 results, none missing or duplicated. `../outputs/m2/p2_pilot/` |
 | P2 decoding confirmation | **Done (17 November).** 319 `asr_dev` recordings x 8 model/config pairs, 2,552 of 2,552, none missing or duplicated. No choice reversed; turbo and BanglaASR became greedy by the interval rule. Section 6c |
 | **P2 full run, week 1** | **Done, scored and approved by the owner (17 November).** whisper-base, turbo, XLS-R, BanglaASR on the reported test set (5,756 recordings each), all verified. `../outputs/m2/p2_full/WEEK1_REPORT.md`. Quota used 7.03 h (notebook wall clock 6.33 h) against 7.45 h estimated (section 6c) |
-| P2 full run, week 2 | **Approved to run now (date changed 17 November, decision 18); deadline 22 November.** whisper-large-v3 beam5 as two gated kernels in sequence. **`t5_lv3_banglamuse` finished and is verified (17 November 22:13 UTC): 3,752 records, none missing, duplicated or empty; environment unchanged; strict WER 68.9, CER 22.5, 4.44 h wall clock against 4.25 h estimated. `t5_lv3_sib` was gated (17.20 h remaining against 8.49 h needed) and started 22:16 UTC, cap 41,204 s.** Scoring waits for both. Section 8 |
+| P2 full run, week 2 | **Done (17 and 18 November), scored, waiting for the owner's review; not pushed.** whisper-large-v3 beam5 as two gated kernels: `t5_lv3_banglamuse` (3,752 records, 4.44 h) and `t5_lv3_sib` (2,004 records, 6.85 h wall clock, 6.846 h notebook). Both verified (no missing, duplicate, unexpected or empty record; environment identical to the pilot and all week-1 kernels; quota flat afterwards). Scored: `../outputs/m2/p2_full/week2/WEEK2_REPORT.md`, and all five systems in `full/FULL_RUN_REPORT.md`. BanglaMUSE replication check **within tolerance** (0.689 against the published 0.687). Section 6e |
 | Gold side of P3 without the 8 long recordings | **Done (17 November).** `../outputs/m2/gold_gate/excluding_over_30s/`; gate unchanged, predictions identical (section 6b) |
 | Normaliser v1.1.0 (custom track) | Specified in `PHASE_C_SPEC.md` section 3; not implemented, not frozen |
 | P3 specification | **Frozen at `3a7394c`** (17 November, with amendment 1: training-data overlap). `P3_SPEC.md` |
-| **P3 on the four week-1 systems** | **Done, CPU (17 and 18 November): char, word and, by amendment 2, the character-level CNN (346 s in all, 45 CNN models in 4.7 min).** `p3.py`, `p3_cnn.py`, `p3_output.py`, `tests/test_p3*.py`; outputs `../outputs/m2/p3/` (`P3_REPORT.md`). Char and word numbers are bit-identical to the first P3 run (`5eac514`). **Waiting for the owner's review.** whisper-large-v3 is added after week 2 under the same spec (`python -m research.m2.p3 --systems all`), which also computes rho |
+| **P3, final, all five systems** | **Done, CPU (18 November): char, word and CNN, whisper-large-v3 added and rho computed; 527 s.** `python -m research.m2.p3 --systems all`. The week-1 numbers are unchanged (section 6e). Outputs `../outputs/m2/p3/` (`P3_REPORT.md`, final). **Waiting for the owner's review.** The exploratory X2 run (amendment 3) is in `../outputs/m2/p3/x2_cap60/`, not part of the report |
 | **Experimental CNN app models** | **Trained (18 November), not wired into the app.** `models/experimental/cnn_banglamuse/` (CC BY 4.0) and `cnn_sib_fleurs_bn/` (CC BY-SA 4.0): three seeds each, each `.pt` about 140 kB, README labelled Experimental. `python -m research.m2.p3_app` |
 
 Scope: topic classification (SIB-Fleurs) and sentiment (BanglaMUSE) on
@@ -96,7 +96,8 @@ slightly higher than a count of real numbers.
 | `18a7304` | 18 November: amendment 2 implemented and run; experimental app models (local only) |
 | `f3ce2ac` | 18 November: week 2 BanglaMUSE kernel verified; SIB-Fleurs kernel started (local only) |
 | `4aa9125` | 18 November: **P3 amendment 3** (post-hoc, CNN cap 60, exploratory) written before the run (local only) |
-| see `git log` | 18 November: `p3_x2.py`, its tests, `x2_cap60/` outputs, handoff (local only, **not pushed**) |
+| `99db8c9` | 18 November: `p3_x2.py`, its tests, `x2_cap60/` outputs (local only) |
+| see `git log` | 18 November: week-2 SIB-Fleurs output, week-2 and full scoring, final P3 on all five systems, handoff (local only, **not pushed**) |
 
 The branch was created from `research/h02-asr-bench`. **No merges without the
 owner's approval.** Pushing follows the rule in section 9.
@@ -342,7 +343,7 @@ rule gave greedy, which scores about 100 % WER on the test set (below). A beam5 
 - **whisper-base is a failure floor**, not a comparison point (rule 15, section 5).
 - Whisper-family contamination on FLEURS train cannot be ruled out (contamination column); the SIB-Fleurs clean subset (606 recordings) is the cleaner view.
 - XLS-R was decoded without its language model and in float32; BanglaASR and the Whisper models in float16, batch size 1, one T4.
-- The replication check covers XLS-R only until week 2.
+- The replication check covered XLS-R only until week 2; whisper-large-v3 is now in (section 6e).
 
 **Week-2 sizing against the Kaggle session limit** (checked 17 November; the limit is 12 h for a GPU session, the figure used throughout this handoff; the CLI cannot report it):
 
@@ -415,6 +416,34 @@ Summary, exploratory and not for conclusions: BanglaMUSE is identical at both ca
 146 kB), `vocab.json`, `config.json` (`"status": "Experimental"`), `README.md` (labelled Experimental, credits both datasets, states the licence). Training is bit-reproducible. No app code was changed. The `.pt` files fall under
 the push-rule exception of section 9.
 
+## 6e. P2 week 2 and the final P3 (18 November 2026)
+
+**Week 2 (whisper-large-v3, beam5, from the confirmed decision file).** Two kernels in sequence, each gated before its push: `t5_lv3_banglamuse` (gate 21.65 h at the time of week-2 start; 4.25 h estimated, 4.44 h taken) and
+`t5_lv3_sib` (gate: 17.20 h remaining against 8.49 h needed; 7.49 h estimated, 6.85 h taken, cap 41,204 s, under the 12 h session limit). Verified as in week 1: records 3,752 and 2,004, none missing, duplicated, unexpected or empty;
+no `asr_dev` or excluded recording; `env-compare` no change across the pilot and all seven kernels (same pip set `61d274f16926`, model revision `06f233fe`); quota deltas 4.45 h and 6.85 h against notebook wall clocks of 4.44 h
+and 6.846 h, flat on two checks a minute apart after each run. Both ended COMPLETE.
+
+| whisper-large-v3 beam5 | Strict WER [95 %] | Strict CER | Bengali script share |
+| --- | --- | --- | --- |
+| BanglaMUSE (3,752) | 68.9 [67.5, 70.4] | 22.5 | 99.4 % |
+| SIB-Fleurs (2,004) | 77.2 [74.7, 80.0] | 27.6 | 96.5 % |
+| SIB-Fleurs clean subset (606) | 74.6 [71.5, 79.0] | 25.2 | n/a |
+
+BanglaMUSE replication check: published 0.687, ours 0.689 [0.675, 0.704], difference +0.002, **within the 0.05 tolerance**. XLS-R: 0.276 against 0.276 (the same as in week 1).
+`fullrun_local score` gained `--title` and `--summary` so that week 2 does not overwrite `summary_week1.json`. Reports: `../outputs/m2/p2_full/week2/WEEK2_REPORT.md` (the two week-2 runs) and
+`../outputs/m2/p2_full/full/FULL_RUN_REPORT.md` (all six runs, five systems).
+
+**Final P3 (`python -m research.m2.p3 --systems all`, 527 s).** All stop conditions passed; the retrained CNN model was bit-identical. The rows for whisper-large-v3 and rho are added; the figures are redrawn with five systems.
+
+- **Week-1 numbers unchanged** (checked by script against the committed week-1 outputs, row by row): T1 identical as a whole; T2, T3, T3b, T4, T5, T6, T8 and the CNN seed predictions and training log (apart from timing columns)
+  identical on every week-1 row; `p3_predictions.csv` identical on every old column. T7: the eight per-system rows identical; the rho rows are new. X1 pools over the non-floor systems, so adding whisper-large-v3
+  changes it by design; recomputed over the four week-1 systems it equals the committed week-1 X1 exactly.
+- **whisper-large-v3 (CNN rows labelled as the primary CNN, gold sanity passed on both datasets), macro-F1 drop on the primary scopes:** BanglaMUSE char 0.066 [0.051, 0.081], word 0.099 [0.080, 0.120], CNN 0.070 [0.054, 0.085];
+  SIB-Fleurs full char 0.224 [0.192, 0.258], word 0.195 [0.158, 0.233], CNN 0.171 [0.136, 0.204]. Truncated hypotheses: 32 of 3,752 and 8 of 2,004. No empty hypothesis.
+- **rho** (Spearman, strict WER against drop, four non-floor systems, whisper-base excluded, descriptive, four points, no p-value): 1.0 for char, word and CNN on both primary scopes.
+  The WER order and the drop order agree exactly here; turbo (greedy) has the highest WER and the largest drop on both datasets.
+- The P3 report records the spec file's SHA-256 (now including amendment 3, which changes no P3 number).
+
 ## 7. P3 requirements (owner's, 15 November 2026)
 
 P3 compares downstream classifiers on reference transcripts versus ASR transcripts.
@@ -446,17 +475,10 @@ CIs over sentence groups, per-class results):
 
 ## 8. Exact next step (new session)
 
-Week 2 is approved to run **now** (the owner moved it forward from after 2026-11-21 00:00 UTC on 17 November; deadline 22 November). One kernel at a time:
+Week 2 is done and P3 is final for the owner's review (section 6e). Nothing is pushed since `5eac514`: the local commits after it hold amendment 2, the CNN, the experimental app models, amendment 3 with its exploratory run,
+the week-2 outputs and the final P3. **Wait for the owner's review. Do not push before it.** After approval: the safety scan (section 9), then a plain `git push` of `research/m2`.
 
-1. `python -m research.m2.freeze_record` and the M2 tests (offline prefix, section 9); `kaggle quota`. The reset is 2026-11-21 00:00 UTC; the hours that count are the ones remaining when each kernel is gated.
-2. `python -m research.m2.fullrun_local quota-gate t5_lv3_banglamuse` (estimate 4.25 h; exit 1 means do not start), build, push with the printed `-t` cap (6.58 h), wait, download, verify. Then the same for
-   `t5_lv3_sib` (estimate 7.49 h, cap 11.45 h). Check `kaggle quota` twice a minute apart after each run; never leave a session open. The decision file already says large-v3 beam5.
-   Status (UTC 17 November evening): step 2 is done for `t5_lv3_banglamuse` (quota moved 8.35 h to 12.80 h used (+4.45 h), against 4.44 h notebook wall clock; flat on two checks a minute apart); `t5_lv3_sib` is running.
-3. Both datasets must be complete before scoring: `fullrun_local score --run t5_lv3_banglamuse=<dir> --run t5_lv3_sib=<dir> --run ...` (add the week-1 runs to get one report), then the report has the
-   BanglaMUSE replication check against 0.687 (tolerance 0.05, strict WER; grapheme CER shown). Keep the notes on turbo and whisper-base from section 6c.
-4. Report per model: WER, CER, script share, number-parser log, contamination column, GPU hours; stop for review before P3.
-
-P3 for the week-1 systems is done (section 6d). After week 2, rerun `python -m research.m2.p3 --systems all` (adds whisper-large-v3 and rho) and compare: the week-1 numbers must not change.
+Open items for the owner: week-2 and final-P3 review; whether the experimental CNN app models should ever be wired into the app (a separate step); the custom-dataset track and normaliser v1.1.0 (not started).
 
 ## 9. Standing rules
 
