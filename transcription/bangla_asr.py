@@ -52,11 +52,21 @@ def _load_bangla_asr():
     return processor, model
 
 
+def min_input_samples(model_config) -> int:
+    """The shortest input the CTC feature encoder can process: the receptive field of its convolution stack."""
+    length = 1
+    for kernel, stride in zip(reversed(model_config.conv_kernel), reversed(model_config.conv_stride)):
+        length = (length - 1) * stride + kernel
+    return length
+
+
 def decode_segment(processor, model, audio) -> tuple[str, list[dict]]:
     """Greedy CTC decoding of one segment. Returns (text, words) with word times in seconds
     relative to the segment start: words = [{"text", "start", "end"}]."""
     import torch
 
+    if len(audio) < min_input_samples(model.config):        # too short to hold speech, and the model would raise: nothing to decode
+        return "", []
     inputs = processor(audio, sampling_rate=SAMPLE_RATE, return_tensors="pt")
     with torch.inference_mode():
         logits = model(inputs.input_values).logits

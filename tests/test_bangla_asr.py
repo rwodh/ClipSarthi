@@ -35,7 +35,7 @@ class FakeProcessor:
 
 class FakeModel:
     def __init__(self):
-        self.config = SimpleNamespace(inputs_to_logits_ratio=320)
+        self.config = SimpleNamespace(inputs_to_logits_ratio=320, conv_kernel=(10, 3, 3, 3, 3, 2, 2), conv_stride=(5, 2, 2, 2, 2, 2, 2))
 
     def __call__(self, values):
         return SimpleNamespace(logits=torch.zeros(1, 10, 5))

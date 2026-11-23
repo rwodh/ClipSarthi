@@ -200,6 +200,6 @@ def analyze_bangla(segment_texts: list[str]) -> dict:
         "success":   True,
         "status":    "Experimental",
         "segments":  len(segment_texts),
-        "sentiment": {**sentiment, "model": sentiment_model.name, "licence": sentiment_model.licence},
-        "topic":     {**topic, "model": topic_model.name, "licence": topic_model.licence},
+        "sentiment": {**sentiment, "model": sentiment_model.name, "licence": sentiment_model.licence, "calibration": sentiment_model.calibration},
+        "topic":     {**topic, "model": topic_model.name, "licence": topic_model.licence, "calibration": topic_model.calibration},
     }

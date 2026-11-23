@@ -55,9 +55,59 @@ BANGLA_CREDITS = (
 )
 
 
-def _render_bangla_analysis(result: dict):
-    """Experimental Bangla sentiment and topic, with confidence, the badge and the data credits.
-    Plain captions, not an expander: the batch view already renders this inside an expander."""
+VERDICT_TEXT = {"target_met": "target met", "target_not_confirmed": "target not confirmed", "target_not_met": "target not met"}
+VALIDATED_ONLY = "Validated only for the research cross-validation models; whether this holds for the model used in the app has not been validated."
+REAL_VIDEO = "Real-video reliability has not been measured: the checks used read speech only."
+
+
+def bangla_task_view(name: str, task: dict, segments: int) -> dict:
+    """What to show for one Bangla task (no Streamlit): {"state": "show" | "not_sure" | "unavailable", "sentence": one plain sentence,
+    "details": the technical lines}. A label is shown only when the calibrated confidence is at least the task's threshold and the held-out
+    check did not fail outright; below the threshold the sentence says "Not sure" and the label is not revealed."""
+    calibration = task.get("calibration") or {}
+    verdict = calibration.get("verdict")
+    title = name.capitalize()
+    if verdict == "target_not_met":
+        state = "unavailable"
+    elif task.get("abstain"):
+        state = "not_sure"
+    else:
+        state = "show"
+    if state == "show":
+        sentence = f"{title} (experimental guess): {str(task['label']).capitalize()}."
+    elif name == "topic" and state == "unavailable":
+        sentence = "Topic: not available."
+    else:
+        sentence = f"{title}: Not sure."
+
+    details = []
+    threshold = task.get("threshold")
+    if calibration:
+        details.append(f"Confidence {task['confidence']}% (calibrated, temperature {task['temperature']:.2f}); "
+                       + (f"a label is shown at {threshold * 100:.1f}% or more." if threshold is not None else "no threshold."))
+    else:
+        details.append(f"Confidence {task['confidence']}% (not calibrated: this model has no calibration or threshold).")
+    if state == "not_sure":
+        details.append("The confidence is below the threshold, so no label is shown.")
+    elif state == "unavailable":
+        details.append("The held-out check did not reach the target, so no label is shown.")
+    elif name == "topic":
+        details.append("Top 3: " + ", ".join(f"{p['category']} {p['confidence']}%" for p in task["top_predictions"][:3]) + ".")
+    details.append(f"Based on {task['pieces']} pieces of text from {segments} speech segments.")
+    if calibration:
+        h = calibration["held_out"]
+        details.append(f"Held-out check on read speech: precision {h['precision']:.3f} [{h['precision_ci95'][0]:.3f}, {h['precision_ci95'][1]:.3f}] "
+                       f"at {h['coverage'] * 100:.1f}% coverage, against a target of {calibration['target_precision']}: **{VERDICT_TEXT.get(verdict, verdict)}**.")
+        details.append(VALIDATED_ONLY)
+    else:
+        details.append("No held-out check exists for this model.")
+    details.append(REAL_VIDEO)
+    return {"state": state, "sentence": sentence, "details": details}
+
+
+def _render_bangla_analysis(result: dict, compact: bool = False):
+    """Experimental Bangla sentiment and topic. Single view: the sentiment sentence, its technical details collapsed, and the topic in a collapsed
+    Experimental section. ``compact`` (the batch view, which is already an expander and Streamlit does not nest expanders): the same content as captions."""
     analysis = result.get("bangla_analysis")
     if not analysis:
         return
@@ -69,20 +119,26 @@ def _render_bangla_analysis(result: dict):
         st.caption(f"Sentiment and topic could not be computed: {analysis.get('error', 'unknown error')}")
         return
 
-    sentiment, topic = analysis["sentiment"], analysis["topic"]
-    col1, col2 = st.columns(2)
-    with col1:
-        st.metric("Sentiment", str(sentiment["label"]).capitalize())
-        st.caption(f"Confidence {sentiment['confidence']}%")
-    with col2:
-        st.metric("Topic", str(topic["label"]).capitalize())
-        top3 = ", ".join(f"{p['category']} {p['confidence']}%" for p in topic["top_predictions"][:3])
-        st.caption(f"Confidence {topic['confidence']}% — top 3: {top3}")
-    st.caption(
-        f"Based on {sentiment['pieces']} pieces of text from {analysis['segments']} speech segments. "
-        "Experimental: the models were trained on single read sentences, so confidence can be high and still wrong."
-    )
-    st.caption(BANGLA_CREDITS)
+    sentiment = bangla_task_view("sentiment", analysis["sentiment"], analysis["segments"])
+    topic = bangla_task_view("topic", analysis["topic"], analysis["segments"])
+    st.markdown(sentiment["sentence"])
+    if compact:
+        for line in sentiment["details"]:
+            st.caption(line)
+        st.markdown("**Experimental: topic**")
+        st.markdown(topic["sentence"])
+        for line in topic["details"]:
+            st.caption(line)
+        st.caption(BANGLA_CREDITS)
+        return
+    with st.expander("Technical details: sentiment", expanded=False):
+        for line in sentiment["details"]:
+            st.markdown(f"- {line}")
+        st.caption(BANGLA_CREDITS)
+    with st.expander("🧪 Experimental: topic", expanded=False):
+        st.markdown(topic["sentence"])
+        for line in topic["details"]:
+            st.markdown(f"- {line}")
 
 
 def _render_metadata_row(result: dict):
@@ -93,6 +149,7 @@ def _render_metadata_row(result: dict):
         "Language",
         result.get("language", "—").upper()
     )
+    col1.caption("Wrong language? Choose it manually above and run again.")
     col2.metric(
         "Duration",
         _format_duration(result.get("duration", 0))
@@ -382,7 +439,7 @@ def render_batch_results(batch: dict):
 
             if nlp_skipped:
                 _render_language_notice(result)
-                _render_bangla_analysis(result)
+                _render_bangla_analysis(result, compact=True)
 
             st.markdown("")
 

@@ -1,0 +1,209 @@
+{
+ "note": "The segments the A6 silencedetect run produced for the 11 A6 test files (research/m2, A6 amendment 1); the app must segment them exactly as before. The audio is not in the repository: tests/test_segment_guard.py reads it from CLIPSARTHI_A6_AUDIO (a folder of the 16 kHz float32 .npy arrays) and skips without it.",
+ "files": [
+  {
+   "name": "muse_0392_m2",
+   "audio_seconds": 5.733,
+   "audio_sha256": "ad639713a752cfbb39de7a05378c1890db35a973918c3503f6aa0ec0604deeca",
+   "silences": 1,
+   "segments": [
+    [
+     0.875688,
+     5.7330625
+    ]
+   ]
+  },
+  {
+   "name": "muse_0111_m2",
+   "audio_seconds": 5.196,
+   "audio_sha256": "6e1c7851eac6f5c14be4245f0086098c5f77c6bba0f2aa8fea82108385350e8d",
+   "silences": 2,
+   "segments": [
+    [
+     1.546438,
+     4.598688
+    ]
+   ]
+  },
+  {
+   "name": "muse_0026_f1",
+   "audio_seconds": 2.952,
+   "audio_sha256": "fd3995f0915cbb4e24b5f4fb15a5de9cac737bcdecb3949b7bd444661235eebb",
+   "silences": 0,
+   "segments": [
+    [
+     0.0,
+     2.951875
+    ]
+   ]
+  },
+  {
+   "name": "muse_0987_m1",
+   "audio_seconds": 3.213,
+   "audio_sha256": "e0f92407b0360cec29b8d14dbd4dfea26f7ce4165d26e733f63c5fa16af4e8cc",
+   "silences": 0,
+   "segments": [
+    [
+     0.0,
+     3.2130625
+    ]
+   ]
+  },
+  {
+   "name": "muse_0055_f1",
+   "audio_seconds": 2.116,
+   "audio_sha256": "985c55cfecdac110f360cb6b4d12c88c608e303014ac2a06aa1bf742f6b5f085",
+   "silences": 0,
+   "segments": [
+    [
+     0.0,
+     2.1159375
+    ]
+   ]
+  },
+  {
+   "name": "sib_216_8299192327427251127",
+   "audio_seconds": 19.08,
+   "audio_sha256": "0b574d95ca750f79afff79f1e3aff95c22c13c1858853c5bb633b77f811e693d",
+   "silences": 1,
+   "segments": [
+    [
+     1.228687,
+     10.1543435
+    ],
+    [
+     10.1543435,
+     19.08
+    ]
+   ]
+  },
+  {
+   "name": "sib_1140_14779904443413266911",
+   "audio_seconds": 13.32,
+   "audio_sha256": "a68d2b68a2c7ba692e4a52df2821d99e7a18405321fd101ba4635ef798e2dc6a",
+   "silences": 1,
+   "segments": [
+    [
+     1.267562,
+     13.32
+    ]
+   ]
+  },
+  {
+   "name": "sib_1576_9603329847636300975",
+   "audio_seconds": 16.44,
+   "audio_sha256": "edb10797f34107f407a801e48aeab884ed9db567ad856b2861671714467aad7d",
+   "silences": 4,
+   "segments": [
+    [
+     1.029625,
+     4.08725
+    ],
+    [
+     5.22575,
+     12.116938
+    ],
+    [
+     12.662937,
+     15.314125
+    ]
+   ]
+  },
+  {
+   "name": "sib_1549_835087613305637801",
+   "audio_seconds": 7.62,
+   "audio_sha256": "ee3ea9f671026fa530e6841d0e12696a323b6fbb618491db691c8b1faa2cca10",
+   "silences": 2,
+   "segments": [
+    [
+     0.0,
+     2.29025
+    ],
+    [
+     2.825563,
+     7.065625
+    ]
+   ]
+  },
+  {
+   "name": "sib_1111_4855658929333057251",
+   "audio_seconds": 16.92,
+   "audio_sha256": "9f9b9d89f94de118558ea08b9fdcb33f663a343b8d79885e17e08e56e68d5925",
+   "silences": 0,
+   "segments": [
+    [
+     0.0,
+     8.46
+    ],
+    [
+     8.46,
+     16.92
+    ]
+   ]
+  },
+  {
+   "name": "long_2min",
+   "audio_seconds": 119.4,
+   "audio_sha256": "a4966870225094136f3efcad88267ce7b732d3f15faa810f43278b3ffb19c1b9",
+   "silences": 12,
+   "segments": [
+    [
+     0.889313,
+     14.867625
+    ],
+    [
+     15.615125,
+     17.449313
+    ],
+    [
+     18.546938,
+     29.595604333333334
+    ],
+    [
+     29.595604333333334,
+     40.64427066666667
+    ],
+    [
+     40.64427066666667,
+     51.692937
+    ],
+    [
+     52.819563,
+     62.918125
+    ],
+    [
+     63.435688,
+     68.265938
+    ],
+    [
+     69.811,
+     73.746125
+    ],
+    [
+     74.403813,
+     75.711813
+    ],
+    [
+     76.295938,
+     84.094313
+    ],
+    [
+     84.094313,
+     91.892688
+    ],
+    [
+     93.783438,
+     104.403688
+    ],
+    [
+     105.649938,
+     113.285688
+    ],
+    [
+     113.9645,
+     118.648813
+    ]
+   ]
+  }
+ ]
+}

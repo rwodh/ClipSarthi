@@ -40,6 +40,9 @@ SILENCE_MIN_S       = 0.5
 SEGMENT_MIN_S       = 1.0
 SEGMENT_MAX_S       = 15.0
 SUBTITLE_MAX_WORDS  = 8        # CTC words per subtitle cue
+# Shortest audio XLS-R can take: the receptive field of its CNN feature encoder (kernels 10,3,3,3,3,2,2 with strides 5,2,2,2,2,2,2).
+# A shorter input raises "Kernel size can't be greater than actual input size" (seen on a very quiet clip, A7).
+MODEL_MIN_INPUT_SAMPLES = 400  # 25 ms at 16 kHz
 
 # Sentiment (BanglaMUSE CNN) and topic (SIB-Fleurs CNN, 7 classes). Experimental.
 BANGLA_SENTIMENT_DIR = MODELS_DIR / "experimental" / "cnn_banglamuse"

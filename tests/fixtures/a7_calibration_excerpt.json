@@ -1,0 +1,22 @@
+{
+ "sentiment": {
+  "temperature": 0.6309573444801935,
+  "threshold": 0.5853992278377215,
+  "target_precision": 0.9,
+  "verdict": "target_not_confirmed",
+  "held_out_precision": 0.9039943938332166,
+  "held_out_coverage": 0.938198553583169
+ },
+ "topic": {
+  "temperature": 0.40926065973001097,
+  "threshold": 0.4869392216205597,
+  "target_precision": 0.7,
+  "verdict": "target_not_confirmed",
+  "held_out_precision": 0.758893280632411,
+  "held_out_coverage": 0.3194444444444444
+ },
+ "source": {
+  "a7_results_sha256": "531e43cec7a61aacd8dff66c570b99b29bc80dccb6d94b91c404b1a3092a4ae4",
+  "a7_results_commit": "3e5dfd1e9713b212f3177fd98545a04789166c95"
+ }
+}

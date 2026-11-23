@@ -28,6 +28,16 @@ def topic():
     return bc.load_model(config.BANGLA_TOPIC_DIR)
 
 
+@pytest.fixture(scope="module")
+def uncalibrated(tmp_path_factory):
+    """A copy of the sentiment model folder WITHOUT calibration.json (the shipped models are calibrated since A7)."""
+    d = tmp_path_factory.mktemp("uncalibrated")
+    for p in config.BANGLA_SENTIMENT_DIR.iterdir():
+        if p.name != "calibration.json":
+            (d / p.name).write_bytes(p.read_bytes())
+    return bc.load_model(d)
+
+
 # ------------------------------------------------------------------------------------------------- logits and temperature
 def test_logits_are_kept_per_seed_before_any_softmax(sentiment):
     logits = bc.piece_logits(sentiment, GOLDEN["models"]["cnn_banglamuse"]["normalised"][:4])
@@ -73,10 +83,10 @@ def test_aggregate_is_the_character_length_weighted_mean_of_the_pieces():
 
 
 # ------------------------------------------------------------------------------------------- confidence and abstention
-def test_without_calibration_the_result_is_the_previous_result_plus_the_new_fields(sentiment):
+def test_without_calibration_the_result_is_the_previous_result_plus_the_new_fields(uncalibrated):
     texts = GOLDEN["sentences"][:3]
 
-    result = bc.classify(sentiment, texts)
+    result = bc.classify(uncalibrated, texts)
 
     assert result["success"] and result["temperature"] == 1.0 and result["threshold"] is None and result["abstain"] is False
     assert result["confidence"] == round(result["confidence_raw"] * 100, 1) and 0.5 <= result["confidence_raw"] <= 1.0
@@ -110,19 +120,19 @@ def test_rounding_cannot_flip_a_decision():
     assert round(0.8996 * 100, 1) == 90.0 and 0.8996 < 0.90
 
 
-def test_calibration_json_next_to_a_model_is_read(tmp_path, sentiment):
+def test_calibration_json_next_to_a_model_is_read(tmp_path, uncalibrated):
     for p in config.BANGLA_SENTIMENT_DIR.iterdir():
         (tmp_path / p.name).write_bytes(p.read_bytes())
     (tmp_path / "calibration.json").write_text(json.dumps({"temperature": 2.0, "threshold": 0.75}), encoding="utf-8")
 
     model = bc.load_model(tmp_path)
     result = bc.classify(model, GOLDEN["sentences"][:3])
-    plain = bc.classify(sentiment, GOLDEN["sentences"][:3])
+    plain = bc.classify(uncalibrated, GOLDEN["sentences"][:3])
 
     assert model.calibration == {"temperature": 2.0, "threshold": 0.75}
     assert result["temperature"] == 2.0 and result["threshold"] == 0.75 and result["confidence_raw"] < plain["confidence_raw"]
     assert result["abstain"] is (result["confidence_raw"] < 0.75)
-    assert sentiment.calibration is None                                        # the shipped models are uncalibrated until A7 says otherwise
+    assert uncalibrated.calibration is None
 
 
 def test_explicit_arguments_override_the_calibration_file(tmp_path):
