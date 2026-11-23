@@ -1,11 +1,38 @@
 import os
 import re
+import shutil
 
 import yt_dlp
 from config import OUTPUTS_VIDEO
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+
+# ── yt-dlp shared options ──────────────────────────────────────────────────────
+
+def _base_ydl_opts() -> dict:
+    """
+    Options shared by every yt-dlp call.
+
+    YouTube now needs a JavaScript runtime to solve its "n" challenge; without
+    one the stream URLs come back throttled/blocked (HTTP 403). yt-dlp only
+    auto-detects deno, so if node or bun is installed we enable it explicitly.
+    """
+    opts: dict = {}
+    runtimes = {}
+    for name in ("deno", "node", "bun"):
+        path = shutil.which(name)
+        if path:
+            runtimes[name] = {"path": path}
+    if runtimes:
+        opts["js_runtimes"] = runtimes
+    else:
+        logger.warning(
+            "No JavaScript runtime (deno/node/bun) found on PATH — "
+            "YouTube downloads may fail with HTTP 403."
+        )
+    return opts
 
 
 # ── Filename helpers ───────────────────────────────────────────────────────────
@@ -37,6 +64,7 @@ def fetch_available_formats(url: str) -> dict:
     """
 
     ydl_opts = {
+        **_base_ydl_opts(),
         "quiet":      True,
         "noplaylist": True,
     }
@@ -168,7 +196,12 @@ def download_video(url, output_path=str(OUTPUTS_VIDEO)):
     os.makedirs(output_path, exist_ok=True)
 
     ydl_opts = {
-        "format":     "best",
+        **_base_ydl_opts(),
+        # Pre-merged stream first (format 18, as before). When YouTube's JS
+        # challenge fails it drops that stream, so fall back to merging a
+        # separate video (≤480p, enough for transcription) and audio stream.
+        "format":              "b/bv*[height<=480]+ba/bv*+ba",
+        "merge_output_format": "mp4",
         "quiet":      False,
         "noplaylist": True,
     }
@@ -220,6 +253,7 @@ def download_video_format(
     filepath   = get_unique_filepath(output_path, f"{safe_title}_{format_id}", ext)
 
     ydl_opts = {
+        **_base_ydl_opts(),
         "format":   format_id,
         "quiet":    True,
         "noplaylist": True,

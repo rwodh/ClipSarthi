@@ -3,7 +3,7 @@
 # Hand-maintained list of top-level dependencies; pyproject.toml + uv.lock are authoritative.
 
 streamlit
-yt-dlp
+yt-dlp[default]>=2026.10.26
 openai-whisper
 transformers<5          # v5 removed the "summarization" pipeline task this code relies on
 torch
