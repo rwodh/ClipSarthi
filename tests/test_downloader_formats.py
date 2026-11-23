@@ -7,7 +7,7 @@ import utils.downloader as downloader
 INFO = {
     "title": "A video",
     "formats": [
-        {"format_id": "18",  "height": 360,  "vcodec": "avc1", "ext": "mp4",  "tbr": 500,  "filesize": 1000},
+        {"format_id": "18",  "height": 360,  "vcodec": "avc1", "acodec": "mp4a", "ext": "mp4", "tbr": 500, "filesize": 1000},
         {"format_id": "18b", "height": 360,  "vcodec": "avc1", "ext": "mp4",  "tbr": 300,  "filesize": 900},
         {"format_id": "22",  "height": 720,  "vcodec": "avc1", "ext": "mp4",  "tbr": 1500, "filesize": 5000},
         {"format_id": "22b", "height": 720,  "vcodec": "avc1", "ext": "webm", "tbr": 2000, "filesize_approx": 6000},
@@ -43,9 +43,9 @@ def test_fetch_available_formats_exact_output(monkeypatch):
         "success": True,
         "title":   "A video",
         "video_formats": [
-            {"label": "1080p", "format_id": "137", "ext": "mp4",  "filesize": None},
-            {"label": "720p",  "format_id": "22b", "ext": "webm", "filesize": 6000},
-            {"label": "360p",  "format_id": "18",  "ext": "mp4",  "filesize": 1000},
+            {"label": "1080p", "format_id": "137", "ext": "mp4",  "filesize": None, "has_audio": False},
+            {"label": "720p",  "format_id": "22b", "ext": "webm", "filesize": 6000, "has_audio": False},
+            {"label": "360p",  "format_id": "18",  "ext": "mp4",  "filesize": 1000, "has_audio": True},
         ],
         "audio_formats": [
             {"label": "Best available",           "format_id": "bestaudio", "ext": "m4a",  "abr": 9999},

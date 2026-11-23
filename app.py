@@ -25,6 +25,13 @@ def _is_valid_url(url: str) -> bool:
         return False
 
 
+def _prepared_label(fmt: dict, result: dict) -> str:
+    """Download-button label; names the substitute when the chosen format was gone."""
+    if result.get("fell_back"):
+        return f"{result['got_label']} ({fmt['label']} unavailable)"
+    return fmt["label"]
+
+
 st.set_page_config(
     page_title="ClipSarthi",
     page_icon="🎬",
@@ -87,6 +94,7 @@ if st.session_state.pending_video_download:
             format_id = fmt["format_id"],
             ext       = fmt["ext"],
             title     = fmt_title,
+            has_audio = fmt.get("has_audio", True),
         )
 
     st.session_state.pending_video_download = None
@@ -94,10 +102,11 @@ if st.session_state.pending_video_download:
     if result["success"]:
         st.session_state.prepared_video = {
             "path":  result["filepath"],
-            "label": fmt["label"],
+            "label": _prepared_label(fmt, result),
         }
     else:
-        st.error(f"Video download failed: {result['error']}")
+        # Shown after the rerun below; st.error() here would be wiped by it.
+        st.session_state.download_error = f"Video download failed: {result['error']}"
 
     st.rerun()
 
@@ -114,6 +123,7 @@ if st.session_state.pending_audio_download:
             ext         = fmt["ext"],
             title       = fmt_title,
             output_path = str(OUTPUTS_AUDIO),
+            fallback    = "bestaudio",
         )
 
     st.session_state.pending_audio_download = None
@@ -121,12 +131,15 @@ if st.session_state.pending_audio_download:
     if result["success"]:
         st.session_state.prepared_audio = {
             "path":  result["filepath"],
-            "label": fmt["label"],
+            "label": _prepared_label(fmt, result),
         }
     else:
-        st.error(f"Audio download failed: {result['error']}")
+        st.session_state.download_error = f"Audio download failed: {result['error']}"
 
     st.rerun()
+
+if st.session_state.get("download_error"):
+    st.error(st.session_state.pop("download_error"))
 
 # ── HEADER ─────────────────────────────────────────────────────────────────────
 

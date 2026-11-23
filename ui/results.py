@@ -4,6 +4,15 @@ import streamlit as st
 from core.language import language_notice
 
 
+def _mime_for(path: str, kind: str) -> str:
+    """MIME type from the file's real extension (yt-dlp keeps whatever container it got)."""
+    ext = os.path.splitext(path)[1].lower().lstrip(".")
+    if not ext:
+        return "application/octet-stream"
+    sub = {"m4a": "mp4", "mp3": "mpeg", "mkv": "x-matroska", "opus": "ogg"}.get(ext, ext)
+    return f"{kind}/{sub}"
+
+
 def _format_duration(seconds: float) -> str:
     """Converts seconds to a readable m:ss string."""
     seconds = int(seconds)
@@ -182,7 +191,7 @@ def _render_video_download(results: dict):
                     label=f"⬇️ {prepared_video['label']}",
                     data=f,
                     file_name=os.path.basename(prepared_video["path"]),
-                    mime="video/mp4",
+                    mime=_mime_for(prepared_video["path"], "video"),
                     key="prepared_video_dl",
                     use_container_width=True,
                 )
@@ -243,7 +252,7 @@ def _render_audio_download(results: dict):
                     label=f"⬇️ {prepared_audio['label']}",
                     data=f,
                     file_name=os.path.basename(prepared_audio["path"]),
-                    mime="audio/mp4",
+                    mime=_mime_for(prepared_audio["path"], "audio"),
                     key="prepared_audio_dl",
                     use_container_width=True,
                 )

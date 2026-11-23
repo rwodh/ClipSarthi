@@ -35,6 +35,12 @@ def _base_ydl_opts() -> dict:
     return opts
 
 
+# Pre-merged stream first (format 18). When YouTube's JS challenge fails it
+# drops that stream, so fall back to merging a separate video (≤480p, enough
+# for transcription) and audio stream. Also the quality selector's fallback.
+VIDEO_FALLBACK_SELECTOR = "b/bv*[height<=480]+ba/bv*+ba"
+
+
 # ── Filename helpers ───────────────────────────────────────────────────────────
 
 def sanitize_filename(filename):
@@ -99,6 +105,7 @@ def fetch_available_formats(url: str) -> dict:
                     "ext":       ext,
                     "filesize":  f.get("filesize") or f.get("filesize_approx"),
                     "tbr":       tbr,
+                    "has_audio": f.get("acodec") not in (None, "none"),
                 }
 
         # Sort highest resolution first
@@ -197,10 +204,7 @@ def download_video(url, output_path=str(OUTPUTS_VIDEO)):
 
     ydl_opts = {
         **_base_ydl_opts(),
-        # Pre-merged stream first (format 18, as before). When YouTube's JS
-        # challenge fails it drops that stream, so fall back to merging a
-        # separate video (≤480p, enough for transcription) and audio stream.
-        "format":              "b/bv*[height<=480]+ba/bv*+ba",
+        "format":              VIDEO_FALLBACK_SELECTOR,
         "merge_output_format": "mp4",
         "quiet":      False,
         "noplaylist": True,
@@ -241,31 +245,58 @@ def download_video_format(
     ext:         str,
     title:       str = "video",
     output_path: str = str(OUTPUTS_VIDEO),
+    has_audio:   bool = True,
+    fallback:    str = VIDEO_FALLBACK_SELECTOR,
 ) -> dict:
     """
     Downloads a specific quality format by format_id.
     Used by the quality selector — called after the user picks a quality.
+
+    A video-only format (has_audio=False) is merged with the best audio.
+    If format_id is no longer offered (YouTube drops formats when its JS
+    challenge fails), ``fallback`` is downloaded instead and the result
+    says so via ``fell_back`` and ``got_label``.
     """
 
     os.makedirs(output_path, exist_ok=True)
 
     safe_title = sanitize_filename(title)
     filepath   = get_unique_filepath(output_path, f"{safe_title}_{format_id}", ext)
+    requested  = format_id if has_audio else f"{format_id}+ba"
 
     ydl_opts = {
         **_base_ydl_opts(),
-        "format":   format_id,
+        "format":              f"{requested}/{fallback}",
+        "merge_output_format": "mp4",
         "quiet":    True,
         "noplaylist": True,
-        "outtmpl":  filepath,
+        # %(ext)s: the merged or fallback file may not have the requested ext
+        "outtmpl":  os.path.splitext(filepath)[0] + ".%(ext)s",
     }
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([url])
+            info = ydl.extract_info(url, download=True)
 
-        logger.info("Format download complete: %s (format_id=%s)", filepath, format_id)
-        return {"success": True, "filepath": filepath}
+        filepath  = info["requested_downloads"][0]["filepath"]
+        got_id    = (info.get("format_id") or "").split("+")[0]
+        fell_back = format_id not in ("best", "bestaudio") and got_id != format_id
+        if info.get("height"):
+            got_label = f"{info['height']}p"
+        elif info.get("abr"):
+            got_label = f"{round(info['abr'])}kbps"
+        else:
+            got_label = got_id
+
+        if fell_back:
+            logger.warning("Format %s unavailable — fell back to %s", format_id, info.get("format_id"))
+        logger.info("Format download complete: %s (format_id=%s)", filepath, info.get("format_id"))
+        return {
+            "success":   True,
+            "filepath":  filepath,
+            "fell_back": fell_back,
+            "got_label": got_label,
+        }
 
     except Exception as e:
         logger.exception("Format download failed — url=%s format_id=%s", url, format_id)
