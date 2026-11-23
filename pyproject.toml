@@ -31,18 +31,29 @@ dev = [
     "jupyter>=1.1.1",
     "pytest>=9.1.1",
 ]
+# What research/ imports directly and the app does not declare. Never installed
+# for app-only setups: use `uv sync --no-default-groups` / requirements.txt.
 research = [
-    "datasets>=5.0.1",
+    "faster-whisper>=1.2.1",
+    # Not imported, but huggingface-hub only pulls it in when
+    # platform_machine == 'amd64'; Windows reports 'AMD64', so declare it here.
     "hf-xet>=1.5.1",
     "huggingface-hub>=0.36.2",
-    "jiwer>=4.0.0",
+    "nbformat>=5.10.4",
+    "psutil>=7.2.2",
+    "pyarrow>=24.0.0",
+    "scipy>=1.18.0",
     "soundfile>=0.14.0",
-    "torchcodec>=0.16.0",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths  = ["tests"]
+
+[tool.uv]
+# Plain `uv sync` / `uv run` keep the research packages in the shared .venv
+# (without this, every plain sync uninstalled them).
+default-groups = ["dev", "research"]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
