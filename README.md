@@ -18,7 +18,7 @@ Everything runs on your own computer, on the CPU. No API keys are needed.
 
 ### What you get for every video
 
-* A **transcript** (.txt)
+* A **transcript** (.txt). Turn on **Show timestamps** above it (off by default) to see it as `[mm:ss] text` lines, taken from the subtitles.
 * **Subtitles** (.srt)
 * Downloads of the video, the audio, the transcript, the subtitles and (English only) the summary
 * For a YouTube link: a choice of video quality and audio quality to download
