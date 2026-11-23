@@ -15,7 +15,11 @@ def language_status(code) -> str:
     return LANGUAGE_SUPPORT.get(_normalise(code), "unsupported")
 
 
-def _bangla_notice() -> str:
+BANGLA_NOTICE = "Bangla support is experimental, so the transcript may contain mistakes."
+
+
+def bangla_technical_notice() -> str:
+    """The long technical text about the Bangla speech model; shown under "Technical details", not as the notice."""
     pooled, banglamuse, sib = BANGLA_WER["pooled"], BANGLA_WER["banglamuse"], BANGLA_WER["sib_fleurs"]
     return (
         "Experimental language (Bangla): the transcript comes from the XLS-R 300m Bengali speech "
@@ -37,7 +41,7 @@ def language_notice(code, status: str):
     norm = _normalise(code)
 
     if status == "experimental" and norm == "bn":
-        return _bangla_notice()
+        return BANGLA_NOTICE
 
     if status == "experimental":
         name = LANGUAGE_NAMES.get(norm) or (norm.upper() or "unknown")

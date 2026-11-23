@@ -1,7 +1,8 @@
 import os
 import streamlit as st
 
-from core.language import language_notice
+from core.language import BANGLA_NOTICE, bangla_technical_notice, language_notice
+from subtitle.subtitle_generator import parse_srt, timestamped_lines
 
 
 def _mime_for(path: str, kind: str) -> str:
@@ -41,14 +42,22 @@ def _render_keywords(keywords: list):
     )
 
 
-def _render_language_notice(result: dict):
-    """Shows why the English-only sections are hidden (info if experimental, warning otherwise)."""
+def _render_language_notice(result: dict, compact: bool = False):
+    """Shows why the English-only sections are hidden (info if experimental, warning otherwise).
+    For Bangla the notice is one plain sentence and the technical text about the speech model sits under
+    "Technical details" (a caption when ``compact``: the batch view is already an expander and they cannot nest)."""
     status = result.get("language_status", "supported")
     notice = language_notice(result.get("language"), status)
     if notice is None:
         return
     if status == "experimental":
         st.info(notice)
+        if notice == BANGLA_NOTICE:
+            if compact:
+                st.caption(bangla_technical_notice())
+            else:
+                with st.expander("Technical details: speech recognition", expanded=False):
+                    st.markdown(bangla_technical_notice())
     else:
         st.warning(notice)
 
@@ -171,6 +180,31 @@ def _render_metadata_row(result: dict):
         "Transcription time",
         _format_time(result.get("processing_time", 0))
     )
+
+
+def timestamped_transcript(result: dict):
+    """The transcript as "[mm:ss] text" lines built from the subtitle cues (the .srt the pipeline wrote), or None when
+    there is no readable subtitle file. Same for every language."""
+    path = result.get("subtitle_path")
+    if not (isinstance(path, str) and os.path.isfile(path)):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = timestamped_lines(parse_srt(f.read()))
+    except (OSError, UnicodeDecodeError):
+        return None
+    return "\n".join(lines) or None
+
+
+def _render_transcript(result: dict, key: str):
+    """The transcript, with a 'Show timestamps' switch above it (off by default)."""
+    if st.toggle("Show timestamps", value=False, key=key):
+        text = timestamped_transcript(result)
+        if text is not None:
+            st.text(text)
+            return
+        st.caption("Timestamps are not available for this video (no subtitles were generated).")
+    st.write(result["transcript"])
 
 
 def _render_video_download(results: dict):
@@ -332,7 +366,7 @@ def render_results(results: dict):
 
     # ── Transcript ─────────────────────────────────────────────────────────────
     with st.expander("📄 Transcript", expanded=False):
-        st.write(results["transcript"])
+        _render_transcript(results, key="show_timestamps")
 
     # ── Downloads ─────────────────────────────────────────────────────────────
     st.markdown("#### 📥 Downloads")
@@ -447,7 +481,7 @@ def render_batch_results(batch: dict):
             _render_metadata_row(result)
 
             if nlp_skipped:
-                _render_language_notice(result)
+                _render_language_notice(result, compact=True)
                 _render_bangla_analysis(result, compact=True)
 
             st.markdown("")
@@ -470,7 +504,7 @@ def render_batch_results(batch: dict):
                 _render_keywords(result.get("keywords", []))
 
             with st.expander("📄 Transcript", expanded=False):
-                st.write(result["transcript"])
+                _render_transcript(result, key=f"batch_timestamps_{i}")
 
             if not nlp_skipped:
                 with st.expander("🧠 Summary", expanded=False):

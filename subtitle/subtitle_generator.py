@@ -1,4 +1,5 @@
 import os
+import re
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -34,6 +35,48 @@ def generate_srt(segments, output_path):
     except Exception as e:
         logger.exception("Subtitle generation failed for: %s", output_path)
         return {"success": False, "error": str(e)}
+
+_SRT_TIME = re.compile(
+    r"(\d+):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d+):(\d{2}):(\d{2})[,.](\d{1,3})"
+)
+
+
+def _srt_seconds(h, m, s, ms):
+    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
+
+
+def parse_srt(text):
+    """
+    Cues from the text of an .srt file: [{"start", "end", "text"}], times in seconds.
+    The inverse of generate_srt(). Accepts \\n or \\r\\n; a cue's text lines are joined
+    with a space; a block without a timing line is skipped.
+    """
+    cues = []
+    for block in re.split(r"\n\s*\n", text.replace("\r\n", "\n").replace("\r", "\n").strip()):
+        lines = [line for line in block.split("\n") if line.strip()]
+        for i, line in enumerate(lines):
+            m = _SRT_TIME.search(line)
+            if m:
+                g = m.groups()
+                cues.append({
+                    "start": _srt_seconds(*g[0:4]),
+                    "end":   _srt_seconds(*g[4:8]),
+                    "text":  " ".join(t.strip() for t in lines[i + 1:]),
+                })
+                break
+    return cues
+
+
+def format_clock(seconds):
+    """[mm:ss]: whole seconds, minutes not wrapped at 60 (75 minutes 3 seconds is [75:03])."""
+    total = max(0, int(seconds))
+    return f"[{total // 60:02d}:{total % 60:02d}]"
+
+
+def timestamped_lines(cues):
+    """One "[mm:ss] text" line per cue that has text."""
+    return [f"{format_clock(c['start'])} {c['text']}" for c in cues if c["text"].strip()]
+
 
 MIN_CUE_SECONDS = 0.04
 
