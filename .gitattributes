@@ -6,6 +6,7 @@
 *.mp3 binary
 *.mp4 binary
 *.pt binary
+*.pdf binary
 
 # Vendored frozen normaliser: never convert line endings (the SHA-256 is part of the contract)
 nlp/vendor/normaliser_v1_0_2/* -text

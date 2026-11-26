@@ -210,6 +210,7 @@ data/                   Dataset for the English category classifier
 scripts/                Helper scripts (classifier evaluation, Bangla memory check)
 tests/                  Tests
 notebooks/              Category classifier notebook
+docs/                   Reports (PDF) in docs/reports/, handoff notes, manual test notes
 ```
 
 **Research** (not used by the app): `research/`. The app does not need anything in it to run. The Bangla text normaliser came out of the research work; the app uses its own frozen copy in `nlp/vendor/normaliser_v1_0_2/`.
@@ -247,6 +248,21 @@ Where each figure comes from (all on branch `research/m2`, except the last row):
 | English classifier accuracy (0.725, 40 held-out rows) | `docs/handoffs/HANDOFF_01.md` (this branch) |
 
 **What was not measured:** spontaneous speech, code-mixed speech, video audio with music or noise, other dialects and speakers.
+
+---
+
+## Reports
+
+Plans, reviews and engineering records are kept as PDFs in [`docs/reports/`](docs/reports/README.md). A new report is added before each big implementation is designed and after each big implementation is finished.
+
+| Date | Report | Status |
+| --- | --- | --- |
+| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v2)](docs/reports/2026-11-27_stage-c-plan-v2.pdf) | Under review |
+| 2026-11-23 | [YouTube download fix](docs/reports/2026-11-23_youtube-download-fix.pdf) | Done |
+| 2026-11-13 | [Product M1 sign-off: language foundation](docs/reports/2026-11-13_m1-language-foundation-signoff.pdf) | Done |
+| 2026-11-04 | [Handoff #1 sign-off: correctness fixes F1-F8](docs/reports/2026-11-04_handoff-01-correctness-signoff.pdf) | Done |
+
+The M2 research results (Markdown, on branch `research/m2`) are linked from the [reports index](docs/reports/README.md).
 
 ---
 
