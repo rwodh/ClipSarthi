@@ -1,0 +1,381 @@
+# ClipSarthi Stage C taxonomy, v1 draft.
+#
+# Source of truth: Stage C plan v3 (27 Nov 2026), section 1 (taxonomy, rules),
+# section 3 (sentiment) and section 5 (format-to-domain mapping).
+# Read with annotation_guide_v1.md. Ids are stable; names and wording may change
+# after the C0 pilot. Any change after the pilot bumps the version.
+
+version: "1.0-draft"
+status: draft
+
+decisions:
+  D1: "Owner: use the draft 16 topics + Other. Wording is a draft for the C0 pilot."
+  D2: "Provisional (plan proposal): topic and format are separate label sets; no format model in Stage C; format is collected as one annotation field."
+  D4: "Owner: sentiment means expressed opinion, labelled at video level."
+  D7: "Provisional (plan proposal): items are fixed excerpts of up to 5 minutes."
+  D8: "Provisional (plan proposal): pilot gate positive agreement >= 0.70 and kappa >= 0.60 per label."
+  D11: "Owner: commercial-safe. No non-commercial or unclear-licence resource in anything shipped."
+
+# IPTC NewsCodes Media Topic level-1 terms, spelled as in the MN-DS data file
+# (IPTC 2020 version, the version MN-DS used). Read from the MN-DS CSV on
+# 2026-11-27. Not yet compared with the live IPTC tree.
+iptc_level1_terms:
+  - "arts, culture, entertainment and media"
+  - "conflict, war and peace"
+  - "crime, law and justice"
+  - "disaster, accident and emergency incident"
+  - "economy, business and finance"
+  - "education"
+  - "environment"
+  - "health"
+  - "human interest"
+  - "labour"
+  - "lifestyle and leisure"
+  - "politics"
+  - "religion and belief"
+  - "science and technology"
+  - "society"
+  - "sport"
+  - "weather"
+
+topic_rules:
+  unit: video            # one label set per item; no segment-level topics in v1
+  primary_labels: 1      # exactly one primary
+  max_secondary_labels: 2
+  exclusive_labels: [other]
+
+# Exclude examples name where the item goes instead ("-> id").
+topics:
+  - id: politics
+    name: Politics and Government
+    definition: "Who holds or seeks public power and how it is used: elections, parties, government policy, parliament, diplomacy, war and peace."
+    include:
+      - "Analysis of a national election result"
+      - "A talk show debating a proposed constitutional amendment"
+      - "News on peace talks after a border conflict"
+    exclude:
+      - "A court case about land fraud with no political angle -> crime_law"
+      - "Why onion prices rose this week -> economy"
+      - "Garment workers protesting about unpaid wages -> society_human_interest"
+    see_also: [crime_law, economy, society_human_interest]
+    iptc_level1: ["politics", "conflict, war and peace"]
+    exclusive: false
+
+  - id: economy
+    name: Economy, Business and Finance
+    definition: "Money and markets: prices, trade, companies, banking, the job market, budgets and personal finance."
+    include:
+      - "Why rice prices rose this month"
+      - "A weekly review of the Dhaka stock exchange"
+      - "Tips for choosing a bank savings scheme"
+    exclude:
+      - "A new smartphone launch and its specifications -> science_technology"
+      - "How to write a CV for your first job -> education_careers"
+      - "A cooking video that mentions ingredient costs in passing -> food_cooking"
+    see_also: [politics, science_technology, education_careers]
+    iptc_level1: ["economy, business and finance"]
+    exclusive: false
+
+  - id: science_technology
+    name: Science and Technology
+    definition: "Science, research and technology: gadgets, software, the internet, AI, engineering and space."
+    include:
+      - "A phone review"
+      - "How AI chatbots work, explained"
+      - "A space mission explained"
+    exclude:
+      - "A mobile-game playthrough -> gaming"
+      - "A doctor explains diabetes treatment -> health"
+      - "A maths lesson for exam preparation -> education_careers"
+    see_also: [education_careers, gaming, health]
+    iptc_level1: ["science and technology"]
+    exclusive: false
+
+  - id: health
+    name: Health and Medicine
+    definition: "Physical and mental health: illness, treatment, fitness, healthy eating as a health topic, and healthcare services."
+    include:
+      - "Dengue symptoms and how to prevent it"
+      - "A home workout routine"
+      - "A psychiatrist talks about depression"
+    exclude:
+      - "A recipe that is called healthy -> food_cooking"
+      - "A hospital fire -> disasters_accidents"
+      - "A make-up tutorial -> lifestyle_leisure"
+    see_also: [lifestyle_leisure, science_technology, food_cooking]
+    iptc_level1: ["health"]
+    exclusive: false
+
+  - id: education_careers
+    name: Education and Careers
+    definition: "The education system and getting a job: schools, universities, exams, admissions, study abroad and career advice. A video that merely teaches something is a format (Lecture or tutorial), not this topic."
+    include:
+      - "Changes to SSC and HSC exam grading"
+      - "A guide to study-abroad scholarships and student visas"
+      - "How to prepare for a civil-service job exam"
+    exclude:
+      - "A tutorial on fixing a laptop -> science_technology"
+      - "A cooking class -> food_cooking"
+      - "National unemployment figures -> economy"
+    see_also: [science_technology, economy]
+    iptc_level1: ["education"]
+    exclusive: false
+
+  - id: sports
+    name: Sports
+    definition: "Sport: matches, players, teams, leagues and the business of sport."
+    include:
+      - "Analysis of a cricket match"
+      - "A football World Cup preview"
+      - "An interview with a national athlete about training"
+    exclude:
+      - "An e-sports football-game tournament -> gaming"
+      - "A gym routine for weight loss -> health"
+      - "An athlete's film cameo discussed as film news -> arts_entertainment"
+    see_also: [gaming, health, arts_entertainment, economy]
+    iptc_level1: ["sport"]
+    exclusive: false
+
+  - id: arts_entertainment
+    name: Arts, Entertainment and Media
+    definition: "Film, TV, music, books, the arts, celebrities and the media industry."
+    include:
+      - "A film review"
+      - "A singer talks about a new album"
+      - "Celebrity news about a TV drama cast"
+    exclude:
+      - "A sermon (waz) -> religion"
+      - "A fashion haul -> lifestyle_leisure"
+      - "A video-game review -> gaming"
+    see_also: [religion, lifestyle_leisure, gaming]
+    iptc_level1: ["arts, culture, entertainment and media"]
+    exclusive: false
+
+  - id: crime_law
+    name: Crime, Law and Justice
+    definition: "Crime, police, courts, law and justice."
+    include:
+      - "A politician's corruption case (with politics as secondary)"
+      - "A report on a murder investigation"
+      - "A lawyer explains land-inheritance law"
+    exclude:
+      - "A road accident with no crime alleged -> disasters_accidents"
+      - "A debate on the political merits of a new bill -> politics"
+      - "A detective drama series -> arts_entertainment"
+    see_also: [politics, disasters_accidents]
+    iptc_level1: ["crime, law and justice"]
+    exclusive: false
+
+  - id: disasters_accidents
+    name: Disasters and Accidents
+    definition: "Natural disasters, accidents and emergencies: floods, cyclones, fires, building collapses, road and boat accidents."
+    include:
+      - "Flood coverage from the north-east"
+      - "A factory fire"
+      - "A passenger boat capsizes"
+    exclude:
+      - "A climate-change explainer -> environment_weather"
+      - "Tomorrow's weather forecast -> environment_weather"
+      - "A police investigation into an arson attack -> crime_law"
+    see_also: [environment_weather, crime_law]
+    iptc_level1: ["disaster, accident and emergency incident"]
+    exclusive: false
+
+  - id: environment_weather
+    name: Environment, Climate and Weather
+    definition: "The natural environment, climate, pollution, wildlife and weather forecasts."
+    include:
+      - "Air pollution in Dhaka"
+      - "Climate change and sea-level rise"
+      - "The weekly monsoon forecast"
+    exclude:
+      - "Cyclone damage and rescue work, causes not discussed -> disasters_accidents"
+      - "A travel vlog in the Sundarbans -> travel_places"
+      - "Balcony gardening tips -> lifestyle_leisure"
+    see_also: [disasters_accidents, travel_places]
+    iptc_level1: ["environment", "weather"]
+    exclusive: false
+
+  - id: religion
+    name: Religion and Belief
+    definition: "Religion and belief: sermons (waz), religious teaching, worship, and festivals as religious occasions."
+    include:
+      - "A waz on daily prayer"
+      - "The rules of Ramadan fasting explained"
+      - "The rituals of Durga Puja explained"
+    exclude:
+      - "An Eid fashion haul -> lifestyle_leisure"
+      - "A recipe for Eid sweets -> food_cooking"
+      - "A tourist visit to a historic mosque -> travel_places"
+    see_also: [arts_entertainment, society_human_interest]
+    iptc_level1: ["religion and belief"]
+    exclusive: false
+
+  - id: lifestyle_leisure
+    name: Lifestyle and Leisure
+    definition: "Everyday living and free time: fashion, beauty, home, relationships, hobbies, pets and shopping."
+    include:
+      - "A make-up tutorial"
+      - "Decorating a small flat on a budget"
+      - "Relationship advice for newly married couples"
+    exclude:
+      - "A diet plan for people with diabetes -> health"
+      - "A restaurant review -> food_cooking"
+      - "A travel vlog -> travel_places"
+    see_also: [food_cooking, travel_places, health, society_human_interest]
+    iptc_level1: ["lifestyle and leisure"]
+    exclusive: false
+
+  - id: food_cooking
+    name: Food and Cooking
+    definition: "Food and drink: recipes, cooking, restaurants and street-food reviews."
+    include:
+      - "A biryani recipe"
+      - "An Old Dhaka street-food tour"
+      - "A restaurant review"
+    exclude:
+      - "Rising food prices -> economy"
+      - "A food-poisoning outbreak -> health"
+      - "A travel vlog where meals are only mentioned -> travel_places"
+    see_also: [lifestyle_leisure, travel_places, health]
+    iptc_level1: []   # IPTC level 2, under lifestyle and leisure
+    exclusive: false
+
+  - id: travel_places
+    name: Travel and Places
+    definition: "Travel, tourism and places: travel vlogs, destination guides and practical travel advice."
+    include:
+      - "A Cox's Bazar trip vlog"
+      - "How to get a tourist visa for a short holiday abroad"
+      - "The history and sights of a tea-garden region"
+    exclude:
+      - "A student visa for study abroad -> education_careers"
+      - "A plane crash -> disasters_accidents"
+      - "A hotel restaurant's food reviewed -> food_cooking"
+    see_also: [food_cooking, lifestyle_leisure, environment_weather]
+    iptc_level1: []   # IPTC level 2, under lifestyle and leisure
+    exclusive: false
+
+  - id: society_human_interest
+    name: Society and Human Interest
+    definition: "How people live together: social issues, family, migration, labour and workers' rights, poverty, gender, and personal life stories. Use only when a more specific topic does not fit; this label is the most likely to become a catch-all."
+    include:
+      - "The lives of migrant workers in the Gulf"
+      - "A report on child marriage"
+      - "The life story of a street vendor"
+    exclude:
+      - "A party rally -> politics"
+      - "A celebrity's private life -> arts_entertainment"
+      - "An Eid prayer gathering -> religion"
+    see_also: [politics, religion, lifestyle_leisure, economy]
+    iptc_level1: ["society", "human interest", "labour"]
+    exclusive: false
+
+  - id: gaming
+    name: Gaming
+    definition: "Video games and e-sports: gameplay, game reviews, game news and streaming."
+    include:
+      - "A battle-royale mobile-game playthrough"
+      - "An e-sports tournament final"
+      - "A review of a new console game"
+    exclude:
+      - "A smartphone review -> science_technology"
+      - "A football match -> sports"
+      - "A chess championship -> sports"
+    see_also: [science_technology, arts_entertainment, sports]
+    iptc_level1: []   # IPTC level 2, under lifestyle and leisure
+    exclusive: false
+
+  - id: other
+    name: Other
+    definition: "Use only when none of the 16 topics applies. Never combined with another label."
+    include:
+      - "A horoscope reading"
+      - "A ghost-story narration"
+      - "A channel announcement with no other content (upload schedule, subscribe request)"
+    exclude:
+      - "You cannot judge the topic from the reference -> set topic_could_not_tell, do not use other"
+      - "A knitting tutorial -> lifestyle_leisure"
+      - "A video covering many topics -> choose up to 3 topics"
+    see_also: []
+    iptc_level1: []
+    exclusive: true
+
+# Format: how the video is presented. One per item. Collected as an annotation
+# field only; no format model in Stage C (D2, provisional).
+formats:
+  - id: news_report
+    name: News report
+    definition: "Reporting of current events by a presenter or reporter."
+  - id: lecture_tutorial
+    name: Lecture or tutorial
+    definition: "Someone teaches or explains how to do something."
+  - id: interview_panel
+    name: Interview or panel
+    definition: "Questions and answers or a discussion between two or more named people."
+  - id: podcast_talk
+    name: Podcast or talk
+    definition: "An unscripted conversation or a long talk, without a news or teaching structure."
+  - id: vlog
+    name: Vlog
+    definition: "A creator films and narrates their own life, trip or day."
+  - id: review
+    name: Review
+    definition: "An evaluation of a product, place, film or service."
+  - id: music_performance
+    name: Music or performance
+    definition: "A song, concert or other performance is the main content."
+  - id: comedy_drama
+    name: Comedy or drama
+    definition: "Scripted fiction or comedy: sketches, dramas, stand-up."
+  - id: speech_sermon
+    name: Speech or sermon
+    definition: "One speaker addresses an audience: political speech, waz, lecture-hall address."
+  - id: other_format
+    name: Other
+    definition: "None of the above formats fits."
+
+format_evidence_values: [transcript_title, audiovisual]
+
+# Summary domain keys used by summarization/summarizer.py. null = the general
+# (default) configuration.
+summary_domains: [news, education, interview, podcast, entertainment]
+
+# Plan section 5. Used only once a validated format model exists; until then
+# the new path always uses the general configuration. Every format label is
+# listed explicitly, including those that map to null. Topic labels never
+# appear here: topic never chooses the summary style.
+format_to_summary_domain:
+  news_report: news
+  lecture_tutorial: education
+  interview_panel: interview
+  podcast_talk: podcast
+  speech_sermon: podcast
+  music_performance: entertainment
+  comedy_drama: entertainment
+  vlog: entertainment
+  review: null
+  other_format: null
+
+# Sentiment (D4): the speaker's expressed opinion about what they discuss, one
+# label per video. Not speaker emotion and not whether the events are good or
+# bad news. Annotate only in rounds where sentiment is switched on.
+sentiment:
+  definition: expressed_opinion
+  unit: video
+  labels:
+    - id: positive
+      name: Positive
+      definition: "The speakers mainly praise, approve of or recommend what they discuss."
+    - id: negative
+      name: Negative
+      definition: "The speakers mainly criticise, disapprove of or warn against what they discuss."
+    - id: neutral
+      name: Neutral
+      definition: "No clear evaluation: the video informs, explains or reports without taking a side, even when the events are good or bad news."
+    - id: mixed
+      name: Mixed
+      definition: "Both clear praise and clear criticism, each a substantial part of the video. Never recorded as neutral."
+    - id: could_not_tell
+      name: Could not tell
+      definition: "An opinion may be present, but its direction cannot be judged from the reference (for example sarcasm you cannot resolve, or an unclear stance)."
