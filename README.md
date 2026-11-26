@@ -143,11 +143,11 @@ How it works:
 
 ## Known limitations
 
-* **Bangla-English code-mixed speech fails.** It is not supported yet. The research tested read speech only, so code-mixed speech is also unmeasured.
-* **Bangla transcripts are rough on spontaneous speech.** The speech model was measured on read speech only. Expect many wrong words on real conversations, noise or music.
+* **Bangla-English code-mixed speech fails.** Code-mixed speech is not supported. We saw this in one manual test, not a systematic measurement: Auto routed the video to English and garbled the Bangla, and forcing Bangla gave scrambled mixed text ([notes](docs/manual_tests/2026-11-23_real_video_tests.md)). The research tested read speech only.
+* **Bangla transcripts are rough on spontaneous speech.** Observed in one manual test, not systematically measured: the transcript followed the speech but was rough ([notes](docs/manual_tests/2026-11-23_real_video_tests.md)). The speech model was measured on read speech only. Expect many wrong words on real conversations, noise or music.
 * **Bangla is Experimental.** Sentiment and topic were trained on single read sentences. The topic model is weak (macro-F1 0.492 on clean text), which is why it often says "Not sure".
 * **Language detection can be wrong for Bangla.** On read speech, Whisper `base` detected Bangla in only 81.3% (BanglaMUSE) and 88.7% (SIB-Fleurs) of recordings. If the result is in the wrong language, choose **Bangla** by hand and run it again.
-* **YouTube links are best effort.** Upload the file when you can. High-quality downloads (720p and up) can be slow.
+* **YouTube links are best effort.** Upload the file when you can.
 * **The English category classifier is small.** It was trained on 160 of 200 English headlines (5 categories). On the 40 held-out headlines its accuracy was 0.725 (95% interval 0.57 to 0.84).
 * **Memory.** The Bangla pathway loads several models. On an 8 GB laptop a Bangla job can be slow while Windows moves data to the page file; keep the page file on. `scripts\check_bangla_memory.py` measures peak memory on your machine.
 * **The "n challenge" warning.** A message such as "n challenge solving failed" appears now and then (about 1 run in 6 in our tests). It is a bug in `yt-dlp-ejs`, not in your setup. The download fallback works around it, so the job still completes. Once a `yt-dlp-ejs` release newer than 0.8.0 exists, update with:
