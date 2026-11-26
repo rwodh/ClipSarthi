@@ -257,10 +257,16 @@ Plans, reviews and engineering records are kept as PDFs in [`docs/reports/`](doc
 
 | Date | Report | Status |
 | --- | --- | --- |
-| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v2)](docs/reports/2026-11-27_stage-c-plan-v2.pdf) | Under review |
+| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](docs/reports/2026-11-27_stage-c-plan-v3.pdf) | Current |
+| 2026-11-27 | [Stage C plan (v2)](docs/reports/2026-11-27_stage-c-plan-v2.pdf) | Superseded |
 | 2026-11-23 | [YouTube download fix](docs/reports/2026-11-23_youtube-download-fix.pdf) | Done |
+| 2026-11-15 | [M2 team collection guide (Bangla)](docs/reports/2026-11-15_m2-team-collection-guide-bn.pdf) | Template |
+| 2026-11-15 | [M2 recording collection pack (Bangla)](docs/reports/2026-11-15_m2-recording-collection-pack-bn.pdf) | Template |
 | 2026-11-13 | [Product M1 sign-off: language foundation](docs/reports/2026-11-13_m1-language-foundation-signoff.pdf) | Done |
 | 2026-11-04 | [Handoff #1 sign-off: correctness fixes F1-F8](docs/reports/2026-11-04_handoff-01-correctness-signoff.pdf) | Done |
+| 2026-11-03 | [Handoff #1 plan (revision 2)](docs/reports/2026-11-03_handoff-01-plan-rev2.pdf) | Implemented |
+| 2026-11-02 | [v2 architecture audit and platform proposal](docs/reports/2026-11-02_v2-architecture-audit-platform-proposal.pdf) | Historical |
+| before 2026-09-30 | [Project summary: sessions 1-3](docs/reports/pre-2026-09-30_project-summary-sessions-1-3.pdf) | Historical |
 
 The M2 research results (Markdown, on branch `research/m2`) are linked from the [reports index](docs/reports/README.md).
 

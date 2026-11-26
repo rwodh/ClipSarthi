@@ -4,12 +4,18 @@ Plans, reviews and engineering records, kept as PDFs. Newest first.
 
 | Date | Report | Type | Status |
 | --- | --- | --- | --- |
-| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v2)](2026-11-27_stage-c-plan-v2.pdf) | Plan, before implementation | Under review; decisions D1-D12 pending |
+| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](2026-11-27_stage-c-plan-v3.pdf) | Plan, before implementation | Current; owner decisions pending (section 9) |
+| 2026-11-27 | [Stage C plan (v2)](2026-11-27_stage-c-plan-v2.pdf) | Plan, before implementation | Superseded by v3 |
 | 2026-11-23 | [YouTube download fix](2026-11-23_youtube-download-fix.pdf) | Engineering record | Done, merged |
+| 2026-11-15 | [M2 team collection guide (Bangla)](2026-11-15_m2-team-collection-guide-bn.pdf) | Data-collection material | Template; placeholders unfilled, no participant data |
+| 2026-11-15 | [M2 recording collection pack (Bangla)](2026-11-15_m2-recording-collection-pack-bn.pdf) | Data-collection material | Template; placeholders unfilled, no participant data |
 | 2026-11-13 | [Product M1 sign-off: language foundation](2026-11-13_m1-language-foundation-signoff.pdf) | Milestone sign-off | Done, merged |
 | 2026-11-04 | [Handoff #1 sign-off: correctness fixes F1-F8](2026-11-04_handoff-01-correctness-signoff.pdf) | Milestone sign-off | Done, merged |
+| 2026-11-03 | [Handoff #1 plan: repository baseline and correctness fixes (revision 2)](2026-11-03_handoff-01-plan-rev2.pdf) | Plan, before implementation | Implemented (see the 4 Nov sign-off) |
+| 2026-11-02 | [ClipSarthi v2 architecture audit and platform proposal](2026-11-02_v2-architecture-audit-platform-proposal.pdf) | Audit and proposal | Historical; later plans refine it |
+| before 2026-09-30 | [Project summary: sessions 1-3](pre-2026-09-30_project-summary-sessions-1-3.pdf) | Engineering summary | Historical, undated, before Git |
 
-The Stage C plan v2 replaces a v1 draft of 26 Nov. The v1 draft was reviewed but never committed; section 8 of v2 lists every change. The three records are the project notes of their dates, unchanged. Statements in them about pushes, gates or "not yet merged" describe that date.
+The Stage C plan v3 supersedes v2, and v2 replaced a v1 draft of 26 Nov that was reviewed but never committed; section 8 of v3 lists every change. All historical documents are reproduced unchanged (the architecture audit and the plan v3 PDF were only re-compressed, with identical text). Statements in them about pushes, gates, file names or "not yet merged" describe their own date.
 
 ## Research reports (Markdown, branch `research/m2`)
 
@@ -31,6 +37,6 @@ The earlier estimator pilot is on `main`: [Estimator pilot report (Bangla label 
 ## How reports are added
 
 - **When:** a report is added before each big implementation is designed (a plan) and after each big implementation is finished (a record or results report).
-- **Name:** `YYYY-MM-DD_short-name.pdf`, with `-v2`, `-v3` for revised versions of the same report. Older versions stay in the folder and are marked "superseded".
+- **Name:** `YYYY-MM-DD_short-name.pdf`, with `-v2`, `-v3` for revised versions of the same report; undated historical documents use `pre-YYYY-MM-DD_short-name.pdf`. Older versions stay in the folder and are marked "superseded".
 - **Where it is listed:** in the table above and in the Reports section of the main [README](../../README.md).
 - **Content rule:** facts, recommendations and open questions are kept apart, and external claims are cited.
