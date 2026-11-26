@@ -1,0 +1,43 @@
+source_label,taxonomy_id,rule,note
+POLITICS,politics,exact,
+WELLNESS,health,partial,FLAG: mix of fitness / diet / mental health / self-help; alternative lifestyle_leisure
+ENTERTAINMENT,arts_entertainment,exact,
+TRAVEL,travel_places,exact,
+STYLE & BEAUTY,lifestyle_leisure,exact,fashion and beauty are named in the Lifestyle definition
+PARENTING,society_human_interest,partial,FLAG: family is listed under Society; could be lifestyle_leisure (relationships)
+HEALTHY LIVING,health,partial,FLAG: mix of health and everyday lifestyle advice
+QUEER VOICES,society_human_interest,keyword-review,FLAG: identity-lens section; its articles also fit politics or arts; include only rows that pass a reviewed keyword rule
+FOOD & DRINK,food_cooking,exact,
+BUSINESS,economy,exact,
+COMEDY,DROP,none,FLAG: comedy is a tone/format (guide rule 5) and HuffPost COMEDY is mostly satire about other topics
+SPORTS,sports,exact,
+BLACK VOICES,society_human_interest,keyword-review,FLAG: identity-lens section (see QUEER VOICES)
+HOME & LIVING,lifestyle_leisure,exact,home is named in the Lifestyle definition
+PARENTS,society_human_interest,partial,FLAG: same as PARENTING
+THE WORLDPOST,DROP,keyword-review,international affairs; no single target (mostly politics); same treatment as Potrika International
+WEDDINGS,lifestyle_leisure,partial,FLAG: relationships are listed under Lifestyle
+WOMEN,society_human_interest,keyword-review,FLAG: identity-lens section (gender issues); also overlaps politics and crime
+CRIME,crime_law,exact,
+IMPACT,society_human_interest,keyword-review,FLAG: social-good and activism stories; broad
+DIVORCE,lifestyle_leisure,partial,FLAG: relationships (Lifestyle) versus family (Society)
+WORLD NEWS,DROP,keyword-review,international affairs; no single target; same as THE WORLDPOST
+MEDIA,arts_entertainment,partial,FLAG: HuffPost MEDIA is mostly journalism and press news; items often political
+WEIRD NEWS,DROP,none,oddities; no topic
+GREEN,environment_weather,exact,
+WORLDPOST,DROP,keyword-review,international affairs; same as THE WORLDPOST
+RELIGION,religion,exact,
+STYLE,lifestyle_leisure,partial,FLAG: celebrity and red-carpet fashion; could be arts_entertainment
+SCIENCE,science_technology,exact,
+TECH,science_technology,exact,
+TASTE,food_cooking,exact,
+MONEY,economy,exact,personal finance is named in the Economy definition
+ARTS,arts_entertainment,exact,
+ENVIRONMENT,environment_weather,exact,
+FIFTY,DROP,none,FLAG: age-group lens (50+); content spans health / retirement / relationships
+GOOD NEWS,DROP,none,tone not topic
+U.S. NEWS,DROP,keyword-review,generic domestic news; no single target
+ARTS & CULTURE,arts_entertainment,exact,
+COLLEGE,education_careers,exact,
+LATINO VOICES,society_human_interest,keyword-review,FLAG: identity-lens section (see QUEER VOICES)
+CULTURE & ARTS,arts_entertainment,exact,
+EDUCATION,education_careers,exact,

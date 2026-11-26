@@ -1,0 +1,78 @@
+source_label,taxonomy_id,rule,note
+আনন্দযোগ,arts_entertainment,exact,seen in: ekattorTv
+বিনোদন,arts_entertainment,exact,"seen in: AjkerPatrika,BanglaTribune,DailyInqilab,DhakaTribuneBangla,JanaKantha,ManabZamin,ittefaq"
+সাহিত্য,arts_entertainment,partial,"FLAG: literature; books are in the Arts definition; seen in: BanglaTribune,JanaKantha"
+আইন ও অপরাধ,crime_law,exact,seen in: BanglaTribune
+অর্থ-বাণিজ্য,economy,exact,seen in: ManabZamin
+অর্থনীতি,economy,exact,"seen in: AjkerPatrika,DailyInqilab,DhakaTribuneBangla,JanaKantha"
+অর্থযোগ,economy,exact,seen in: ekattorTv
+বাণিজ্য,economy,exact,seen in: ittefaq
+ব্যবসা-বাণিজ্য,economy,exact,"seen in: BanglaTribune,DailyInqilab"
+আমার ক্যাম্পাস,education_careers,partial,FLAG: campus news and student life; may be society or arts; seen in: BanglaTribune
+ক্যাম্পাস,education_careers,partial,FLAG: campus news and student life; may be society or arts; seen in: ittefaq
+চাকরি,education_careers,partial,"FLAG: job circulars and vacancies, not career advice; alternative economy; seen in: DhakaTribuneBangla,JanaKantha"
+শিক্ষা,education_careers,exact,"seen in: AjkerPatrika,BanglaTribune,DhakaTribuneBangla,JanaKantha,ittefaq"
+শিক্ষাঙ্গন,education_careers,exact,"seen in: ManabZamin,ekattorTv"
+শরীর ও মন,health,exact,seen in: ManabZamin
+স্বাস্থ্য,health,exact,"seen in: AjkerPatrika,JanaKantha,ekattorTv,ittefaq"
+জীবনধারা,lifestyle_leisure,partial,"FLAG: AjkerPatrika lifestyle section; its sub-section 'জীবনধারা, ভ্রমণ' (travel) would belong to travel_places; seen in: AjkerPatrika"
+জীবনযাপন,lifestyle_leisure,partial,FLAG: section absent from category.txt; mapped by name; seen in: BanglaTribune
+লাইফস্টাইল,lifestyle_leisure,partial,"FLAG: section absent from category.txt; mapped by name; seen in: JanaKantha,ittefaq"
+রাজনীতি,politics,exact,"seen in: AjkerPatrika,BanglaTribune,DhakaTribuneBangla,JanaKantha,ManabZamin,ekattorTv,ittefaq"
+ইসলামী প্রশ্নোত্তর,religion,exact,seen in: DailyInqilab
+ইসলামী বিশ্ব,religion,partial,FLAG: Islamic-world section; may be international news; seen in: DailyInqilab
+শান্তি ও সমৃদ্ধির পথ ইসলাম,religion,exact,seen in: DailyInqilab
+টেক,science_technology,exact,seen in: ittefaq
+তথ্য প্রযুক্তি,science_technology,exact,seen in: ManabZamin
+তথ্যপ্রযুক্তি,science_technology,exact,seen in: BanglaTribune
+প্রযুক্তি,science_technology,exact,"seen in: AjkerPatrika,DhakaTribuneBangla"
+প্রযুক্তিযোগ,science_technology,exact,seen in: ekattorTv
+বিজ্ঞান ও প্রযুক্তি,science_technology,exact,seen in: JanaKantha
+খেলা,sports,exact,"seen in: AjkerPatrika,BanglaTribune,DhakaTribuneBangla,JanaKantha,ManabZamin,ekattorTv,ittefaq"
+খেলাধুলা,sports,exact,seen in: DailyInqilab
+খেলাযোগ,sports,exact,seen in: ekattorTv
+ফুটবল বিশ্বকাপ,sports,exact,seen in: ManabZamin
+বিশ্বকাপ ম্যাগাজিন,sports,exact,seen in: ManabZamin
+null,DROP,none,Samakal: Category is null in all 203 sampled articles; the site has no section label (check the full file); seen in: Samakal
+অডিও সংবাদ,DROP,none,"media type, not a topic; seen in: ManabZamin"
+অনলাইন,DROP,none,"edition or page placement, not a topic; seen in: ManabZamin"
+অন্যান্য,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: BanglaTribune,DhakaTribuneBangla,ekattorTv,ittefaq"
+আন্তর্জাতিক,DROP,keyword-review,"international news; no clean target (same as Potrika International); seen in: DailyInqilab,DhakaTribuneBangla"
+আন্তর্জাতিক খবর,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: BanglaTribune
+একাত্তর জার্নাল,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: ekattorTv"
+কলকাতা কথকতা,DROP,none,India-related section; international news; seen in: ManabZamin
+কলাম,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: BanglaTribune"
+ছবি,DROP,none,"media type, not a topic; seen in: AjkerPatrika"
+ছাপা সংস্করণ,DROP,none,"edition or page placement, not a topic; seen in: AjkerPatrika"
+জাতীয়,DROP,keyword-review,"national or regional news; no single topic (same as Potrika National); seen in: AjkerPatrika,BanglaTribune,DailyInqilab,JanaKantha,ekattorTv,ittefaq"
+দেশ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: BanglaTribune
+দেশ বিদেশ,DROP,none,"edition or page placement, not a topic; seen in: ManabZamin"
+দেশযোগ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: ekattorTv
+নির্বাচিত কলাম,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: ManabZamin"
+প্রজন্ম,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: ittefaq"
+প্রথম পাতা,DROP,none,"edition or page placement, not a topic; seen in: ManabZamin"
+প্রবাস,DROP,none,"FLAG: expatriate news; society_human_interest is a possible target, left out; seen in: ekattorTv,ittefaq"
+ফিচার,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: DhakaTribuneBangla,ittefaq"
+ফ্যাক্টচেক,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: AjkerPatrika"
+বাংলাদেশ,DROP,keyword-review,"national or regional news; no single topic (same as Potrika National); seen in: DailyInqilab,DhakaTribuneBangla,JanaKantha"
+বাংলারজমিন,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: ManabZamin
+বিদেশ,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: JanaKantha
+বিবিধ,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: ManabZamin"
+বিশেষ সংখ্যা,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: JanaKantha"
+বিশ্ব,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: AjkerPatrika
+বিশ্ব সংবাদ,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: ittefaq
+বিশ্বজমিন,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: ManabZamin
+বিশ্বযোগ,DROP,keyword-review,international news; no clean target (same as Potrika International); seen in: ekattorTv
+ভারত,DROP,none,India-related section; international news; seen in: ManabZamin
+ভিডিও,DROP,none,"media type, not a topic; seen in: AjkerPatrika"
+ভিন্নখবর,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: JanaKantha"
+মত-মতান্তর,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: ManabZamin"
+মতামত,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: AjkerPatrika,DhakaTribuneBangla,ittefaq"
+মহানগর,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: DailyInqilab
+রাজধানী,DROP,keyword-review,"national or regional news; no single topic (same as Potrika National); seen in: ekattorTv,ittefaq"
+ল–র–ব–য–হ,DROP,none,garbled section name in AjkerPatrika; seen in: AjkerPatrika
+শেষের পাতা,DROP,none,"edition or page placement, not a topic; seen in: ManabZamin"
+সংবাদ বিজ্ঞপ্তি,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: DhakaTribuneBangla"
+সম্পাদকীয়,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: DailyInqilab"
+সারা দেশ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: AjkerPatrika
+সারাদেশ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: ittefaq

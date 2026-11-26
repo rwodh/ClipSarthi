@@ -1,0 +1,9 @@
+source_label,taxonomy_id,rule,note
+National,DROP,keyword-review,domestic news with no single topic and 44% of the raw set (295k); a reviewed keyword rule could yield crime_law and disasters_accidents positives; dropped until then
+International,DROP,keyword-review,plan section 2: no clean target; dropped unless a reviewed keyword rule assigns a label
+Sports,sports,exact,
+Entertainment,arts_entertainment,exact,
+Economy,economy,exact,
+Education,education_careers,exact,
+Politics,politics,exact,
+Science_Technology,science_technology,exact,spelled Science_Technology in the CSV Category column (paper: Science & Technology)

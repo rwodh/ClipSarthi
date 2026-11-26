@@ -1,0 +1,18 @@
+source_label,taxonomy_id,rule,note
+"arts, culture, entertainment and media",arts_entertainment,exact,
+"conflict, war and peace",politics,partial,"FLAG: the taxonomy folds war and peace into Politics; level-2 also holds act of terror / massacre / civil unrest, which could be crime_law"
+"crime, law and justice",crime_law,exact,
+"disaster, accident and emergency incident",disasters_accidents,exact,
+"economy, business and finance",economy,exact,
+education,education_careers,exact,
+environment,environment_weather,exact,level-2 'environmental politics' also overlaps politics
+health,health,exact,
+human interest,society_human_interest,partial,"FLAG: level-2 is ceremony / accomplishment / anniversary / people / animal / plant; the animal and plant stories are not social topics"
+labour,DROP,keyword-review,"FLAG: needs the level-2 split from the owner's labour decision: employment / labour market / unemployment -> economy; labour relations / unions / employment legislation -> society_human_interest; retirement undecided; dropped at level 1"
+lifestyle and leisure,lifestyle_leisure,partial,"FLAG: level-2 is exercise and fitness / leisure / lifestyle; 'exercise and fitness' belongs to health"
+politics,politics,exact,
+religion and belief,religion,exact,
+science and technology,science_technology,exact,
+society,society_human_interest,exact,
+sport,sports,exact,
+weather,environment_weather,exact,weather is named in the Environment definition

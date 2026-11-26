@@ -1,0 +1,8 @@
+source_label,taxonomy_id,rule,note
+science/technology,science_technology,exact,EVALUATION ONLY: SIB-200 is research-only for shipped models (owner decision 2026-11-27)
+travel,travel_places,exact,evaluation only
+politics,politics,exact,evaluation only
+sports,sports,exact,evaluation only
+health,health,exact,evaluation only
+entertainment,arts_entertainment,exact,evaluation only
+geography,DROP,none,FLAG: geography sentences (landscapes and facts) have no clean target; travel_places or environment_weather would each be a guess
