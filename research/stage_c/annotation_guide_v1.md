@@ -15,7 +15,7 @@ of [annotation_template.csv](annotation_template.csv):
 |---|---|---|
 | Topic | What the video is about | 1 primary + 0 to 2 secondary |
 | Format | How the video is presented (**provisional, D2**) | exactly 1 |
-| Sentiment | The speakers' expressed opinion | exactly 1, only in rounds where sentiment is on |
+| Sentiment | The speakers' expressed opinion | exactly 1. On in the pilot; whether it stays on in C2 is decided after the pilot |
 
 Topic and format are separate questions. Never let one decide the other.
 
@@ -49,6 +49,11 @@ If you have run ASR or a model on an item, you must not annotate it. Tell the co
    | Phone review | `science_technology`. Do not add `lifestyle_leisure` |
    | Cricket team finances | `sports` (primary) + `economy` |
    | Waz or sermon | `religion`. Add `society_human_interest` only for a social-issue theme |
+   | Devotional music with a religious text or purpose (kirtan, hamd, na'at, church hymn) | `religion` (primary) + `arts_entertainment` |
+   | Secular music or performance | `arts_entertainment` only |
+   | Labour and jobs: workers' rights, strikes, working conditions | `society_human_interest` |
+   | Labour and jobs: the job market (unemployment, wages, hiring trends) | `economy` |
+   | Labour and jobs: personal career advice (CV, interview, skills) | `education_careers` |
 
 7. **Could not tell.** If you cannot decide from the reference, set `topic_could_not_tell = 1`
    and leave the three topic columns empty. Do not guess, and do not use `other` for this.
@@ -88,8 +93,9 @@ approval or disapproval. It is **not**:
 - whether the events described are good or bad news.
 
 Give one label for the whole video: `positive`, `negative`, `neutral`, `mixed` or
-`could_not_tell`. Fill it only in rounds where sentiment is switched on. Otherwise leave
-it empty.
+`could_not_tell`. Sentiment is annotated in the pilot, so that labelling time and agreement can
+be measured. Whether it is also annotated in C2 is decided after the pilot. In any later round
+where it is switched off, leave the column empty.
 
 | Example | Label | Why |
 |---|---|---|
@@ -135,7 +141,7 @@ One row per item, in your own copy of [annotation_template.csv](annotation_templ
 | `tier` | `A`, `B` or `excluded` |
 | `reference_source` | `a5_hand`, `public_dataset`, `creator_caption_verified`, `team_transcription`, or `none` (Tier B) |
 | `channel_id_hash`, `speaker_id_hash` | Hashed ids from the coordinator; never the real names |
-| `annotator_id` | Your annotator id |
+| `annotator_id` | Your annotator id (one value: this file is yours alone) |
 | `guideline_version`, `taxonomy_version` | `1.0-draft` |
 | `primary_topic`, `secondary_topic_1`, `secondary_topic_2` | Topic ids; secondaries may be empty |
 | `topic_could_not_tell` | `0` or `1` |
@@ -147,10 +153,24 @@ One row per item, in your own copy of [annotation_template.csv](annotation_templ
 | `label_minutes` | Minutes spent on this item (the pilot measures labelling time) |
 | `notes` | Anything unclear; useful for adjudication |
 
+### The merged gold file
+
+After double annotation and adjudication, the coordinator builds one merged gold file, one row
+per item. It keeps the same columns, with two differences:
+
+- `annotator_id` is replaced by **`annotator_ids`**, a list column holding every annotator who
+  labelled the item, in order, then the adjudicator last if there was one. Store it as a JSON
+  list in one CSV cell, for example `["a1","a2"]` or `["a1","a2","adj1"]`, and parse it with
+  `json.loads`.
+- The label columns hold the final, adjudicated values.
+
+Single-annotated dev items have a one-element list, for example `["a1"]`.
+
 ## 8. Pilot gate (provisional, D8)
 
 In the C0 pilot (50 items, 2 annotators), a topic label passes if its positive agreement is at
 least 0.70 and its Cohen's kappa is at least 0.60, and an adjudication review shows the
 remaining disagreements can be fixed by the guide. A rare label with low kappa but high positive
-agreement is judged on positive agreement plus that review. Compute the figures with
+agreement is judged on positive agreement plus that review. The gate applies to the topic labels.
+**Format and sentiment agreement are reported, not gated.** Compute the figures with
 `python -m research.stage_c.agreement annotator_a.csv annotator_b.csv`.

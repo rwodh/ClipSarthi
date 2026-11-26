@@ -38,6 +38,47 @@ def test_sixteen_topics_plus_other(tax, topic_ids):
     assert topic_ids[-1] == "other"
 
 
+OWNER_TOPIC_NAMES = [
+    "Politics and Government",
+    "Economy, Business and Finance",
+    "Science and Technology",
+    "Health and Medicine",
+    "Education and Careers",
+    "Sports",
+    "Arts, Entertainment and Media",
+    "Crime, Law and Justice",
+    "Disasters and Accidents",
+    "Environment, Climate and Weather",
+    "Religion and Belief",
+    "Lifestyle and Leisure",
+    "Food and Cooking",
+    "Travel and Places",
+    "Society and Human Interest",
+    "Gaming",
+    "Other",
+]
+OWNER_FORMAT_NAMES = [
+    "News report", "Lecture or tutorial", "Interview or panel", "Podcast or talk", "Vlog",
+    "Review", "Music or performance", "Comedy or drama", "Speech or sermon", "Other",
+]
+
+
+def test_topic_names_match_the_owner_list_exactly_and_in_order(tax):
+    assert [t["name"] for t in tax["topics"]] == OWNER_TOPIC_NAMES
+
+
+def test_format_names_match_the_owner_list_exactly_and_in_order(tax):
+    assert [f["name"] for f in tax["formats"]] == OWNER_FORMAT_NAMES
+
+
+def test_iptc_version_is_recorded(tax):
+    assert "2020" in tax["iptc_version"]
+
+
+def test_other_is_outside_macro_f1(tax):
+    assert tax["topic_rules"]["macro_f1_excludes"] == ["other"]
+
+
 def test_ids_unique_within_and_across_label_sets(tax, topic_ids, format_ids):
     sentiment_ids = [s["id"] for s in tax["sentiment"]["labels"]]
     for ids in (topic_ids, format_ids, sentiment_ids):

@@ -11,14 +11,21 @@ status: draft
 decisions:
   D1: "Owner: use the draft 16 topics + Other. Wording is a draft for the C0 pilot."
   D2: "Provisional (plan proposal): topic and format are separate label sets; no format model in Stage C; format is collected as one annotation field."
-  D4: "Owner: sentiment means expressed opinion, labelled at video level."
+  D4: "Owner: sentiment means expressed opinion, labelled at video level. Owner 2026-11-27: sentiment IS annotated in the pilot (to measure time and agreement); inclusion in C2 is decided after the pilot."
   D7: "Provisional (plan proposal): items are fixed excerpts of up to 5 minutes."
-  D8: "Provisional (plan proposal): pilot gate positive agreement >= 0.70 and kappa >= 0.60 per label."
-  D11: "Owner: commercial-safe. No non-commercial or unclear-licence resource in anything shipped."
+  D8: "Provisional (plan proposal): pilot gate positive agreement >= 0.70 and kappa >= 0.60 per topic label. Format and sentiment agreement are reported, not gated (owner 2026-11-27)."
+  D11: "Owner: commercial-safe. A licence clearly stated by the dataset (e.g. CC BY 4.0, CC BY-SA 4.0) counts as clear for training shipped models, with attribution. Missing, 'other', conflicting or unreleased = research-only."
+  owner_2026_11_27:
+    - "Labour is split: workers' rights -> society_human_interest; job market -> economy; career advice -> education_careers."
+    - "Other is excluded from the 'evaluable labels' count and from macro-F1; its precision and recall are reported separately."
+    - "Devotional music tie-break: religious text or purpose -> religion (primary) + arts_entertainment; secular performance -> arts_entertainment only."
+    - "IPTC level-1 names taken from MN-DS (IPTC 2020 version) are accepted."
 
-# IPTC NewsCodes Media Topic level-1 terms, spelled as in the MN-DS data file
-# (IPTC 2020 version, the version MN-DS used). Read from the MN-DS CSV on
-# 2026-11-27. Not yet compared with the live IPTC tree.
+# IPTC NewsCodes Media Topic level-1 terms, spelled as in the MN-DS data file.
+# Version: the IPTC NewsCodes Media Topic taxonomy, 2020 version (the version
+# MN-DS used). Read from the MN-DS CSV on 2026-11-27 and accepted by the owner
+# on 2026-11-27. Not compared with the live IPTC tree.
+iptc_version: "NewsCodes Media Topic, 2020 version (as used by MN-DS)"
 iptc_level1_terms:
   - "arts, culture, entertainment and media"
   - "conflict, war and peace"
@@ -43,6 +50,9 @@ topic_rules:
   primary_labels: 1      # exactly one primary
   max_secondary_labels: 2
   exclusive_labels: [other]
+  # Scoring: 'other' is not counted among the 16 labels that must be evaluable,
+  # and is not part of macro-F1. Its precision and recall are reported separately.
+  macro_f1_excludes: [other]
 
 # Exclude examples name where the item goes instead ("-> id").
 topics:
@@ -63,7 +73,7 @@ topics:
 
   - id: economy
     name: Economy, Business and Finance
-    definition: "Money and markets: prices, trade, companies, banking, the job market, budgets and personal finance."
+    definition: "Money and markets: prices, trade, companies, banking, the job market (employment, wages, unemployment), budgets and personal finance."
     include:
       - "Why rice prices rose this month"
       - "A weekly review of the Dhaka stock exchange"
@@ -108,7 +118,7 @@ topics:
 
   - id: education_careers
     name: Education and Careers
-    definition: "The education system and getting a job: schools, universities, exams, admissions, study abroad and career advice. A video that merely teaches something is a format (Lecture or tutorial), not this topic."
+    definition: "The education system and personal career advice: schools, universities, exams, admissions, study abroad, and how to get or keep a job (CVs, interviews, skills). A video that merely teaches something is a format (Lecture or tutorial), not this topic."
     include:
       - "Changes to SSC and HSC exam grading"
       - "A guide to study-abroad scholarships and student visas"
@@ -138,13 +148,13 @@ topics:
 
   - id: arts_entertainment
     name: Arts, Entertainment and Media
-    definition: "Film, TV, music, books, the arts, celebrities and the media industry."
+    definition: "Film, TV, music, books, the arts, celebrities and the media industry. Secular performance is Arts only; devotional music with a religious text or purpose is Religion (primary) plus Arts."
     include:
       - "A film review"
       - "A singer talks about a new album"
       - "Celebrity news about a TV drama cast"
     exclude:
-      - "A sermon (waz) -> religion"
+      - "A devotional song sung as worship -> religion (primary), arts_entertainment as secondary"
       - "A fashion haul -> lifestyle_leisure"
       - "A video-game review -> gaming"
     see_also: [religion, lifestyle_leisure, gaming]
@@ -198,10 +208,10 @@ topics:
 
   - id: religion
     name: Religion and Belief
-    definition: "Religion and belief: sermons (waz), religious teaching, worship, and festivals as religious occasions."
+    definition: "Religion and belief: sermons (waz), religious teaching, worship, and festivals as religious occasions. Devotional music with a religious text or purpose is Religion (primary) with Arts as secondary."
     include:
       - "A waz on daily prayer"
-      - "The rules of Ramadan fasting explained"
+      - "A devotional song or kirtan sung as worship (religion primary, arts_entertainment secondary)"
       - "The rituals of Durga Puja explained"
     exclude:
       - "An Eid fashion haul -> lifestyle_leisure"
@@ -363,6 +373,9 @@ format_to_summary_domain:
 sentiment:
   definition: expressed_opinion
   unit: video
+  annotated_in:
+    pilot: true            # owner 2026-11-27: to measure labelling time and agreement
+    c2: decided_after_pilot
   labels:
     - id: positive
       name: Positive

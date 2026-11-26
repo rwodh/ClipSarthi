@@ -15,14 +15,19 @@ Taxonomy: [taxonomy_v1.yaml](taxonomy_v1.yaml) `1.0-draft`. Guide: [annotation_g
 |---|---|---|
 | D1 | Topic list | 16 topics + Other (owner) |
 | D2 | Topic/format split; format model deferred | Provisional (plan proposal) |
-| D4 | Sentiment definition | Expressed opinion, video level (owner). Annotated in pilot/C2: TBD (owner) |
+| D4 | Sentiment definition | Expressed opinion, video level (owner). Annotated in the pilot (owner, 2026-11-27); inclusion in C2 decided after the pilot |
 | D6 | N_dev and N_test per language | TBD (owner) |
 | D7 | Item length | Provisional: fixed excerpts of up to 5 minutes |
-| D8 | Pilot gate | Provisional: positive agreement >= 0.70 and kappa >= 0.60 per label |
+| D8 | Pilot gate | Provisional: positive agreement >= 0.70 and kappa >= 0.60 per topic label. Format and sentiment agreement are reported, not gated (owner, 2026-11-27) |
 | D9 | Non-inferiority margin m | TBD (owner) |
-| D11 | Commercial use | Commercial-safe: no non-commercial or unclear-licence resource shipped (owner) |
+| D11 | Commercial use | Commercial-safe (owner). A licence clearly stated by the dataset (e.g. CC BY 4.0, CC BY-SA 4.0) counts as clear for training shipped models, with attribution. Missing, "other", conflicting or unreleased = research-only. Per-source verdicts: [sources.md](sources.md) |
 | D12 | Incompatibility list | TBD (owner) |
 | D13 | Per-language evidence rule | TBD (owner); see section 4 |
+
+Other owner decisions of 2026-11-27 that this file applies: the Labour split in the taxonomy
+(workers' rights to Society, job market to Economy, career advice to Education); the chunk
+overlap S = W/4 (section 6); Other excluded from the evaluable-label count and from macro-F1
+(sections 3 and 4); the bootstrap settings (section 3).
 
 ## 2. Candidates (only these are scored on test)
 
@@ -42,6 +47,11 @@ Any change after test scoring creates a new candidate, and every scored candidat
 **Product primary endpoint.** Video-level topic macro-F1 on the locked test set, ASR condition,
 Tier A items, computed separately per language. Each language gets its own decision.
 
+**Macro-F1 is over the evaluable labels among the 16 topics. Other is not part of it.** Other's
+precision and recall are reported separately, with its support. Other is exclusive, so for an
+item whose gold label is Other no other topic is positive, and a prediction of Other
+counts only in Other's own precision and recall.
+
 **Research primary endpoint (R1, R2).** Paired drop in macro-F1 from the gold condition
 (reference transcript) to the ASR condition on the same Tier A test items, per language and per
 model family. Reported only for languages that pass section 4; others are exploratory.
@@ -54,7 +64,9 @@ drop in Precision@1.
 **Reported, not optimised.** Micro-F1, Hamming loss, subset accuracy.
 
 **Intervals.** 95% cluster bootstrap, resampling channels (or speakers for A5), never items,
-for every endpoint. Resamples: TBD (not in plan). Seed: TBD (not in plan).
+for every endpoint. **2,000 resamples, seed 20261127** (owner, 2026-11-27). Percentile
+intervals; the same seed and resamples for every candidate, so paired comparisons use identical
+resamples.
 
 Both primary endpoints are computed in the single post-freeze test scoring. The research
 analysis adds no extra test-set looks.
@@ -66,11 +78,13 @@ Checked before the adoption rule is read for a language.
 | Parameter | Value |
 |---|---|
 | m_lang: minimum test positives for a label to be evaluable in a language | TBD (owner); plan proposal 10 |
-| Minimum number of evaluable labels | TBD (owner); plan proposal 12 of 16 |
+| Minimum number of evaluable labels, **out of the 16 topics (Other excluded)** | TBD (owner); plan proposal 12 of 16 |
 | Maximum width of the 95% interval of the macro-F1 difference | TBD (owner); no proposal in plan |
 
 - A label below m_lang is shown as "not evaluable", never as a number.
-- A language's macro-F1 is over its evaluable labels only, and the label count is printed with it.
+- A language's macro-F1 is over its evaluable labels among the 16 only, and the label count is
+  printed with it. Other is not counted among the 16 and is not part of macro-F1 (owner,
+  2026-11-27). Its precision, recall and support are reported separately.
 - A language that fails the rule gets **insufficient evidence** automatically, whatever its point
   estimate, and keeps its current status (legacy for English, Experimental CNN for Bangla).
   Code-mixed results are exploratory (A5 rule: at least 12 verified clips).
@@ -98,10 +112,12 @@ Additional checks for adoption:
 - Normalise with the same frozen normaliser; tokenise with the encoder's tokenizer.
 - Fixed windows of W tokens with overlap S, ignoring punctuation, sentence ends and ASR-segment
   boundaries. Prefix inputs as the model card requires (`query:` or `passage:`).
+- **S = W/4, fixed** (owner, 2026-11-27): S is not tuned.
 - Candidate W: 128, 256, 512 (within the encoder's input limit; 512 for e5, to be verified on
-  the model card in C4).
-- Candidate S: **TBD**. The plan names W values only.
-- (W, S) is chosen on dev only, using gold and ASR dev items together, and frozen before test.
+  the model card in C4). So the only candidate (W, S) pairs are (128, 32), (256, 64) and (512, 128).
+  If the encoder's input limit is below 512 once special tokens and the prefix are counted, W is
+  capped so that the window plus prefix fits.
+- Only W is chosen, on dev only, using gold and ASR dev items together, and frozen before test.
 
 ## 7. Aggregation to one prediction per item
 
@@ -124,7 +140,7 @@ test. Also reported by item-length bucket. Chunk-level outputs are never evaluat
 
 Objective D is trained with and without the incompatibility list (D12: **TBD (owner)**); the
 list is kept only if it helps on dev. Constrained negatives may be down-weighted (weight tuned
-on dev). Pairs that co-occur in pilot or dev labels above a pre-set rate (TBD) are removed.
+on dev). Pairs that co-occur in pilot or dev labels above a pre-set rate (TBD, part of D12) are removed.
 
 ## 9. Thresholds, abstention and calibration
 
@@ -146,7 +162,7 @@ on dev). Pairs that co-occur in pilot or dev labels above a pre-set rate (TBD) a
 - model family
 - training objective (A-E)
 - aggregation (E1 or E2)
-- chunker (W, S) (plan section 3)
+- chunker window W (S = W/4 is fixed; plan section 3)
 - per-label thresholds
 - calibration parameters
 - abstention rule

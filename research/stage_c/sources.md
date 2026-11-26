@@ -1,35 +1,43 @@
 # C1-a source audit (metadata only)
 
-Checked 2026-11-27 against dataset cards, papers and repository pages. Re-check licences before
-any data is used. Owner rule D11: commercial-safe. No non-commercial or unclear-licence resource
-goes into anything shipped; such resources may be used for research comparison only.
+Checked 2026-11-27 (first pass) and 2026-11-27 (addendum) against dataset cards, papers and
+repository pages. Re-check licences before any data is used.
+
+## D11 rule (owner, 2026-11-27)
+
+> A dataset licence that is **clearly stated by the dataset** (e.g. CC BY 4.0, CC BY-SA 4.0)
+> counts as clear for training shipped models, **with attribution**. **Missing, "other",
+> conflicting or unreleased = research-only.** Research-only resources may be used for
+> research comparison, never in anything shipped.
 
 **Verdict key**
 
 | Verdict | Meaning |
 |---|---|
-| shippable | The licence is stated and allows commercial use |
-| shippable\* | As above, but the text is third-party news, and the dataset authors, not the publishers, grant the licence. The owner must accept this (open question Q1) |
-| research-only | The licence is missing, conflicting or "unknown", or depends on platform terms. Research comparison only |
-| exclude | Not obtainable, or not worth the risk for any use in Stage C |
+| shippable | A licence is clearly stated by the dataset and allows commercial use. Attribution (and ShareAlike for CC BY-SA) is required |
+| research-only | The licence is missing, "unknown", "other", conflicting, unreleased, or depends on platform terms |
+
+Judgement calls are marked in the notes: where the card, paper and repository say different
+things, I say which statement I relied on, so the owner can overrule.
 
 Downloads made for this audit (git-ignored, under `research/data/stage_c/`): the MN-DS CSV
 (47.6 MB, md5 `cffbf48aeb7de4af2d4c615a0cdb4667`, matches Zenodo), to check label structure;
-and BNAD `category.txt` (3.4 kB), to check its label set. Nothing else was downloaded.
+and BNAD `category.txt` (3.4 kB), to check its label set. The addendum downloaded nothing: only
+cards, metadata APIs and papers were read.
 
 ## Summary table
 
 | Source | Official URL | Licence (where stated) | Commercial use | Size | Label set | Single / multi | Sentiment labels mean | Download size | D11 verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| Potrika | [Mendeley v4](https://data.mendeley.com/datasets/v362rp78dc) | CC BY 4.0 ([Mendeley page](https://data.mendeley.com/datasets/v362rp78dc/4), "Licence" heading) | yes | 664,880 raw; 320,000 balanced (40,000 × 8) | 8: National, Sports, International, Entertainment, Economy, Education, Politics, Science & Technology | single | n/a | not shown (file list did not render) | shippable\* |
-| MN-DS | [Zenodo 7394851](https://zenodo.org/records/7394851) | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/7394851): "made available under a CC-BY 4.0 license (see `LICENSE_DATA.txt`)") | yes, but upstream unconfirmed (see notes) | 10,917 rows = 10,491 unique articles | IPTC 2020: 17 level-1, 109 level-2 | one label pair per row; **137 articles have 2-3 level-1 labels** across rows | n/a | 47.6 MB | shippable\* once the NELA-GT-2019 terms are confirmed; research-only until then |
-| TweetTopic multi | [HF card](https://huggingface.co/datasets/cardiffnlp/tweet_topic_multi) | "other", no licence text ([HF card](https://huggingface.co/datasets/cardiffnlp/tweet_topic_multi)) | unclear | 11,267 tweets | 19 topics | multi (annotators chose all relevant topics) | n/a | 6.38 MB | research-only |
-| SIB-200 | [HF card](https://huggingface.co/datasets/Davlan/sib200) | CC BY-SA 4.0 ([paper](https://aclanthology.org/2024.eacl-long.14), §2; HF metadata). Card text also says "CC 4.0 Commercial"; GitHub repo shows Apache-2.0 | yes (ShareAlike) | 1,004 sentences per language (701/99/204), bn and en included | 7: science/technology, travel, politics, sports, health, entertainment, geography | single | n/a | 43.9 MB (all 205 languages) | shippable (ShareAlike, see Q2) |
-| Prothom Alo newspaper set | [HF card](https://huggingface.co/datasets/zabir-nabil/bangla_newspaper_dataset) | "mit", but card also says "[Copyright owned by the actual source]" ([HF card](https://huggingface.co/datasets/zabir-nabil/bangla_newspaper_dataset)) | unclear | 408,966 rows | "25+ categories" per card; schema shows 9 (`category`) and 16 (`category_bn`) | single column | n/a | 787 MB | research-only (plan: skip unless resolved) |
-| BNAD | [Zenodo 11111869](https://zenodo.org/records/11111869) | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/11111869), Rights section) | yes | "over 1.9 million items", 9 news sites | site sections; `category.txt` maps 5 sites' sections to 9 categories (see notes) | single section per article, plus free tags | n/a | 16.7 GB | shippable\* (not downloaded: over 50 MB) |
-| BanglaMUSE | [Mendeley](https://data.mendeley.com/datasets/5yb4jjzrx3) | CC BY 4.0 ([Mendeley page](https://data.mendeley.com/datasets/5yb4jjzrx3), "Licence" heading) | yes | 4,000 recordings by 4 speakers; "500 samples for each sentiment category" | 2 (positive, negative; names not on the page) | single | **not stated** | not shown today; 425 MB zip per the M2 audit | shippable (label meaning unknown, see Q4) |
-| SentNoB | [GitHub](https://github.com/KhondokerIslam/SentNoB) | none on GitHub or one HF card; **CC BY-ND 4.0** on [khondoker/SentNoB](https://huggingface.co/datasets/khondoker/SentNoB) | unclear | 15,728 comments | 3: positive 6,410, negative 5,709, neutral 3,609 | single | polarity of "public opinions" in comments; guideline not published | 3.34 MB | research-only |
-| BnSentMix | [ACL Anthology](https://aclanthology.org/2025.loreslm-1.4) (paper only) | promised only: "will be publicly available under ... CC BY 4.0" ([arXiv v3](https://arxiv.org/html/2408.08964v3), Data Availability) | unclear (no release found) | 20,000 (14,000/3,000/3,000) | 4: positive, negative, neutral, mixed | single | not defined, except Mixed (see notes) | n/a | exclude (no official release found) |
+| Potrika | [Mendeley v4](https://data.mendeley.com/datasets/v362rp78dc) | CC BY 4.0 ([Mendeley page](https://data.mendeley.com/datasets/v362rp78dc/4), "Licence" heading) | yes | 664,880 raw; 320,000 balanced (40,000 × 8) | 8: National, Sports, International, Entertainment, Economy, Education, Politics, Science & Technology | single | n/a | not shown (file list did not render) | **shippable** (CC BY 4.0, attribution) |
+| MN-DS | [Zenodo 7394851](https://zenodo.org/records/7394851) | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/7394851): "made available under a CC-BY 4.0 license (see `LICENSE_DATA.txt`)") | yes, but upstream unconfirmed (see notes) | 10,917 rows = 10,491 unique articles | IPTC 2020: 17 level-1, 109 level-2 | one label pair per row; **137 articles have 2-3 level-1 labels** across rows | n/a | 47.6 MB | **shippable** (CC BY 4.0, attribution). Caveat: the upstream NELA-GT-2019 terms could not be read (see notes) |
+| TweetTopic multi | [HF card](https://huggingface.co/datasets/cardiffnlp/tweet_topic_multi) | "other", no licence text ([HF card](https://huggingface.co/datasets/cardiffnlp/tweet_topic_multi)) | unclear | 11,267 tweets | 19 topics | multi (annotators chose all relevant topics) | n/a | 6.38 MB | **research-only** ("other") |
+| SIB-200 | [HF card](https://huggingface.co/datasets/Davlan/sib200) | CC BY-SA 4.0 ([paper](https://aclanthology.org/2024.eacl-long.14), §2; HF metadata). Card text also says "CC 4.0 Commercial"; GitHub repo shows Apache-2.0 | yes (ShareAlike) | 1,004 sentences per language (701/99/204), bn and en included | 7: science/technology, travel, politics, sports, health, entertainment, geography | single | n/a | 43.9 MB (all 205 languages) | **shippable** (CC BY-SA 4.0: attribution + ShareAlike). Judgement call: see notes |
+| Prothom Alo newspaper set | [HF card](https://huggingface.co/datasets/zabir-nabil/bangla_newspaper_dataset) | "mit", but card also says "[Copyright owned by the actual source]" ([HF card](https://huggingface.co/datasets/zabir-nabil/bangla_newspaper_dataset)) | unclear | 408,966 rows | "25+ categories" per card; schema shows 9 (`category`) and 16 (`category_bn`) | single column | n/a | 787 MB | **research-only** (conflicting: MIT vs "copyright owned by the actual source") |
+| BNAD | [Zenodo 11111869](https://zenodo.org/records/11111869) | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/11111869), Rights section) | yes | "over 1.9 million items", 9 news sites | site sections; `category.txt` maps 5 sites' sections to 9 categories (see notes) | single section per article, plus free tags | n/a | 16.7 GB | **shippable** (CC BY 4.0, attribution; not downloaded: over 50 MB) |
+| BanglaMUSE | [Mendeley](https://data.mendeley.com/datasets/5yb4jjzrx3) | CC BY 4.0 ([Mendeley page](https://data.mendeley.com/datasets/5yb4jjzrx3), "Licence" heading) | yes | 4,000 recordings by 4 speakers; "500 samples for each sentiment category" | 2 (positive, negative; names not on the page) | single | **not stated** | not shown today; 425 MB zip per the M2 audit | **shippable** (CC BY 4.0, attribution). Label meaning unknown: see Q2 |
+| SentNoB | [GitHub](https://github.com/KhondokerIslam/SentNoB) | none on GitHub or one HF card; **CC BY-ND 4.0** on [khondoker/SentNoB](https://huggingface.co/datasets/khondoker/SentNoB) | unclear | 15,728 comments | 3: positive 6,410, negative 5,709, neutral 3,609 | single | polarity of "public opinions" in comments; guideline not published | 3.34 MB | **research-only** (missing on two copies, CC BY-ND on one: conflicting) |
+| BnSentMix | [ACL Anthology](https://aclanthology.org/2025.loreslm-1.4) (paper only) | promised only: "will be publicly available under ... CC BY 4.0" ([arXiv v3](https://arxiv.org/html/2408.08964v3), Data Availability) | unclear (no release found) | 20,000 (14,000/3,000/3,000) | 4: positive, negative, neutral, mixed | single | not defined, except Mixed (see notes) | n/a | **research-only** (unreleased: no data to use; the plan's Mixed diagnostic is unavailable, see notes) |
 | SST-2 | [HF card](https://huggingface.co/datasets/stanfordnlp/sst2) | "unknown" ([HF card](https://huggingface.co/datasets/stanfordnlp/sst2)) | unclear | 67,349 / 872 / 1,821 (test labels hidden) | 2: negative, positive | single | "Sentiment of the opinion" in a review sentence (expressed opinion) | 3.34 MB | research-only |
 | tweet_eval (sentiment) | [HF card](https://huggingface.co/datasets/cardiffnlp/tweet_eval) | "unknown" overall; sentiment subset "Creative Commons Attribution 3.0 Unported" plus Twitter ToS ([HF card](https://huggingface.co/datasets/cardiffnlp/tweet_eval)) | unclear (platform terms) | 45,615 / 2,000 / 12,284 | 3: negative, neutral, positive | single | not defined on the card (SemEval-2017 Task 4) | 14.2 MB (all 11 subsets) | research-only |
 
@@ -73,10 +81,29 @@ and BNAD `category.txt` (3.4 kB), to check its label set. Nothing else was downl
   - Consequence for C1: merge rows by `data_id` before mapping, or the same text appears with
     conflicting single labels and leaks across splits.
 - Upstream: articles come from NELA-GT-2019 (1.12 M articles, 260 outlets, including the BBC,
-  The Guardian and The Sun). The CSV holds the full article text (`content`) and the URL. I could
-  not confirm NELA-GT-2019's licence: its Harvard Dataverse record
-  ([doi:10.7910/DVN/O7FWPO](https://doi.org/10.7910/DVN/O7FWPO)) returned no public version
-  through the API, and the page did not render. Its paper ([arXiv 2003.08444](https://arxiv.org/abs/2003.08444)) has no licence statement in the text I read.
+  The Guardian and The Sun). The CSV holds the full article text (`content`) and the URL.
+- **NELA-GT-2019 licence: retried, still not confirmed. No licence text exists in anything I
+  could read, so there is nothing to quote.** What each source returned (2026-11-27):
+  - Harvard Dataverse record [doi:10.7910/DVN/O7FWPO](https://doi.org/10.7910/DVN/O7FWPO): the
+    dataset page and the DOI redirect return HTTP 202 with an empty body. The public API shows
+    only the shell of the record (id 3769044, publication date 2020-03-20, publisher Harvard
+    Dataverse). `versions` returns an empty list; `:latest-published`, `1.0` and a Dataverse search
+    for the DOI return nothing (404, 404 and 0 hits); the `:draft` version needs a login (401);
+    the file endpoint returns 404. So the Terms of Use / licence field, which lives in a dataset
+    version, is not readable without a browser or account. This looks like an unpublished or
+    withdrawn version history, but I cannot say which.
+  - The paper ([arXiv 2003.08444](https://arxiv.org/abs/2003.08444), HTML v2, read in full): no
+    licence, terms, copyright or redistribution statement. It says only "The NELA-GT-2019
+    dataset can be found at: https://doi.org/10.7910/DVN/O7FWPO". The "License" on that page is
+    arXiv's, for the paper.
+  - The code repository the paper names, [MELALab/nela-gt-2019](https://github.com/MELALab/nela-gt-2019):
+    README has no licence or terms and the repository has no LICENSE file; it only links to the
+    Dataverse page.
+  - Under D11 rule B, MN-DS is judged on its own licence, which is clearly stated (CC BY 4.0). The
+    unreadable NELA-GT-2019 terms are flagged here as a caveat, not as a blocker. The data
+    does hold full news text from outlets such as the BBC and The Guardian, whose rights
+    nobody has addressed. If the owner wants this cleared, the Terms tab has to be read in a
+    browser (see Q1).
 - The commercial-use restriction mentioned in the MN-DS paper is about a different dataset
   (L33-Yahoo), not MN-DS.
 
@@ -100,6 +127,11 @@ and BNAD `category.txt` (3.4 kB), to check its label set. Nothing else was downl
   and the GitHub repo sidebar shows Apache-2.0 (probably for the code). I treat CC BY-SA 4.0 as
   the data licence, as the paper states it. The licence of the FLORES-200 source sentences was
   not checked in this audit.
+- **Judgement call for the owner.** The three statements name different licences, which the
+  literal D11 wording ("conflicting = research-only") could catch. I marked it shippable because
+  the paper and the Hub metadata both say CC BY-SA 4.0, and all three statements permit
+  commercial use. On the strictest reading it would be research-only; the rest of Stage C does not
+  depend on it (SIB-200 is a 1,004-sentence cross-check set, not a main training source).
 - Already used in M2 (via SIB-Fleurs).
 
 ### Prothom Alo newspaper set (Zabir Al Nazi)
@@ -156,6 +188,12 @@ and BNAD `category.txt` (3.4 kB), to check its label set. Nothing else was downl
 - Meaning: no guideline is given. The only definition: "the mixed sentiment represents instances
   where both positive and negative sentiments are conveyed within different parts of the text."
   Mixed is 9.2% of samples.
+- **BnSentMix is unreleased** (the paper says the dataset "will be publicly available"; no data
+  link exists). So **the plan's BnSentMix Mixed diagnostic (section 3: "does the segment model
+  give weight to both polarities on a mixed comment?") is unavailable.** Nothing else in the
+  plan depends on it: video-level Mixed is tuned and evaluated on C2 labels only. Roman-script
+  Banglish transfer, which BnSentMix was the only public source for, cannot be tested from
+  public data either.
 
 ### SST-2
 
@@ -172,15 +210,78 @@ and BNAD `category.txt` (3.4 kB), to check its label set. Nothing else was downl
   "released without any restrictions but restrictions may apply to individual tasks ... or
   Twitter".
 
+## English topic sources (C1-a addendum)
+
+Goal: an English source that is shippable under rule B. Found by (a) reading the publisher's own
+licence field (Kaggle API `licenseName`, Hugging Face card YAML, card text) and (b) listing Hub
+datasets by licence tag (`license:cc0-1.0`, `cc-by-4.0`, `cc-by-sa-4.0`, `cc-by-3.0`,
+`cc-by-sa-3.0`, `mit`, `apache-2.0`) with English text classification and the search words
+topic, news and category. No data was downloaded. Same columns as the main table; the "Sentiment
+labels mean" column is n/a for all of these.
+
+| Source | Official URL | Licence (where stated) | Commercial use | Size | Label set | Single / multi | Download size | D11 verdict |
+|---|---|---|---|---|---|---|---|---|
+| **News Category Dataset** (Misra, HuffPost 2012-2022) | [Kaggle](https://www.kaggle.com/datasets/rmisra/news-category-dataset); [author page](https://rishabhmisra.github.io/publications/); paper [arXiv 2209.11429](https://arxiv.org/abs/2209.11429) | "Attribution 4.0 International (CC BY 4.0)": field `licenseName` of the author's Kaggle record, read from the [Kaggle metadata API](https://www.kaggle.com/api/v1/datasets/view/rmisra/news-category-dataset). The Hub mirror [heegyu/news-category-dataset](https://huggingface.co/datasets/heegyu/news-category-dataset) also shows `cc-by-4.0` | yes (CC BY 4.0). The author asks users to cite the paper and "link to rishabhmisra.github.io/publications as the source" | 209,527 records (Hub viewer; "around 210k") | 42 categories. Kaggle description gives the top 15: POLITICS 35,602; WELLNESS 17,945; ENTERTAINMENT 17,362; TRAVEL 9,900; STYLE & BEAUTY 9,814; PARENTING 8,791; HEALTHY LIVING 6,694; QUEER VOICES 6,347; FOOD & DRINK 6,340; BUSINESS 5,992; COMEDY 5,400; SPORTS 5,077; BLACK VOICES 4,583; HOME & LIVING 4,320; PARENTS 3,955. The full list needs the 87 MB file | single ("category: category in which the article was published") | 87.3 MB (87,295,572 bytes; **not downloaded: over 50 MB**) | **shippable** (CC BY 4.0, attribution) |
+| CNN News Articles 2011-2022 | Original: [Kaggle hadasu92/cnn-articles-after-basic-cleaning](https://www.kaggle.com/datasets/hadasu92/cnn-articles-after-basic-cleaning). Hub copy: [AyoubChLin/CNN_News_Articles_2011-2022](https://huggingface.co/datasets/AyoubChLin/CNN_News_Articles_2011-2022) | Kaggle API: "CC0: Public Domain". Hub card: `license: apache-2.0`. Both permissive | yes | 32,218 train + 5,686 test (Hub card); "around 38000 lines" (Kaggle) | 6: business, entertainment, health, news, politics, sport | single | 264.9 MB (Kaggle total; **not downloaded**) | **shippable** (stated by the uploader, not CNN: see notes) |
+| iab-news-classification | [mdonigian/iab-news-classification](https://huggingface.co/datasets/mdonigian/iab-news-classification) | `license: mit` (card YAML) | yes | 106,280 articles | 35 IAB Content Taxonomy 3.1 Tier-1 categories | single | not shown on the card (not read) | **shippable under rule B, low trust** (see notes) |
+| DBpedia 14 | [fancyzhx/dbpedia_14](https://huggingface.co/datasets/fancyzhx/dbpedia_14) | Card: "licensed under the terms of the Creative Commons Attribution-ShareAlike License and the GNU Free Documentation License"; YAML `cc-by-sa-3.0` | yes (ShareAlike) | 560,000 train + 70,000 test | 14 DBpedia ontology classes, 40,000 per class (names in `classes.txt`, not read) | single | 119.4 MB (download size in card YAML) | **shippable**, but a poor fit (see notes) |
+| WOS-46985 (TopicNet preparation) | [TopicNet/WOS-46985](https://huggingface.co/datasets/TopicNet/WOS-46985) | `license: cc-by-4.0`; card: "The official version 6 release declares CC BY 4.0" | yes | 46,972 retained abstracts | 134 classes, 7 parent areas | single | not read | **shippable**, but a poor fit (see notes) |
+| AG News | [fancyzhx/ag_news](https://huggingface.co/datasets/fancyzhx/ag_news) | `license: unknown` (card YAML) | unclear | 120,000 train + 7,600 test | 4: World, Sports, Business, Sci/Tech | single | 19.8 MB | **research-only** (unknown) |
+| BBC News | [SetFit/bbc-news](https://huggingface.co/datasets/SetFit/bbc-news) | No licence field. Card: "All rights, including copyright, in the content of the original articles are owned by the BBC." | no grant stated | 2,225 | 5: business, entertainment, politics, sport, tech | single | 10.2 MB | **research-only** (no licence) |
+| 20 Newsgroups | [SetFit/20_newsgroups](https://huggingface.co/datasets/SetFit/20_newsgroups) | No licence field or text | unclear | 18,846 | 20 | single | 23.7 MB | **research-only** (missing) |
+| Yahoo Answers Topics | [community-datasets/yahoo_answers_topics](https://huggingface.co/datasets/community-datasets/yahoo_answers_topics) | `license: unknown`; card body "[More Information Needed]" | unclear | 1.46 M | 10 | single | 533 MB | **research-only** (unknown) |
+| Reuters-21578 | [ucirvine/reuters21578](https://huggingface.co/datasets/ucirvine/reuters21578) | Hub metadata: `other` (card text not read) | unclear | not read | not read | not read | not read | **research-only** ("other") |
+| TopicNet/Reuters, valurank/Topic_Classification | [TopicNet/Reuters](https://huggingface.co/datasets/TopicNet/Reuters), [valurank/Topic_Classification](https://huggingface.co/datasets/valurank/Topic_Classification) | Custom licence tags (`topicnet`, `valurank`) with no licence text on the cards | unclear | 21,576 / 22,463 | 90 / 120 topics | mixed / single | 11.2 MB / 112 MB | **research-only** (custom tag, no text) |
+| SIB-200 (English part) | [Davlan/sib200](https://huggingface.co/datasets/Davlan/sib200) | CC BY-SA 4.0 (see the main table and its judgement call) | yes (ShareAlike) | 1,004 English sentences (701/99/204) | 7 topics | single | 43.9 MB (all languages) | **shippable** (judgement call) |
+
+### Notes on the English rows
+
+- **Recommended English shippable source: the News Category Dataset.** It is the only large
+  English topic set found whose publisher states a permissive licence, it has 42 labelled
+  sections, and it covers exactly the topics the Bangla news sets lack (food, travel, wellness and
+  health, style and beauty, home and living, business, sports, entertainment). Limits:
+  - Short text only: a headline plus a short description. A video transcript is far longer, so
+    expect domain shift.
+  - The labels are HuffPost sections, not our taxonomy. Several (QUEER VOICES, BLACK VOICES,
+    PARENTING, PARENTS, COMEDY, WEIRD NEWS) need a mapping decision or a drop. The full 42-label
+    list has to be read from the 87 MB file, which I did not download.
+  - The licence is the author's. The text is HuffPost's; the Kaggle description says only "This
+    dataset was collected from HuffPost" and does not discuss HuffPost's rights. Rule B treats
+    the stated CC BY 4.0 as clear.
+- **CNN News Articles:** permissive on both the original Kaggle record (CC0) and the Hub copy
+  (Apache-2.0), consistent. Only 6 labels, and "news" is a catch-all rather than a topic. CNN's
+  copyright in the articles is not mentioned. Useful as a second English check, not a main
+  source.
+- **iab-news-classification:** MIT, but the card says "Labels are LLM-generated, not
+  human-verified" (GPT-5-nano through the OpenAI Batch API). The article text comes from Common
+  Crawl CC-NEWS and a crawler, with no statement about the source sites' rights. Rule B makes it
+  shippable on licence alone; I would not rely on the labels without a hand check.
+- **DBpedia 14 and WOS-46985:** the licences are clear, but the labels are entity types
+  (DBpedia ontology classes) and scientific subject areas, not video topics. Not worth using
+  beyond a sanity check.
+- **BBC, 20 Newsgroups, AG News, Yahoo Answers, Reuters-21578:** well-known benchmarks that fail
+  rule B. The BBC card states that the BBC owns the copyright and grants nothing.
+- **No English spoken-style or transcript topic corpus with a stated permissive licence was
+  found.** Not audited individually: TED talk tag sets, MediaSum, the Spotify Podcast Dataset
+  (restricted), YouTube-8M (labels only). The in-domain C2 set remains the only test of spoken
+  content.
+- Hub licence tags are chosen by uploaders, and mirrors can differ from the originals. For
+  every row above I used the publisher's record where I could reach it (Kaggle API for the News
+  Category and CNN sets).
+
 ## Open questions for the owner
 
-- **Q1.** Potrika, MN-DS and BNAD carry a CC BY 4.0 licence from the dataset authors, but the
-  text belongs to news publishers. Does D11 accept a dataset-level CC BY licence on scraped news
-  as "clear"? If not, no large public topic corpus is shippable, and Stage C trains shipped heads
-  on in-domain data only.
-- **Q2.** SIB-200 is CC BY-SA 4.0. Is a model head trained on ShareAlike data acceptable for a
-  paid product?
-- **Q3.** MN-DS: confirm NELA-GT-2019's terms (from the Dataverse "Terms" tab, read in a browser)
-  before shipping anything trained on it.
-- **Q4.** BanglaMUSE's label meaning is not documented, so it may not match D4 (expressed
+Answered by D11 rule B: whether a dataset-level CC BY licence on scraped news counts as clear
+(yes), and whether CC BY-SA is acceptable for training shipped heads (yes, with attribution).
+Remaining:
+
+- **Q1.** NELA-GT-2019 (the upstream of MN-DS) has no readable licence: its Dataverse record
+  shows no published versions. If you want this cleared before MN-DS is used for shipped
+  training, someone has to open the record's Terms tab in a browser. Under rule B it is not
+  required.
+- **Q2.** BanglaMUSE's label meaning is not documented, so it may not match D4 (expressed
   opinion). It is already the baseline CNN's data; keep it as a baseline only?
+- **Q3.** SIB-200: do you accept the judgement call (shippable on the paper's and Hub metadata's
+  CC BY-SA 4.0), or apply "conflicting" strictly (research-only)?
+- **Q4.** iab-news-classification: shippable on licence, but its labels came from an LLM. Use only
+  after a hand check, or exclude?

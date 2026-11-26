@@ -42,6 +42,7 @@ research = [
     "nbformat>=5.10.4",
     "psutil>=7.2.2",
     "pyarrow>=24.0.0",
+    "pyyaml>=6.0.3",
     "scipy>=1.18.0",
     "soundfile>=0.14.0",
 ]
