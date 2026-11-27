@@ -53,14 +53,14 @@
   },
   "bnad": {
    "lang": "bn",
-   "rows_read": 73441,
+   "rows_read": 81864,
    "dropped": {
     "drop": 1115
    },
-   "stage_kept": 72326,
-   "removed_exact": 7224,
-   "removed_near": 1830,
-   "in_pool": 63272
+   "stage_kept": 80749,
+   "removed_exact": 7421,
+   "removed_near": 1880,
+   "in_pool": 71448
   }
  },
  "topics": {
@@ -214,10 +214,10 @@
     }
    },
    "health": {
-    "items": 986,
-    "exact_only": 986,
+    "items": 3633,
+    "exact_only": 3633,
     "by_source": {
-     "bnad": 986
+     "bnad": 3633
     }
    },
    "education_careers": {
@@ -245,10 +245,10 @@
     }
    },
    "crime_law": {
-    "items": 642,
-    "exact_only": 642,
+    "items": 4545,
+    "exact_only": 4545,
     "by_source": {
-     "bnad": 642
+     "bnad": 4545
     }
    },
    "disasters_accidents": {
@@ -264,10 +264,10 @@
     }
    },
    "religion": {
-    "items": 400,
-    "exact_only": 368,
+    "items": 2029,
+    "exact_only": 1763,
     "by_source": {
-     "bnad": 400
+     "bnad": 2029
     }
    },
    "lifestyle_leisure": {
@@ -303,28 +303,28 @@
   }
  },
  "dedup": {
-  "items_checked": 462136,
-  "clusters_with_duplicates": 12400,
-  "removed_total": 14326,
-  "removed_exact": 9759,
-  "removed_near": 4567,
-  "exact_pairs": 9880,
-  "near_pairs_verified": 33107,
+  "items_checked": 470559,
+  "clusters_with_duplicates": 12593,
+  "removed_total": 14573,
+  "removed_exact": 9956,
+  "removed_near": 4617,
+  "exact_pairs": 10077,
+  "near_pairs_verified": 33410,
   "within_source": {
    "mnds_level1": 182,
    "news_category": 439,
    "potrika": 4651,
-   "bnad": 1033
+   "bnad": 1280
   },
   "cross_source": {
    "bnad -> kept in potrika": 8021
   },
-  "twins_with_different_positives": 79,
-  "positives_added_by_merging": 68
+  "twins_with_different_positives": 82,
+  "positives_added_by_merging": 71
  },
  "labels_per_item": {
-  "1": 447633,
-  "2": 174,
+  "1": 455806,
+  "2": 177,
   "3": 2,
   "4": 1
  },
@@ -1105,10 +1105,10 @@
    "source_label": "আইন ও অপরাধ",
    "taxonomy_id": "crime_law",
    "rule": "exact",
-   "items_read": 643,
+   "items_read": 4548,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 642
+   "in_pool": 4545
   },
   {
    "source": "bnad",
@@ -1193,10 +1193,10 @@
    "source_label": "ইসলাম",
    "taxonomy_id": "religion",
    "rule": "exact",
-   "items_read": 67,
+   "items_read": 598,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 67
+   "in_pool": 597
   },
   {
    "source": "bnad",
@@ -1204,10 +1204,10 @@
    "source_label": "ইসলামী জীবন",
    "taxonomy_id": "religion",
    "rule": "exact",
-   "items_read": 30,
+   "items_read": 255,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 30
+   "in_pool": 248
   },
   {
    "source": "bnad",
@@ -1215,10 +1215,10 @@
    "source_label": "ইসলামী প্রশ্নোত্তর",
    "taxonomy_id": "religion",
    "rule": "exact",
-   "items_read": 14,
+   "items_read": 139,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 14
+   "in_pool": 135
   },
   {
    "source": "bnad",
@@ -1226,10 +1226,10 @@
    "source_label": "ইসলামী বিশ্ব",
    "taxonomy_id": "religion",
    "rule": "partial",
-   "items_read": 32,
+   "items_read": 267,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 32
+   "in_pool": 266
   },
   {
    "source": "bnad",
@@ -1479,10 +1479,10 @@
    "source_label": "ধর্ম দর্শন",
    "taxonomy_id": "religion",
    "rule": "exact",
-   "items_read": 38,
+   "items_read": 259,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 38
+   "in_pool": 255
   },
   {
    "source": "bnad",
@@ -1691,7 +1691,7 @@
    "items_read": 7171,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 5646
+   "in_pool": 5644
   },
   {
    "source": "bnad",
@@ -1710,10 +1710,10 @@
    "source_label": "শরীর ও মন",
    "taxonomy_id": "health",
    "rule": "exact",
-   "items_read": 117,
+   "items_read": 732,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 113
+   "in_pool": 698
   },
   {
    "source": "bnad",
@@ -1721,10 +1721,10 @@
    "source_label": "শান্তি ও সমৃদ্ধির পথ ইসলাম",
    "taxonomy_id": "religion",
    "rule": "exact",
-   "items_read": 58,
+   "items_read": 370,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 58
+   "in_pool": 367
   },
   {
    "source": "bnad",
@@ -1820,15 +1820,15 @@
    "source_label": "স্বাস্থ্য",
    "taxonomy_id": "health",
    "rule": "exact",
-   "items_read": 929,
+   "items_read": 3183,
    "dropped_no_label": 0,
    "dropped_empty_text": 0,
-   "in_pool": 870
+   "in_pool": 2931
   }
  ],
  "pool": {
-  "rows": 447810,
+  "rows": 455986,
   "path": "research\\data\\stage_c\\pool\\pool_v0.parquet",
-  "bytes": 296349148
+  "bytes": 307830875
  }
 }

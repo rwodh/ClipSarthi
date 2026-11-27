@@ -1,9 +1,9 @@
 {
  "pool": {
   "file": "pool_v0.parquet",
-  "rows": 447810,
-  "bytes": 296349148,
-  "sha256": "ded47436edc03105ed23ff18e6153a2e72b934e75801b745ab9a0550226b115a",
+  "rows": 455986,
+  "bytes": 307830875,
+  "sha256": "94a6c1775dfe03df3b4eb4f3b6134bc85ef7e4d878b6ca40981af83a6e0a31bb",
   "columns": [
    "item_id",
    "source",
@@ -23,11 +23,11 @@
   "mnds_level1": 9727,
   "news_category": 168074,
   "potrika": 206737,
-  "bnad": 63272
+  "bnad": 71448
  },
  "rows_per_lang": {
   "en": 177801,
-  "bn": 270009
+  "bn": 278185
  },
  "params": {
   "normalisation": "NFC, control characters removed, whitespace collapsed",
@@ -46,14 +46,14 @@
   ]
  },
  "inputs": {
-  "download_verification_sha256": "d683831587e8cc0a5101feb568aa8fddab821fde0ad2a3ba391dec7f236df543",
+  "download_verification_sha256": "c6eaf07d059e2983a21973568a87b7bcc4d3b919cbfd7bc0b4b34cfa4191a755",
   "mapping_sha256": {
-   "bnad": "a07bdbae6fd9c572c9840498d8e3fc2bb9707a4bc0cea5df08674a6cb6dc7d03",
-   "mnds_level1": "ed368919d783c5e857c3ff8dd351838518a5f9896243f792c0e4091e5fb1a35b",
-   "news_category": "15332190af1f2023f22c8ec4b9e9502069bc3f22e5f92390f90d71cbfd0bc22e",
-   "potrika": "90b6def7db95fc0f299e9766f4b466cc1ffbb19c1b719e61dc35f05aa302f75c",
-   "sib200": "1e9438b6e6ec771b0ab3dd55f778a6e4d253d42b3281662834e3ecda75f2c74c"
+   "bnad": "309520dc34ce0354516445f05f93330ef2360d003dbd3e4af686212e7f03b2fa",
+   "mnds_level1": "9e3b50ea41d268dcf4553d9f76a5cdc92ce47b86178b3b9e7ff72185ec6f52d0",
+   "news_category": "336930c67f3811cd7b03e35c8f442fe1ea454804f21a4444b14bb78e4a2ab1d3",
+   "potrika": "3cfc5d598658a6c3f355795a84d1efb142af1f873fca158453967e88790e8c9b",
+   "sib200": "d271f0d6e504f8a6b9ccc56eb0e36ae762c7b6a4e7d54556339d78c868b7a645"
   },
-  "taxonomy_sha256": "428e0cb6f26540395c2f4f18e8d41e056d40aad91c9bffbec8f070b35ee3cfda"
+  "taxonomy_sha256": "c018dc24e9a86746d8f0d6b2995ec746e736365212259f38f186863d2e3f664e"
  }
 }

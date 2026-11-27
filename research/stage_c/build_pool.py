@@ -320,7 +320,8 @@ def main(argv: list[str] | None = None) -> int:
         "mnds_level1": cut(pl.iter_mnds(DATA / "mnds" / "MN-DS-news-classification.csv")),
         "news_category": cut(pl.iter_news_category(DATA / "news_category" / "data.json")),
         "potrika": cut(pl.iter_potrika(DATA / "potrika" / "raw")),
-        "bnad": cut(pl.iter_bnad(DATA / "bnad" / "sample_lines.jsonl")),
+        "bnad": cut(itertools.chain(pl.iter_bnad(DATA / "bnad" / "sample_lines.jsonl"),     # method A
+                                    *(pl.iter_bnad(p) for p in sorted((DATA / "bnad" / "method_b").glob("*.matches.jsonl"))))),  # method B
     }
     out = args.out if not args.limit else args.out.with_name("pool_dryrun.parquet")
     summary = build_pool(inputs, out, out.with_name("stage1.parquet"))

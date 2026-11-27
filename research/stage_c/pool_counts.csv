@@ -69,7 +69,7 @@ bnad,bn,অভ্যন্তরীণ,DROP,none,382,382,0,0
 bnad,bn,অর্থ-বাণিজ্য,economy,exact,114,0,0,113
 bnad,bn,অর্থনীতি,economy,exact,6602,0,0,6506
 bnad,bn,অর্থযোগ,economy,exact,254,0,0,245
-bnad,bn,আইন ও অপরাধ,crime_law,exact,643,0,0,642
+bnad,bn,আইন ও অপরাধ,crime_law,exact,4548,0,0,4545
 bnad,bn,আইসিটি এন্ড ক্যারিয়ার,science_technology,partial,21,0,0,21
 bnad,bn,আজকের পত্রিকা,DROP,none,130,130,0,0
 bnad,bn,আড্ডা,DROP,none,62,62,0,0
@@ -77,10 +77,10 @@ bnad,bn,আনন্দযোগ,arts_entertainment,exact,229,0,0,221
 bnad,bn,আপন আলোয় মানবজমিন,DROP,none,9,9,0,0
 bnad,bn,আবহাওয়া,environment_weather,exact,26,0,0,26
 bnad,bn,আমার ক্যাম্পাস,education_careers,partial,530,0,0,530
-bnad,bn,ইসলাম,religion,exact,67,0,0,67
-bnad,bn,ইসলামী জীবন,religion,exact,30,0,0,30
-bnad,bn,ইসলামী প্রশ্নোত্তর,religion,exact,14,0,0,14
-bnad,bn,ইসলামী বিশ্ব,religion,partial,32,0,0,32
+bnad,bn,ইসলাম,religion,exact,598,0,0,597
+bnad,bn,ইসলামী জীবন,religion,exact,255,0,0,248
+bnad,bn,ইসলামী প্রশ্নোত্তর,religion,exact,139,0,0,135
+bnad,bn,ইসলামী বিশ্ব,religion,partial,267,0,0,266
 bnad,bn,একাত্তর মঞ্চ,DROP,none,22,22,0,0
 bnad,bn,একাত্তর সংযোগ,DROP,none,13,13,0,0
 bnad,bn,কুইজ প্রতিযোগিতা,DROP,none,1,1,0,0
@@ -103,7 +103,7 @@ bnad,bn,তথ্য প্রযুক্তি,science_technology,exact,17,0,0
 bnad,bn,তথ্যপ্রযুক্তি,science_technology,exact,526,0,0,524
 bnad,bn,তারুণ্য,DROP,none,12,12,0,0
 bnad,bn,ধর্ম,religion,exact,166,0,0,161
-bnad,bn,ধর্ম দর্শন,religion,exact,38,0,0,38
+bnad,bn,ধর্ম দর্শন,religion,exact,259,0,0,255
 bnad,bn,পথের কথা,DROP,none,19,19,0,0
 bnad,bn,পরিবেশ,environment_weather,exact,257,0,0,256
 bnad,bn,প্রবাস জীবন,DROP,none,32,32,0,0
@@ -122,10 +122,10 @@ bnad,bn,ভিন্নচোখে,DROP,none,201,201,0,0
 bnad,bn,মত-দ্বিমত,DROP,none,13,13,0,0
 bnad,bn,মুক্তিযুদ্ধ প্রতিদিন,DROP,none,6,6,0,0
 bnad,bn,রকমারি,DROP,none,39,39,0,0
-bnad,bn,রাজনীতি,politics,exact,7171,0,0,5646
+bnad,bn,রাজনীতি,politics,exact,7171,0,0,5644
 bnad,bn,লাইফস্টাইল,lifestyle_leisure,partial,2014,0,0,1990
-bnad,bn,শরীর ও মন,health,exact,117,0,0,113
-bnad,bn,শান্তি ও সমৃদ্ধির পথ ইসলাম,religion,exact,58,0,0,58
+bnad,bn,শরীর ও মন,health,exact,732,0,0,698
+bnad,bn,শান্তি ও সমৃদ্ধির পথ ইসলাম,religion,exact,370,0,0,367
 bnad,bn,শিক্ষা,education_careers,exact,3690,0,0,2878
 bnad,bn,শিক্ষাঙ্গন,education_careers,exact,145,0,0,143
 bnad,bn,শিল্প-সাহিত্য,arts_entertainment,partial,47,0,0,47
@@ -134,4 +134,4 @@ bnad,bn,সংবাদযোগ,DROP,none,4,4,0,0
 bnad,bn,সর্বশেষ,DROP,none,1,1,0,0
 bnad,bn,সাক্ষাৎকার,DROP,none,21,21,0,0
 bnad,bn,সাহিত্য,arts_entertainment,partial,758,0,0,754
-bnad,bn,স্বাস্থ্য,health,exact,929,0,0,870
+bnad,bn,স্বাস্থ্য,health,exact,3183,0,0,2931

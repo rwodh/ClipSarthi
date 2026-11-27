@@ -206,3 +206,28 @@ every checksum against the manifest and stops on a mismatch; result in
   (sports, arts_entertainment, economy, politics, science_technology, education_careers,
   lifestyle_leisure) has at least 3,000 mapped articles. Saved: mapped articles and articles whose
   section is not in the mapping yet. Dropped sections are only counted.
+
+## Part 3: BNAD method B results (2026-11-27)
+
+Script: [`bnad_method_b.py`](bnad_method_b.py). Owner-approved scan for `health`, `crime_law` and `religion`,
+without `ittefaq`. Five site files streamed whole, **5.86 GB**: BanglaTribune, DailyInqilab, AjkerPatrika,
+ManabZamin, ekattorTv. Fetched in 8 MB range segments but consumed in order; the md5 of each whole file was
+computed on the scanned bytes and **matches the Zenodo record for all five** (`evidence/bnad_method_b_sections.json`
+has the md5, per-section counts and no text). Only mapped articles of the three topics were kept (8,423 new;
+1,610 more were already in the method A sample and were not duplicated, matched by file and byte offset).
+The three finished files survive an interruption; an unfinished file restarts from byte 0.
+
+| File | Articles scanned | New kept | Already in A |
+|---|---:|---:|---:|
+| BanglaTribune | 216,077 | 4,376 | 715 |
+| DailyInqilab | 84,823 | 1,388 | 206 |
+| AjkerPatrika | 179,884 | 1,412 | 215 |
+| ManabZamin | 102,163 | 615 | 117 |
+| ekattorTv | 67,392 | 632 | 90 |
+
+Not scanned: `ittefaq` (4.3 GB), and `JanaKantha` (3.5 GB), which also carries the health section
+`স্বাস্থ্য` (409 articles in the method A sample) but was not in the approved list. So health is complete for
+the five scanned sites and a random sample for ittefaq and JanaKantha; crime_law and religion are complete
+for the sites where they were found, but other sites may hold sections that are not in the mapping. All
+method B articles are every mapped article of those sections, not a random sample, so BNAD proportions of
+these three topics are not comparable with the other topics.

@@ -9,6 +9,7 @@ import pytest
 
 from research.stage_c import build_pool as bp
 from research.stage_c import bnad_method_a as bm
+from research.stage_c import bnad_method_b as bb
 from research.stage_c import fetch_sources as fs
 from research.stage_c import pool_lib as pl
 
@@ -393,3 +394,39 @@ def test_classify_and_block_order():
     order = bm.block_order(files)
     assert len(order) == 7 and len(set(order)) == 7 and order == bm.block_order(files)
     assert sorted(order) == sorted([("a.jsonl", i * bm.BLOCK) for i in range(5)] + [("b.jsonl", i * bm.BLOCK) for i in range(2)])
+
+
+
+# ------------------------------------------------------------ BNAD method B pieces
+
+def test_split_lines_gives_true_byte_offsets():
+    lines, rest = bb.split_lines(b"aa\nbbb\ncc", 100)
+    assert lines == [(100, b"aa"), (103, b"bbb")] and rest == b"cc"
+    assert bb.split_lines(b"x\n", 5) == ([(5, b"x")], b"")
+    assert bb.split_lines(b"", 0) == ([], b"")
+
+
+def test_method_b_stream_scan_matches_md5_offsets_and_skips_method_a(tmp_path, monkeypatch):
+    mapping = {pl.nfc("স্বাস্থ্য"): {"taxonomy_id": "health", "rule": "exact"},
+               pl.nfc("খেলা"): {"taxonomy_id": "sports", "rule": "exact"},
+               pl.nfc("জাতীয়"): {"taxonomy_id": "DROP", "rule": "keyword-review"}}
+    recs = [{"Category": "স্বাস্থ্য, রোগ", "Title": "ক", "Content": "এক"}, {"Category": "খেলা", "Title": "খ", "Content": "দুই"},
+            {"Category": "স্বাস্থ্য", "Title": "গ", "Content": "তিন"}, {"Category": "জাতীয়", "Title": "ঘ", "Content": "চার"},
+            {"Category": "নতুন", "Title": "ঙ", "Content": "পাঁচ"}, {"Category": "স্বাস্থ্য", "Title": "চ", "Content": "ছয়"}]
+    raw = "\n".join(json.dumps(r, ensure_ascii=False) for r in recs).encode("utf-8")   # no newline at the end
+    offsets, pos = [], 0
+    for line in raw.split(b"\n"):
+        offsets.append(pos)
+        pos += len(line) + 1
+    monkeypatch.setattr(bb, "OUT", tmp_path)
+    monkeypatch.setattr(bb, "SEGMENT", 37)            # lines are cut by the segment edges
+    monkeypatch.setattr(bb, "fetch_segment", lambda url, start, length: raw[start:start + length])
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3) as ex:
+        res = bb.stream_file("t.jsonl", "unused", len(raw), ex, mapping, {("t.jsonl", offsets[2])}, lambda m: None)
+    assert res["bytes"] == len(raw) and res["md5"] == hashlib.md5(raw).hexdigest()
+    assert res["outcome"] == {"new": 2, "other": 3, "already_in_A": 1}
+    assert res["sections"][pl.nfc("নতুন")] == 1 and res["sections"][pl.nfc("স্বাস্থ্য")] == 3
+    out = [json.loads(ln) for ln in (tmp_path / "t.matches.jsonl.part").read_text(encoding="utf-8").splitlines()]
+    assert [o["offset"] for o in out] == [offsets[0], offsets[5]]       # the line without final newline is kept
+    assert [o["Title"] for o in out] == ["ক", "চ"] and all(o["section_status"] == "mapped" for o in out)
