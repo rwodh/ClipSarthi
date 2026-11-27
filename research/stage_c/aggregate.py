@@ -45,3 +45,17 @@ def e1(emb: np.ndarray, doc_ptr: np.ndarray, chunk_len: np.ndarray) -> np.ndarra
 
 def e2(chunk_probs: np.ndarray, doc_ptr: np.ndarray, chunk_len: np.ndarray) -> np.ndarray:
     return weighted_mean(chunk_probs, doc_ptr, chunk_len)
+
+
+def zero_empty(raw: dict, doc_ptr: np.ndarray) -> dict:
+    """Documents with no chunks (empty text) get all-zero probabilities in every head, so
+    calibration keeps them at 0, no threshold passes, and the output is "Not sure"."""
+    empty = np.diff(doc_ptr) == 0
+    if not empty.any():
+        return raw
+    out = {}
+    for k, v in raw.items():
+        v = np.array(v, dtype=float, copy=True)
+        v[empty] = 0.0
+        out[k] = v
+    return out

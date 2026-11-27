@@ -1,0 +1,401 @@
+{
+ "name": "public_v0_cap500",
+ "seed": 20261127,
+ "ratios": {
+  "train": 0.8,
+  "val": 0.1,
+  "test": 0.1
+ },
+ "caps": {
+  "train_per_label": 500,
+  "eval_per_label": 300,
+  "include_partial": true
+ },
+ "source_split_mode": {
+  "bnad": {
+   "mode": "hash",
+   "reason": "8 group(s) < 20",
+   "groups": 8
+  },
+  "mnds_level1": {
+   "mode": "grouped",
+   "reason": "211 groups; every label in >= 10 groups",
+   "groups": 211
+  },
+  "news_category": {
+   "mode": "hash",
+   "reason": "1 group(s) < 20",
+   "groups": 1
+  },
+  "potrika": {
+   "mode": "hash",
+   "reason": "6 group(s) < 20",
+   "groups": 6
+  }
+ },
+ "items": {
+  "en": {
+   "train": 142023,
+   "val": 17906,
+   "test": 17872,
+   "train_capped": 7390,
+   "val_capped": 4192,
+   "test_capped": 4206
+  },
+  "bn": {
+   "train": 222493,
+   "val": 27737,
+   "test": 27955,
+   "train_capped": 5370,
+   "val_capped": 2965,
+   "test_capped": 2950
+  }
+ },
+ "positives": {
+  "en": {
+   "politics": {
+    "train": 29693,
+    "val": 3726,
+    "test": 3828
+   },
+   "economy": {
+    "train": 6398,
+    "val": 845,
+    "test": 891
+   },
+   "science_technology": {
+    "train": 4012,
+    "val": 507,
+    "test": 518
+   },
+   "health": {
+    "train": 20175,
+    "val": 2540,
+    "test": 2588
+   },
+   "education_careers": {
+    "train": 2197,
+    "val": 276,
+    "test": 256
+   },
+   "sports": {
+    "train": 4778,
+    "val": 601,
+    "test": 546
+   },
+   "arts_entertainment": {
+    "train": 19590,
+    "val": 2458,
+    "test": 2436
+   },
+   "crime_law": {
+    "train": 3275,
+    "val": 402,
+    "test": 366
+   },
+   "disasters_accidents": {
+    "train": 414,
+    "val": 19,
+    "test": 57
+   },
+   "environment_weather": {
+    "train": 3970,
+    "val": 538,
+    "test": 502
+   },
+   "religion": {
+    "train": 2647,
+    "val": 332,
+    "test": 349
+   },
+   "lifestyle_leisure": {
+    "train": 18898,
+    "val": 2309,
+    "test": 2338
+   },
+   "food_cooking": {
+    "train": 6733,
+    "val": 886,
+    "test": 817
+   },
+   "travel_places": {
+    "train": 7943,
+    "val": 1000,
+    "test": 953
+   },
+   "society_human_interest": {
+    "train": 11406,
+    "val": 1477,
+    "test": 1437
+   },
+   "gaming": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   }
+  },
+  "bn": {
+   "politics": {
+    "train": 26795,
+    "val": 3372,
+    "test": 3365
+   },
+   "economy": {
+    "train": 37334,
+    "val": 4656,
+    "test": 4879
+   },
+   "science_technology": {
+    "train": 20867,
+    "val": 2659,
+    "test": 2570
+   },
+   "health": {
+    "train": 2885,
+    "val": 368,
+    "test": 380
+   },
+   "education_careers": {
+    "train": 19932,
+    "val": 2425,
+    "test": 2549
+   },
+   "sports": {
+    "train": 65976,
+    "val": 8233,
+    "test": 8244
+   },
+   "arts_entertainment": {
+    "train": 40714,
+    "val": 5032,
+    "test": 4966
+   },
+   "crime_law": {
+    "train": 3660,
+    "val": 425,
+    "test": 460
+   },
+   "disasters_accidents": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "environment_weather": {
+    "train": 226,
+    "val": 21,
+    "test": 35
+   },
+   "religion": {
+    "train": 1587,
+    "val": 234,
+    "test": 208
+   },
+   "lifestyle_leisure": {
+    "train": 2417,
+    "val": 306,
+    "test": 292
+   },
+   "food_cooking": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "travel_places": {
+    "train": 145,
+    "val": 11,
+    "test": 15
+   },
+   "society_human_interest": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "gaming": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   }
+  }
+ },
+ "capped_positives": {
+  "en": {
+   "politics": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "economy": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "science_technology": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "health": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "education_careers": {
+    "train": 500,
+    "val": 276,
+    "test": 256
+   },
+   "sports": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "arts_entertainment": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "crime_law": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "disasters_accidents": {
+    "train": 414,
+    "val": 19,
+    "test": 57
+   },
+   "environment_weather": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "religion": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "lifestyle_leisure": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "food_cooking": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "travel_places": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "society_human_interest": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "gaming": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   }
+  },
+  "bn": {
+   "politics": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "economy": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "science_technology": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "health": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "education_careers": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "sports": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "arts_entertainment": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "crime_law": {
+    "train": 500,
+    "val": 300,
+    "test": 300
+   },
+   "disasters_accidents": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "environment_weather": {
+    "train": 226,
+    "val": 21,
+    "test": 35
+   },
+   "religion": {
+    "train": 500,
+    "val": 234,
+    "test": 208
+   },
+   "lifestyle_leisure": {
+    "train": 500,
+    "val": 300,
+    "test": 292
+   },
+   "food_cooking": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "travel_places": {
+    "train": 145,
+    "val": 11,
+    "test": 15
+   },
+   "society_human_interest": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   },
+   "gaming": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+   }
+  }
+ },
+ "groups_per_split": {
+  "mnds_level1": {
+   "train": 173,
+   "val": 19,
+   "test": 19
+  }
+ },
+ "grouped_sources_groups_in_two_splits": {
+  "mnds_level1": 0
+ },
+ "pool_file": "research/data/stage_c/pool/pool_v0.parquet",
+ "pool_sha256": "94a6c1775dfe03df3b4eb4f3b6134bc85ef7e4d878b6ca40981af83a6e0a31bb",
+ "splits_file": "research/data/stage_c/c3_local500/splits/public_v0_cap500.csv",
+ "splits_sha256": "d7f97c9540c9eb0ee18cd504252704e0a317b3ed33f6579fe1d0455911a386af",
+ "rows": 455986
+}

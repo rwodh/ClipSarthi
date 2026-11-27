@@ -113,6 +113,14 @@ def test_e1_is_token_length_weighted_mean_and_empty_doc_is_zero():
     np.testing.assert_array_equal(agg.chunk_doc_index(doc_ptr), [0, 0, 2])
 
 
+def test_empty_documents_get_zero_probabilities_and_not_sure():
+    raw = {"main": np.full((2, K), 0.7)}
+    out = agg.zero_empty(raw, np.array([0, 2, 2]))                 # doc 1 has no chunks
+    assert (out["main"][1] == 0).all() and (out["main"][0] == 0.7).all()
+    res = th.apply_post(out, _post_sigmoid(0.5))
+    assert res["primary"].tolist()[1] == -1 and not res["pred"][1].any()
+
+
 def test_e2_averages_chunk_probabilities_not_embeddings():
     probs = np.array([[0.9, 0.1], [0.1, 0.9]])
     out = agg.e2(probs, np.array([0, 2]), np.array([1, 3]))
@@ -416,3 +424,32 @@ def test_kaggle_notebook_is_generated_from_source_and_compiles(tmp_path):
     for cell in kb.NOTEBOOK_CELLS:
         compile(cell, "<notebook cell>", "exec")
     assert any("token_fingerprint" in c for c in kb.NOTEBOOK_CELLS)
+
+
+# ============================================================================ predict
+
+def _any_bundle():
+    for cfg_name in ("c3_config.yaml", "c3_config_local500.yaml"):
+        cfg = c3lib.load_config(c3lib.HERE / cfg_name)
+        d = c3lib.REPO / cfg["paths"]["work"] / "models" / "selected"
+        if (d / "meta.json").exists():
+            return d
+    return None
+
+
+def test_predict_topics_schema_and_punctuation_independence():
+    bundle = _any_bundle()
+    if bundle is None or os.environ.get("C3_SKIP_HF"):
+        pytest.skip("no selected bundle on this machine (run run_c3 first)")
+    from research.stage_c.predict import predict_topics
+    ref = "The cricket board met on Monday. Players, coaches and fans discussed the new season! " * 10
+    asr = ref.replace(".", "").replace(",", "").replace("!", "")
+    a = predict_topics([ref, asr, ""], "en", bundle)
+    assert a[0]["probabilities"] == a[1]["probabilities"] and a[0]["labels"] == a[1]["labels"]
+    assert set(a[0]["probabilities"]) == set(c3lib.TOPICS) and "other" not in a[0]["probabilities"]
+    assert len(a[0]["labels"]) <= 3 and (a[0]["primary_topic"] is None) == a[0]["not_sure"]
+    assert a[0]["primary_topic"] in (None, *a[0]["labels"][:1])
+    assert a[2]["not_sure"] is True and a[2]["labels"] == []                  # empty text -> Not sure
+    for k in ("model_version", "taxonomy_version", "encoder", "calibration", "provisional"):
+        assert k in a[0]
+    assert predict_topics([ref], "mixed", bundle)[0]["calibration"] == "pooled"

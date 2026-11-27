@@ -219,9 +219,10 @@ def train_heads(cfg: dict, W: int, E: str, obj: str, train: dict, y: np.ndarray)
 def raw_scores(heads: dict, E: str, data: dict) -> dict:
     emb = data["emb"].astype(np.float32)
     if E == "E1":
-        X = agg.e1(emb, data["doc_ptr"], data["chunk_len"])
-        return hd.head_scores(heads, X)
-    return {n: agg.e2(P, data["doc_ptr"], data["chunk_len"]) for n, P in hd.head_scores(heads, emb).items()}
+        raw = hd.head_scores(heads, agg.e1(emb, data["doc_ptr"], data["chunk_len"]))
+    else:
+        raw = {n: agg.e2(P, data["doc_ptr"], data["chunk_len"]) for n, P in hd.head_scores(heads, emb).items()}
+    return agg.zero_empty(raw, data["doc_ptr"])
 
 
 def embeddings_for(cfg: dict, es: ev.EvalSet, W: int) -> dict:

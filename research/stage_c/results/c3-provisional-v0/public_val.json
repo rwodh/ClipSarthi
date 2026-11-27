@@ -1,0 +1,2903 @@
+{
+ "run": {
+  "config_version": "c3-provisional-v0",
+  "dev": "public_val",
+  "dev_info": {
+   "source": "public pool split",
+   "split": "val",
+   "reading": "assume-negative"
+  },
+  "baselines": {
+   "tfidf_lr": {
+    "en": {
+     "lang": "en",
+     "n_train": 28347,
+     "n_features": 2097152,
+     "C_scores": {
+      "1.0": 0.6691,
+      "4.0": 0.686,
+      "16.0": 0.6911
+     },
+     "C": 16.0,
+     "seconds": 781.7
+    },
+    "bn": {
+     "lang": "bn",
+     "n_train": 19954,
+     "n_features": 2097152,
+     "C_scores": {
+      "1.0": 0.8203,
+      "4.0": 0.8517,
+      "16.0": 0.8625
+     },
+     "C": 16.0,
+     "seconds": 2021.7
+    }
+   },
+   "prior": {
+    "en": [
+     "politics"
+    ],
+    "bn": [
+     "sports"
+    ]
+   }
+  },
+  "encoder": {
+   "windows": {
+    "128": "no training embeddings (run the Kaggle notebook, then kaggle_bundle --import)",
+    "256": "no training embeddings (run the Kaggle notebook, then kaggle_bundle --import)",
+    "512": "no training embeddings (run the Kaggle notebook, then kaggle_bundle --import)"
+   }
+  },
+  "selection": null
+ },
+ "dev": {
+  "set": "public_val",
+  "info": {
+   "source": "public pool split",
+   "split": "val",
+   "reading": "assume-negative"
+  },
+  "languages": {
+   "en": {
+    "lang": "en",
+    "n_items": 4192,
+    "n_clusters": 3831,
+    "m_lang": 10,
+    "evaluable_labels": [
+     "politics",
+     "economy",
+     "science_technology",
+     "health",
+     "education_careers",
+     "sports",
+     "arts_entertainment",
+     "crime_law",
+     "disasters_accidents",
+     "environment_weather",
+     "religion",
+     "lifestyle_leisure",
+     "food_cooking",
+     "travel_places",
+     "society_human_interest"
+    ],
+    "not_evaluable_labels": {
+     "gaming": 0
+    },
+    "models": {
+     "prior": {
+      "n_items": 4192,
+      "n_evaluable_labels": 15,
+      "macro_f1": 0.008904719501335707,
+      "micro_f1": 0.07153928699177298,
+      "precision_at_1": 0.0715648854961832,
+      "map": 0.07695019463828486,
+      "coverage": 1.0,
+      "hamming_loss": 0.11609911736641221,
+      "subset_accuracy": 0.07132633587786259,
+      "labels_per_item_pred": 1.0,
+      "per_label": {
+       "politics": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 4192,
+        "precision": 0.0715648854961832,
+        "recall": 1.0,
+        "f1": 0.13357079252003562,
+        "precision_ci": [
+         0.064147691982679,
+         0.07976660640265565
+        ],
+        "recall_ci": [
+         0.9873565700022643,
+         0.9999999999999999
+        ],
+        "f1_ci": [
+         0.11796461423704577,
+         0.1496507975304399
+        ]
+       },
+       "economy": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "science_technology": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "health": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "education_careers": {
+        "support": 276,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.013727765993333372
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "sports": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "arts_entertainment": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "crime_law": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "disasters_accidents": {
+        "support": 19,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.16818436536845052
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "environment_weather": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "religion": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "lifestyle_leisure": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "food_cooking": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "travel_places": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "society_human_interest": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "gaming": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       }
+      },
+      "other": {
+       "support": 0
+      },
+      "macro_f1_ci": [
+       0.007864307615803052,
+       0.00997671983536266
+      ],
+      "micro_f1_ci": [
+       0.0626508255776611,
+       0.08085814564720539
+      ],
+      "precision_at_1_ci": [
+       0.06267927540649881,
+       0.08087705686964704
+      ],
+      "map_ci": [
+       0.07654404049160766,
+       0.0826363672635058
+      ],
+      "calibration": {
+       "ece_pooled": 0.04594609852821208,
+       "ece_macro": 0.04594609852821209,
+       "ece_top_label": 0.13750688456922877,
+       "brier": 0.06509081002294911
+      },
+      "calibration_uncalibrated": {
+       "ece_pooled": 0.04594609852821208,
+       "ece_macro": 0.04594609852821209,
+       "ece_top_label": 0.13750688456922877,
+       "brier": 0.06509081002294911
+      }
+     },
+     "tfidf_lr": {
+      "n_items": 4192,
+      "n_evaluable_labels": 15,
+      "macro_f1": 0.6911423192892704,
+      "micro_f1": 0.705594974991276,
+      "precision_at_1": 0.7180343511450382,
+      "map": 0.7373670864490559,
+      "coverage": 0.8649809160305344,
+      "hamming_loss": 0.0377355677480916,
+      "subset_accuracy": 0.5610687022900763,
+      "labels_per_item_pred": 1.0500954198473282,
+      "per_label": {
+       "politics": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 337,
+        "precision": 0.6498516320474778,
+        "recall": 0.73,
+        "f1": 0.6875981161695447,
+        "precision_ci": [
+         0.5974922659809727,
+         0.6988330651992589
+        ],
+        "recall_ci": [
+         0.6770872468075737,
+         0.7770967753934679
+        ],
+        "f1_ci": [
+         0.6409778889894976,
+         0.735295169569974
+        ]
+       },
+       "economy": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 362,
+        "precision": 0.5662983425414365,
+        "recall": 0.6833333333333333,
+        "f1": 0.6193353474320241,
+        "precision_ci": [
+         0.51481329607908,
+         0.6163910284154553
+        ],
+        "recall_ci": [
+         0.6286582253552765,
+         0.7333725169788871
+        ],
+        "f1_ci": [
+         0.574184347261312,
+         0.6625203986513526
+        ]
+       },
+       "science_technology": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 321,
+        "precision": 0.6105919003115264,
+        "recall": 0.6533333333333333,
+        "f1": 0.6312399355877617,
+        "precision_ci": [
+         0.5562407594472117,
+         0.6623273057267068
+        ],
+        "recall_ci": [
+         0.5978469867996586,
+         0.7049423613343692
+        ],
+        "f1_ci": [
+         0.5856905158069884,
+         0.67496377300235
+        ]
+       },
+       "health": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 277,
+        "precision": 0.6642599277978339,
+        "recall": 0.6133333333333333,
+        "f1": 0.6377816291161178,
+        "precision_ci": [
+         0.6067346904284956,
+         0.7172913797833249
+        ],
+        "recall_ci": [
+         0.5571234733195609,
+         0.6666773492142857
+        ],
+        "f1_ci": [
+         0.592081994817848,
+         0.6823190267732521
+        ]
+       },
+       "education_careers": {
+        "support": 276,
+        "evaluable": true,
+        "predicted": 304,
+        "precision": 0.7171052631578947,
+        "recall": 0.7898550724637681,
+        "f1": 0.7517241379310344,
+        "precision_ci": [
+         0.6640082204200017,
+         0.7647837297257873
+        ],
+        "recall_ci": [
+         0.7379758746031181,
+         0.8337761451108915
+        ],
+        "f1_ci": [
+         0.7068956556025521,
+         0.7875048076923077
+        ]
+       },
+       "sports": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 312,
+        "precision": 0.7788461538461539,
+        "recall": 0.81,
+        "f1": 0.7941176470588235,
+        "precision_ci": [
+         0.7295576141920173,
+         0.8213514490852711
+        ],
+        "recall_ci": [
+         0.7617952561979654,
+         0.8503658172034386
+        ],
+        "f1_ci": [
+         0.7389473577277068,
+         0.8391634132738427
+        ]
+       },
+       "arts_entertainment": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 311,
+        "precision": 0.6109324758842444,
+        "recall": 0.6333333333333333,
+        "f1": 0.6219312602291326,
+        "precision_ci": [
+         0.555707762410793,
+         0.6634500617141003
+        ],
+        "recall_ci": [
+         0.5774356684994387,
+         0.6858594168344984
+        ],
+        "f1_ci": [
+         0.5742243330000526,
+         0.6655848051948052
+        ]
+       },
+       "crime_law": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 278,
+        "precision": 0.8129496402877698,
+        "recall": 0.7533333333333333,
+        "f1": 0.7820069204152249,
+        "precision_ci": [
+         0.7629580926471548,
+         0.8544099608978152
+        ],
+        "recall_ci": [
+         0.7015536959202178,
+         0.7987069662142627
+        ],
+        "f1_ci": [
+         0.7428571428571429,
+         0.8191934369176468
+        ]
+       },
+       "disasters_accidents": {
+        "support": 19,
+        "evaluable": true,
+        "predicted": 34,
+        "precision": 0.35294117647058826,
+        "recall": 0.631578947368421,
+        "f1": 0.4528301886792453,
+        "precision_ci": [
+         0.21487714895296073,
+         0.5208634116998658
+        ],
+        "recall_ci": [
+         0.4103915749815672,
+         0.8085072762372616
+        ],
+        "f1_ci": [
+         0.14285714285714285,
+         0.6
+        ]
+       },
+       "environment_weather": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 286,
+        "precision": 0.7272727272727273,
+        "recall": 0.6933333333333334,
+        "f1": 0.7098976109215017,
+        "precision_ci": [
+         0.6728990225452588,
+         0.7756218247037213
+        ],
+        "recall_ci": [
+         0.6389827786899308,
+         0.7427950950442782
+        ],
+        "f1_ci": [
+         0.6217296327564373,
+         0.7755115592053554
+        ]
+       },
+       "religion": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 287,
+        "precision": 0.8048780487804879,
+        "recall": 0.77,
+        "f1": 0.787052810902896,
+        "precision_ci": [
+         0.7551278200164692,
+         0.8465742748695445
+        ],
+        "recall_ci": [
+         0.7191436245386645,
+         0.8140289232625583
+        ],
+        "f1_ci": [
+         0.7447533849129594,
+         0.8210555128697656
+        ]
+       },
+       "lifestyle_leisure": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 338,
+        "precision": 0.6745562130177515,
+        "recall": 0.76,
+        "f1": 0.7147335423197492,
+        "precision_ci": [
+         0.6228862345514539,
+         0.7223028822792654
+        ],
+        "recall_ci": [
+         0.7085778152541881,
+         0.8048476011469895
+        ],
+        "f1_ci": [
+         0.6666416791604197,
+         0.7587388024516737
+        ]
+       },
+       "food_cooking": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 342,
+        "precision": 0.7192982456140351,
+        "recall": 0.82,
+        "f1": 0.7663551401869159,
+        "precision_ci": [
+         0.6694415510765648,
+         0.7642830210975173
+        ],
+        "recall_ci": [
+         0.7725658602716683,
+         0.8593423445297808
+        ],
+        "f1_ci": [
+         0.7264929424538544,
+         0.8005824566382641
+        ]
+       },
+       "travel_places": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 279,
+        "precision": 0.7598566308243727,
+        "recall": 0.7066666666666667,
+        "f1": 0.7322970639032815,
+        "precision_ci": [
+         0.7064187488000844,
+         0.8062356839283402
+        ],
+        "recall_ci": [
+         0.6527928854718688,
+         0.7553144967957339
+        ],
+        "f1_ci": [
+         0.6913053223696735,
+         0.7722188134294353
+        ]
+       },
+       "society_human_interest": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 334,
+        "precision": 0.6437125748502994,
+        "recall": 0.7166666666666667,
+        "f1": 0.6782334384858044,
+        "precision_ci": [
+         0.5909846422932856,
+         0.693172193336193
+        ],
+        "recall_ci": [
+         0.6631845423956875,
+         0.7646699712719605
+        ],
+        "f1_ci": [
+         0.6284501605731225,
+         0.7254332968835429
+        ]
+       },
+       "gaming": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       }
+      },
+      "other": {
+       "support": 0
+      },
+      "macro_f1_ci": [
+       0.6677506579691889,
+       0.703365777480496
+      ],
+      "micro_f1_ci": [
+       0.6925158574387726,
+       0.71793778769583
+      ],
+      "precision_at_1_ci": [
+       0.7029047359279269,
+       0.7325567184692772
+      ],
+      "map_ci": [
+       0.7141179710904937,
+       0.7636866151560981
+      ],
+      "calibration": {
+       "ece_pooled": 0.007526046940630087,
+       "ece_macro": 0.010728796190227475,
+       "ece_top_label": 0.09915284919585407,
+       "brier": 0.02893856336478397
+      },
+      "calibration_uncalibrated": {
+       "ece_pooled": 0.018054274800652307,
+       "ece_macro": 0.018985117538131608,
+       "ece_top_label": 0.15862485190965323,
+       "brier": 0.030569018552732297
+      }
+     }
+    },
+    "paired": {
+     "prior": {
+      "vs": "tfidf_lr",
+      "delta_macro_f1": -0.6822375997879346,
+      "ci": [
+       -0.6945708420174703,
+       -0.6585432857091025
+      ],
+      "outcome": "worse"
+     }
+    }
+   },
+   "bn": {
+    "lang": "bn",
+    "n_items": 2965,
+    "n_clusters": 2965,
+    "m_lang": 10,
+    "evaluable_labels": [
+     "politics",
+     "economy",
+     "science_technology",
+     "health",
+     "education_careers",
+     "sports",
+     "arts_entertainment",
+     "crime_law",
+     "environment_weather",
+     "religion",
+     "lifestyle_leisure",
+     "travel_places"
+    ],
+    "not_evaluable_labels": {
+     "disasters_accidents": 0,
+     "food_cooking": 0,
+     "society_human_interest": 0,
+     "gaming": 0
+    },
+    "models": {
+     "prior": {
+      "n_items": 2965,
+      "n_evaluable_labels": 12,
+      "macro_f1": 0.015313935681470138,
+      "micro_f1": 0.10116337885685382,
+      "precision_at_1": 0.10118043844856661,
+      "map": 0.11604947834463014,
+      "coverage": 1.0,
+      "hamming_loss": 0.1123735244519393,
+      "subset_accuracy": 0.10118043844856661,
+      "labels_per_item_pred": 1.0,
+      "per_label": {
+       "politics": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "economy": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "science_technology": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "health": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "education_careers": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "sports": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 2965,
+        "precision": 0.10118043844856661,
+        "recall": 1.0,
+        "f1": 0.18376722817764166,
+        "precision_ci": [
+         0.09083629638457578,
+         0.11255670376740272
+        ],
+        "recall_ci": [
+         0.9873565700022643,
+         0.9999999999999999
+        ],
+        "f1_ci": [
+         0.1663574520717378,
+         0.20303030303030303
+        ]
+       },
+       "arts_entertainment": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "crime_law": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "disasters_accidents": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "environment_weather": {
+        "support": 21,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.15464382326420195
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "religion": {
+        "support": 234,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.01615192632407451
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "lifestyle_leisure": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         0.0,
+         0.012643429997735661
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "food_cooking": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "travel_places": {
+        "support": 11,
+        "evaluable": true,
+        "predicted": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "precision_ci": [
+         null,
+         null
+        ],
+        "recall_ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ],
+        "f1_ci": [
+         0.0,
+         0.0
+        ]
+       },
+       "society_human_interest": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "gaming": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       }
+      },
+      "other": {
+       "support": 0
+      },
+      "macro_f1_ci": [
+       0.01386312100597815,
+       0.01691919191919192
+      ],
+      "micro_f1_ci": [
+       0.09070982970831226,
+       0.1129657730568201
+      ],
+      "precision_at_1_ci": [
+       0.09072512647554806,
+       0.11298482293423272
+      ],
+      "map_ci": [
+       0.11504075888392343,
+       0.12213739396318846
+      ],
+      "calibration": {
+       "ece_pooled": 0.05735115572804386,
+       "ece_macro": 0.06051595835364995,
+       "ece_top_label": 0.19535023892105843,
+       "brier": 0.08167312438843968
+      },
+      "calibration_uncalibrated": {
+       "ece_pooled": 0.05735115572804386,
+       "ece_macro": 0.06051595835364995,
+       "ece_top_label": 0.19535023892105843,
+       "brier": 0.08167312438843968
+      }
+     },
+     "tfidf_lr": {
+      "n_items": 2965,
+      "n_evaluable_labels": 12,
+      "macro_f1": 0.8624936136715303,
+      "micro_f1": 0.9114732067864942,
+      "precision_at_1": 0.9251264755480607,
+      "map": 0.9163450899933335,
+      "coverage": 0.9551433389544688,
+      "hamming_loss": 0.011108768971332209,
+      "subset_accuracy": 0.8644182124789207,
+      "labels_per_item_pred": 1.0074198988195615,
+      "per_label": {
+       "politics": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 295,
+        "precision": 0.9254237288135593,
+        "recall": 0.91,
+        "f1": 0.9176470588235294,
+        "precision_ci": [
+         0.8896714387622976,
+         0.9502383997608531
+        ],
+        "recall_ci": [
+         0.8722221947968226,
+         0.9374101926050341
+        ],
+        "f1_ci": [
+         0.8942473421264255,
+         0.9384365800588763
+        ]
+       },
+       "economy": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 315,
+        "precision": 0.8761904761904762,
+        "recall": 0.92,
+        "f1": 0.8975609756097561,
+        "precision_ci": [
+         0.8352218365346167,
+         0.9080939666729948
+        ],
+        "recall_ci": [
+         0.883725988586447,
+         0.9456535302154552
+        ],
+        "f1_ci": [
+         0.8700351985559567,
+         0.9210526315789473
+        ]
+       },
+       "science_technology": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 322,
+        "precision": 0.8540372670807453,
+        "recall": 0.9166666666666666,
+        "f1": 0.8842443729903537,
+        "precision_ci": [
+         0.8113002072786142,
+         0.8884262855939962
+        ],
+        "recall_ci": [
+         0.8798776190248736,
+         0.94291952264368
+        ],
+        "f1_ci": [
+         0.8571428571428571,
+         0.9103252120194418
+        ]
+       },
+       "health": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 307,
+        "precision": 0.8859934853420195,
+        "recall": 0.9066666666666666,
+        "f1": 0.8962108731466227,
+        "precision_ci": [
+         0.8455706517896932,
+         0.9168755587561283
+        ],
+        "recall_ci": [
+         0.8684138011961098,
+         0.9346362090723985
+        ],
+        "f1_ci": [
+         0.8692542504578838,
+         0.9206909635401523
+        ]
+       },
+       "education_careers": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 284,
+        "precision": 0.9225352112676056,
+        "recall": 0.8733333333333333,
+        "f1": 0.8972602739726028,
+        "precision_ci": [
+         0.8855020742220263,
+         0.9482898446666959
+        ],
+        "recall_ci": [
+         0.8309179640519985,
+         0.9063082748830255
+        ],
+        "f1_ci": [
+         0.8698712999924681,
+         0.9220579346259358
+        ]
+       },
+       "sports": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 302,
+        "precision": 0.9668874172185431,
+        "recall": 0.9733333333333334,
+        "f1": 0.9700996677740864,
+        "precision_ci": [
+         0.9401294550547205,
+         0.9819164667557855
+        ],
+        "recall_ci": [
+         0.9482704597024538,
+         0.9864270932330232
+        ],
+        "f1_ci": [
+         0.9545454545454546,
+         0.9839236893237272
+        ]
+       },
+       "arts_entertainment": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 299,
+        "precision": 0.9665551839464883,
+        "recall": 0.9633333333333334,
+        "f1": 0.9649415692821369,
+        "precision_ci": [
+         0.9395396652194177,
+         0.9817340303362789
+        ],
+        "recall_ci": [
+         0.9355455130036123,
+         0.9794049085318193
+        ],
+        "f1_ci": [
+         0.9484536082474226,
+         0.9789337008067189
+        ]
+       },
+       "crime_law": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 318,
+        "precision": 0.89937106918239,
+        "recall": 0.9533333333333334,
+        "f1": 0.9255663430420712,
+        "precision_ci": [
+         0.8613927153318792,
+         0.9278153920103662
+        ],
+        "recall_ci": [
+         0.9232019646862172,
+         0.9720013254491692
+        ],
+        "f1_ci": [
+         0.9037514058747834,
+         0.9456374780107782
+        ]
+       },
+       "disasters_accidents": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "environment_weather": {
+        "support": 21,
+        "evaluable": true,
+        "predicted": 25,
+        "precision": 0.64,
+        "recall": 0.7619047619047619,
+        "f1": 0.6956521739130435,
+        "precision_ci": [
+         0.44518154601046633,
+         0.7975234356826436
+        ],
+        "recall_ci": [
+         0.5490841802765406,
+         0.8937214361088773
+        ],
+        "f1_ci": [
+         0.5128205128205128,
+         0.8275862068965517
+        ]
+       },
+       "religion": {
+        "support": 234,
+        "evaluable": true,
+        "predicted": 236,
+        "precision": 0.961864406779661,
+        "recall": 0.9700854700854701,
+        "f1": 0.9659574468085106,
+        "precision_ci": [
+         0.9291237663711271,
+         0.9798094628935208
+        ],
+        "recall_ci": [
+         0.9395498496104352,
+         0.985435518802828
+        ],
+        "f1_ci": [
+         0.9488713229510776,
+         0.9815195071868583
+        ]
+       },
+       "lifestyle_leisure": {
+        "support": 300,
+        "evaluable": true,
+        "predicted": 275,
+        "precision": 0.8727272727272727,
+        "recall": 0.8,
+        "f1": 0.8347826086956521,
+        "precision_ci": [
+         0.828137928717336,
+         0.9070464913978835
+        ],
+        "recall_ci": [
+         0.7510701139033206,
+         0.8413438280980382
+        ],
+        "f1_ci": [
+         0.8007115868622393,
+         0.8673469387755102
+        ]
+       },
+       "food_cooking": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "travel_places": {
+        "support": 11,
+        "evaluable": true,
+        "predicted": 9,
+        "precision": 0.5555555555555556,
+        "recall": 0.45454545454545453,
+        "f1": 0.5,
+        "precision_ci": [
+         0.2666473457440297,
+         0.811224570528086
+        ],
+        "recall_ci": [
+         0.21270957543988045,
+         0.7199122443100118
+        ],
+        "f1_ci": [
+         0.18181818181818182,
+         0.75
+        ]
+       },
+       "society_human_interest": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       },
+       "gaming": {
+        "support": 0,
+        "evaluable": false,
+        "predicted": 0
+       }
+      },
+      "other": {
+       "support": 0
+      },
+      "macro_f1_ci": [
+       0.8319753265432568,
+       0.8879707116400433
+      ],
+      "micro_f1_ci": [
+       0.9028239524595626,
+       0.9203776105483652
+      ],
+      "precision_at_1_ci": [
+       0.915008431703204,
+       0.9352445193929174
+      ],
+      "map_ci": [
+       0.8874729026586315,
+       0.9441526416150048
+      ],
+      "calibration": {
+       "ece_pooled": 0.003105923192471527,
+       "ece_macro": 0.006244569755388546,
+       "ece_top_label": 0.03893343096047195,
+       "brier": 0.010945788155647174
+      },
+      "calibration_uncalibrated": {
+       "ece_pooled": 0.00599214671899933,
+       "ece_macro": 0.008010914329911745,
+       "ece_top_label": 0.06728636984480865,
+       "brier": 0.011655661633677268
+      }
+     }
+    },
+    "paired": {
+     "prior": {
+      "vs": "tfidf_lr",
+      "delta_macro_f1": -0.8471796779900602,
+      "ci": [
+       -0.872522685181108,
+       -0.8167544429216634
+      ],
+      "outcome": "worse"
+     }
+    }
+   }
+  },
+  "legacy_nb": {
+   "n_items": 1176,
+   "topics": [
+    "education_careers",
+    "arts_entertainment",
+    "science_technology",
+    "sports"
+   ],
+   "models": {
+    "legacy_nb": {
+     "macro_f1": 0.31362720874948846,
+     "macro_f1_ci": [
+      0.2788523845712771,
+      0.34836166111964423
+     ],
+     "accuracy": 0.3562925170068027,
+     "per_label_f1": {
+      "education_careers": 0.45263157894736844,
+      "arts_entertainment": 0.30927835051546393,
+      "science_technology": 0.07006369426751592,
+      "sports": 0.4225352112676056
+     }
+    },
+    "tfidf_lr": {
+     "macro_f1": 0.808352899457046,
+     "macro_f1_ci": [
+      0.7872215329042659,
+      0.8268453056528441
+     ],
+     "accuracy": 0.7193877551020408,
+     "per_label_f1": {
+      "education_careers": 0.819672131147541,
+      "arts_entertainment": 0.7683397683397684,
+      "science_technology": 0.7607843137254902,
+      "sports": 0.8846153846153846
+     }
+    }
+   },
+   "paired": {
+    "tfidf_lr": {
+     "vs": "legacy_nb",
+     "delta_macro_f1": 0.49472569070755756,
+     "ci": [
+      0.45430885395544507,
+      0.5366592143884025
+     ],
+     "outcome": "better"
+    }
+   }
+  }
+ },
+ "tests": {
+  "public_test": {
+   "set": "public_test",
+   "info": {
+    "source": "public pool split",
+    "split": "test",
+    "reading": "assume-negative"
+   },
+   "languages": {
+    "en": {
+     "lang": "en",
+     "n_items": 4206,
+     "n_clusters": 3832,
+     "m_lang": 10,
+     "evaluable_labels": [
+      "politics",
+      "economy",
+      "science_technology",
+      "health",
+      "education_careers",
+      "sports",
+      "arts_entertainment",
+      "crime_law",
+      "disasters_accidents",
+      "environment_weather",
+      "religion",
+      "lifestyle_leisure",
+      "food_cooking",
+      "travel_places",
+      "society_human_interest"
+     ],
+     "not_evaluable_labels": {
+      "gaming": 0
+     },
+     "models": {
+      "prior": {
+       "n_items": 4206,
+       "n_evaluable_labels": 15,
+       "macro_f1": 0.00887705281846427,
+       "micro_f1": 0.07126737142178406,
+       "precision_at_1": 0.07132667617689016,
+       "map": 0.07981327229896108,
+       "coverage": 1.0,
+       "hamming_loss": 0.11618818354731336,
+       "subset_accuracy": 0.07108892058963386,
+       "labels_per_item_pred": 1.0,
+       "per_label": {
+        "politics": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 4206,
+         "precision": 0.07132667617689016,
+         "recall": 1.0,
+         "f1": 0.13315579227696406,
+         "precision_ci": [
+          0.06393337120292172,
+          0.07950233431150905
+         ],
+         "recall_ci": [
+          0.9873565700022643,
+          0.9999999999999999
+         ],
+         "f1_ci": [
+          0.11960654491859153,
+          0.14847785134431687
+         ]
+        },
+        "economy": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "science_technology": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "health": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "education_careers": {
+         "support": 256,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.014784391721725852
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "sports": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "arts_entertainment": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "crime_law": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "disasters_accidents": {
+         "support": 57,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.06314100878346394
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "environment_weather": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "religion": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "lifestyle_leisure": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "food_cooking": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "travel_places": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "society_human_interest": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "gaming": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        }
+       },
+       "other": {
+        "support": 0
+       },
+       "macro_f1_ci": [
+        0.007973769661239435,
+        0.009898523422954459
+       ],
+       "micro_f1_ci": [
+        0.06353283097577862,
+        0.08011000801618062
+       ],
+       "precision_at_1_ci": [
+        0.06360719066494062,
+        0.08019231715001575
+       ],
+       "map_ci": [
+        0.07856659024791697,
+        0.08712392450082179
+       ],
+       "calibration": {
+        "ece_pooled": 0.04616814742479626,
+        "ece_macro": 0.04616814742479626,
+        "ece_top_label": 0.1377450938885218,
+        "brier": 0.06519200789371124
+       },
+       "calibration_uncalibrated": {
+        "ece_pooled": 0.04616814742479626,
+        "ece_macro": 0.04616814742479626,
+        "ece_top_label": 0.1377450938885218,
+        "brier": 0.06519200789371124
+       }
+      },
+      "tfidf_lr": {
+       "n_items": 4206,
+       "n_evaluable_labels": 15,
+       "macro_f1": 0.6980880981428778,
+       "micro_f1": 0.7007629947544111,
+       "precision_at_1": 0.722301474084641,
+       "map": 0.7517258371800637,
+       "coverage": 0.837850689491203,
+       "hamming_loss": 0.037297907750832145,
+       "subset_accuracy": 0.5594388968140751,
+       "labels_per_item_pred": 0.9926295767950547,
+       "per_label": {
+        "politics": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 313,
+         "precision": 0.6677316293929713,
+         "recall": 0.6966666666666667,
+         "f1": 0.6818923327895595,
+         "precision_ci": [
+          0.613792358403152,
+          0.7176035189058881
+         ],
+         "recall_ci": [
+          0.6424305301606226,
+          0.7459297207069346
+         ],
+         "f1_ci": [
+          0.639435774309724,
+          0.7225833559230143
+         ]
+        },
+        "economy": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 374,
+         "precision": 0.5374331550802139,
+         "recall": 0.67,
+         "f1": 0.5964391691394659,
+         "precision_ci": [
+          0.4867762871467973,
+          0.5873288405045785
+         ],
+         "recall_ci": [
+          0.6149348137768542,
+          0.7207664200239157
+         ],
+         "f1_ci": [
+          0.5485867293625915,
+          0.6387608469281499
+         ]
+        },
+        "science_technology": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 270,
+         "precision": 0.6592592592592592,
+         "recall": 0.5933333333333334,
+         "f1": 0.624561403508772,
+         "precision_ci": [
+          0.6008439895174598,
+          0.7132061767100235
+         ],
+         "recall_ci": [
+          0.5369073596366767,
+          0.6473992000970794
+         ],
+         "f1_ci": [
+          0.5596864857899865,
+          0.6827263880056271
+         ]
+        },
+        "health": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 281,
+         "precision": 0.6654804270462633,
+         "recall": 0.6233333333333333,
+         "f1": 0.6437177280550774,
+         "precision_ci": [
+          0.6084092232616037,
+          0.7180880299486015
+         ],
+         "recall_ci": [
+          0.5672673858683439,
+          0.6762805680655479
+         ],
+         "f1_ci": [
+          0.5955056179775281,
+          0.6871819168173597
+         ]
+        },
+        "education_careers": {
+         "support": 256,
+         "evaluable": true,
+         "predicted": 302,
+         "precision": 0.6688741721854304,
+         "recall": 0.7890625,
+         "f1": 0.7240143369175627,
+         "precision_ci": [
+          0.6139659282889509,
+          0.7195400434297428
+         ],
+         "recall_ci": [
+          0.7349991250131765,
+          0.8345786485227008
+         ],
+         "f1_ci": [
+          0.6777772002772003,
+          0.7642018072289157
+         ]
+        },
+        "sports": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 296,
+         "precision": 0.8175675675675675,
+         "recall": 0.8066666666666666,
+         "f1": 0.8120805369127517,
+         "precision_ci": [
+          0.7695956766488607,
+          0.8574020448147386
+         ],
+         "recall_ci": [
+          0.7582152889916499,
+          0.8473634072764055
+         ],
+         "f1_ci": [
+          0.7715183757882603,
+          0.8500036023054754
+         ]
+        },
+        "arts_entertainment": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 280,
+         "precision": 0.6035714285714285,
+         "recall": 0.5633333333333334,
+         "f1": 0.5827586206896552,
+         "precision_ci": [
+          0.5452455079198053,
+          0.6590938137300162
+         ],
+         "recall_ci": [
+          0.5067581755681922,
+          0.6183069899654279
+         ],
+         "f1_ci": [
+          0.53125,
+          0.6293291381964512
+         ]
+        },
+        "crime_law": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 261,
+         "precision": 0.7816091954022989,
+         "recall": 0.68,
+         "f1": 0.7272727272727273,
+         "precision_ci": [
+          0.7275976125034842,
+          0.8274511411666341
+         ],
+         "recall_ci": [
+          0.6252228520235207,
+          0.7302255131772947
+         ],
+         "f1_ci": [
+          0.6806277745705015,
+          0.7759220918641209
+         ]
+        },
+        "disasters_accidents": {
+         "support": 57,
+         "evaluable": true,
+         "predicted": 33,
+         "precision": 0.8787878787878788,
+         "recall": 0.5087719298245614,
+         "f1": 0.6444444444444445,
+         "precision_ci": [
+          0.7267415674973484,
+          0.9518391673241576
+         ],
+         "recall_ci": [
+          0.38259680329032353,
+          0.6338393193625982
+         ],
+         "f1_ci": [
+          0.25,
+          0.7666860465116279
+         ]
+        },
+        "environment_weather": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 259,
+         "precision": 0.7335907335907336,
+         "recall": 0.6333333333333333,
+         "f1": 0.6797853309481217,
+         "precision_ci": [
+          0.6766222864491676,
+          0.7837310213986008
+         ],
+         "recall_ci": [
+          0.5774356684994387,
+          0.6858594168344984
+         ],
+         "f1_ci": [
+          0.6075760034620794,
+          0.7382391608893996
+         ]
+        },
+        "religion": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 299,
+         "precision": 0.7859531772575251,
+         "recall": 0.7833333333333333,
+         "f1": 0.7846410684474123,
+         "precision_ci": [
+          0.7359879699959542,
+          0.8286636498607631
+         ],
+         "recall_ci": [
+          0.7332891734257104,
+          0.826212882908906
+         ],
+         "f1_ci": [
+          0.7334569537481337,
+          0.8244860564374034
+         ]
+        },
+        "lifestyle_leisure": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 309,
+         "precision": 0.7281553398058253,
+         "recall": 0.75,
+         "f1": 0.7389162561576355,
+         "precision_ci": [
+          0.6759719267369255,
+          0.774735396074363
+         ],
+         "recall_ci": [
+          0.6980473999132474,
+          0.7956308850878847
+         ],
+         "f1_ci": [
+          0.6940510384445426,
+          0.7806473046833137
+         ]
+        },
+        "food_cooking": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 316,
+         "precision": 0.7784810126582279,
+         "recall": 0.82,
+         "f1": 0.7987012987012987,
+         "precision_ci": [
+          0.7295022659073513,
+          0.8207701189231398
+         ],
+         "recall_ci": [
+          0.7725658602716683,
+          0.8593423445297808
+         ],
+         "f1_ci": [
+          0.7620513823539135,
+          0.8325496667679673
+         ]
+        },
+        "travel_places": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 273,
+         "precision": 0.8205128205128205,
+         "recall": 0.7466666666666667,
+         "f1": 0.7818499127399651,
+         "precision_ci": [
+          0.7706405680147486,
+          0.8614898632499168
+         ],
+         "recall_ci": [
+          0.6945448785767366,
+          0.7925510292910473
+         ],
+         "f1_ci": [
+          0.7422303473491774,
+          0.8184450377008409
+         ]
+        },
+        "society_human_interest": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 309,
+         "precision": 0.6407766990291263,
+         "recall": 0.66,
+         "f1": 0.6502463054187192,
+         "precision_ci": [
+          0.5858544648587993,
+          0.6922415428332724
+         ],
+         "recall_ci": [
+          0.6046734114246599,
+          0.7112806909760647
+         ],
+         "f1_ci": [
+          0.5965316429602144,
+          0.7001920516860245
+         ]
+        },
+        "gaming": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        }
+       },
+       "other": {
+        "support": 0
+       },
+       "macro_f1_ci": [
+        0.6664159289069799,
+        0.7132399063620013
+       ],
+       "micro_f1_ci": [
+        0.6871101250500449,
+        0.7135448641425604
+       ],
+       "precision_at_1_ci": [
+        0.7076825936364087,
+        0.7362413494866822
+       ],
+       "map_ci": [
+        0.7292971477265024,
+        0.7661143132172578
+       ],
+       "calibration": {
+        "ece_pooled": 0.009011286774331434,
+        "ece_macro": 0.01170681051682427,
+        "ece_top_label": 0.11751985971625063,
+        "brier": 0.029246320053387093
+       },
+       "calibration_uncalibrated": {
+        "ece_pooled": 0.01920320609471245,
+        "ece_macro": 0.020070797791653446,
+        "ece_top_label": 0.182796735380283,
+        "brier": 0.03128812982702911
+       }
+      }
+     },
+     "paired": {
+      "prior": {
+       "vs": "tfidf_lr",
+       "delta_macro_f1": -0.6892110453244135,
+       "ci": [
+        -0.704166549396563,
+        -0.6572702025225522
+       ],
+       "outcome": "worse"
+      }
+     }
+    },
+    "bn": {
+     "lang": "bn",
+     "n_items": 2950,
+     "n_clusters": 2950,
+     "m_lang": 10,
+     "evaluable_labels": [
+      "politics",
+      "economy",
+      "science_technology",
+      "health",
+      "education_careers",
+      "sports",
+      "arts_entertainment",
+      "crime_law",
+      "environment_weather",
+      "religion",
+      "lifestyle_leisure",
+      "travel_places"
+     ],
+     "not_evaluable_labels": {
+      "disasters_accidents": 0,
+      "food_cooking": 0,
+      "society_human_interest": 0,
+      "gaming": 0
+     },
+     "models": {
+      "prior": {
+       "n_items": 2950,
+       "n_evaluable_labels": 12,
+       "macro_f1": 0.015384615384615385,
+       "micro_f1": 0.1016949152542373,
+       "precision_at_1": 0.1016949152542373,
+       "map": 0.11839208403589564,
+       "coverage": 1.0,
+       "hamming_loss": 0.11228813559322035,
+       "subset_accuracy": 0.1016949152542373,
+       "labels_per_item_pred": 1.0,
+       "per_label": {
+        "politics": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "economy": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "science_technology": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "health": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "education_careers": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "sports": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 2950,
+         "precision": 0.1016949152542373,
+         "recall": 1.0,
+         "f1": 0.18461538461538463,
+         "precision_ci": [
+          0.09130068844873486,
+          0.11312516837446109
+         ],
+         "recall_ci": [
+          0.9873565700022643,
+          0.9999999999999999
+         ],
+         "f1_ci": [
+          0.16711841071048975,
+          0.20286323484617727
+         ]
+        },
+        "arts_entertainment": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "crime_law": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012643429997735661
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "disasters_accidents": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "environment_weather": {
+         "support": 35,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.09890426758938868
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "religion": {
+         "support": 208,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.01813430412157008
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "lifestyle_leisure": {
+         "support": 292,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.012985327283248874
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "food_cooking": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "travel_places": {
+         "support": 15,
+         "evaluable": true,
+         "predicted": 0,
+         "precision": null,
+         "recall": 0.0,
+         "f1": 0.0,
+         "precision_ci": [
+          null,
+          null
+         ],
+         "recall_ci": [
+          0.0,
+          0.20388926630434784
+         ],
+         "f1_ci": [
+          0.0,
+          0.0
+         ]
+        },
+        "society_human_interest": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "gaming": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        }
+       },
+       "other": {
+        "support": 0
+       },
+       "macro_f1_ci": [
+        0.013926534225874147,
+        0.01690526957051477
+       ],
+       "micro_f1_ci": [
+        0.09117796610169492,
+        0.11288135593220339
+       ],
+       "precision_at_1_ci": [
+        0.09117796610169492,
+        0.11288135593220339
+       ],
+       "map_ci": [
+        0.11710824010894277,
+        0.12445782788473833
+       ],
+       "calibration": {
+        "ece_pooled": 0.05702222816074884,
+        "ece_macro": 0.060144868139189345,
+        "ece_top_label": 0.19483576211538778,
+        "brier": 0.08157396143737684
+       },
+       "calibration_uncalibrated": {
+        "ece_pooled": 0.05702222816074884,
+        "ece_macro": 0.060144868139189345,
+        "ece_top_label": 0.19483576211538778,
+        "brier": 0.08157396143737684
+       }
+      },
+      "tfidf_lr": {
+       "n_items": 2950,
+       "n_evaluable_labels": 12,
+       "macro_f1": 0.8712899094236587,
+       "micro_f1": 0.9143443323645067,
+       "precision_at_1": 0.9227118644067797,
+       "map": 0.9419470173154146,
+       "coverage": 0.943728813559322,
+       "hamming_loss": 0.010614406779661016,
+       "subset_accuracy": 0.8677966101694915,
+       "labels_per_item_pred": 0.9827118644067797,
+       "per_label": {
+        "politics": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 299,
+         "precision": 0.9297658862876255,
+         "recall": 0.9266666666666666,
+         "f1": 0.9282136894824707,
+         "precision_ci": [
+          0.8950212425641848,
+          0.9536072153491271
+         ],
+         "recall_ci": [
+          0.8914679042010732,
+          0.9510763688675256
+         ],
+         "f1_ci": [
+          0.9059201888602737,
+          0.9489825240441004
+         ]
+        },
+        "economy": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 271,
+         "precision": 0.9372693726937269,
+         "recall": 0.8466666666666667,
+         "f1": 0.8896672504378283,
+         "precision_ci": [
+          0.9018458337396241,
+          0.9604690414466649
+         ],
+         "recall_ci": [
+          0.8015330360133669,
+          0.8830341858548697
+         ],
+         "f1_ci": [
+          0.8603341685836345,
+          0.9145569620253164
+         ]
+        },
+        "science_technology": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 321,
+         "precision": 0.8442367601246106,
+         "recall": 0.9033333333333333,
+         "f1": 0.8727858293075684,
+         "precision_ci": [
+          0.8005209477126932,
+          0.8798106354342928
+         ],
+         "recall_ci": [
+          0.8646174890590971,
+          0.9318501440760628
+         ],
+         "f1_ci": [
+          0.8432773302798179,
+          0.8996992537433026
+         ]
+        },
+        "health": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 289,
+         "precision": 0.9100346020761245,
+         "recall": 0.8766666666666667,
+         "f1": 0.8930390492359932,
+         "precision_ci": [
+          0.8714448647614489,
+          0.9378663806353799
+         ],
+         "recall_ci": [
+          0.8346254157811881,
+          0.9091832002871845
+         ],
+         "f1_ci": [
+          0.866423096970984,
+          0.9180327868852459
+         ]
+        },
+        "education_careers": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 283,
+         "precision": 0.9434628975265018,
+         "recall": 0.89,
+         "f1": 0.9159519725557461,
+         "precision_ci": [
+          0.9101439238348634,
+          0.9649034890926897
+         ],
+         "recall_ci": [
+          0.8495429318702987,
+          0.9205951927314675
+         ],
+         "f1_ci": [
+          0.8917581786930735,
+          0.9379107048224695
+         ]
+        },
+        "sports": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 304,
+         "precision": 0.9736842105263158,
+         "recall": 0.9866666666666667,
+         "f1": 0.9801324503311258,
+         "precision_ci": [
+          0.9489395964067026,
+          0.9866064766386559
+         ],
+         "recall_ci": [
+          0.9662239391535502,
+          0.9948031223153205
+         ],
+         "f1_ci": [
+          0.9678483707221222,
+          0.9904159463405396
+         ]
+        },
+        "arts_entertainment": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 293,
+         "precision": 0.9488054607508533,
+         "recall": 0.9266666666666666,
+         "f1": 0.9376053962900506,
+         "precision_ci": [
+          0.917260933944219,
+          0.9687334819328011
+         ],
+         "recall_ci": [
+          0.8914679042010732,
+          0.9510763688675256
+         ],
+         "f1_ci": [
+          0.9162529795010329,
+          0.957075246475363
+         ]
+        },
+        "crime_law": {
+         "support": 300,
+         "evaluable": true,
+         "predicted": 319,
+         "precision": 0.9122257053291536,
+         "recall": 0.97,
+         "f1": 0.9402261712439418,
+         "precision_ci": [
+          0.8760660482135515,
+          0.9385749398127746
+         ],
+         "recall_ci": [
+          0.943976849008093,
+          0.9841383267940355
+         ],
+         "f1_ci": [
+          0.9198036006546645,
+          0.9587795062690997
+         ]
+        },
+        "disasters_accidents": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "environment_weather": {
+         "support": 35,
+         "evaluable": true,
+         "predicted": 27,
+         "precision": 0.7777777777777778,
+         "recall": 0.6,
+         "f1": 0.6774193548387096,
+         "precision_ci": [
+          0.5924270453692919,
+          0.8939290451059105
+         ],
+         "recall_ci": [
+          0.43572419581519467,
+          0.7444949506669274
+         ],
+         "f1_ci": [
+          0.5277412280701754,
+          0.8
+         ]
+        },
+        "religion": {
+         "support": 208,
+         "evaluable": true,
+         "predicted": 213,
+         "precision": 0.9624413145539906,
+         "recall": 0.9855769230769231,
+         "f1": 0.9738717339667459,
+         "precision_ci": [
+          0.9276493028239328,
+          0.9808479596939605
+         ],
+         "recall_ci": [
+          0.9584596153049922,
+          0.9950830316538677
+         ],
+         "f1_ci": [
+          0.9567304954441914,
+          0.9877765483435357
+         ]
+        },
+        "lifestyle_leisure": {
+         "support": 292,
+         "evaluable": true,
+         "predicted": 271,
+         "precision": 0.8966789667896679,
+         "recall": 0.8321917808219178,
+         "f1": 0.8632326820603907,
+         "precision_ci": [
+          0.854724227154047,
+          0.9275445414748651
+         ],
+         "recall_ci": [
+          0.7850764053914303,
+          0.8706799182628495
+         ],
+         "f1_ci": [
+          0.830821418299848,
+          0.8909984360983432
+         ]
+        },
+        "food_cooking": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "travel_places": {
+         "support": 15,
+         "evaluable": true,
+         "predicted": 9,
+         "precision": 0.7777777777777778,
+         "recall": 0.4666666666666667,
+         "f1": 0.5833333333333334,
+         "precision_ci": [
+          0.4525833436728054,
+          0.9367762376877727
+         ],
+         "recall_ci": [
+          0.24809225259746442,
+          0.6988336984894921
+         ],
+         "f1_ci": [
+          0.3076923076923077,
+          0.8
+         ]
+        },
+        "society_human_interest": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        },
+        "gaming": {
+         "support": 0,
+         "evaluable": false,
+         "predicted": 0
+        }
+       },
+       "other": {
+        "support": 0
+       },
+       "macro_f1_ci": [
+        0.84397663815843,
+        0.8932517278184832
+       ],
+       "micro_f1_ci": [
+        0.9059438786436281,
+        0.9232614846688401
+       ],
+       "precision_at_1_ci": [
+        0.9138983050847458,
+        0.9325423728813559
+       ],
+       "map_ci": [
+        0.9213899611449355,
+        0.9589532063139627
+       ],
+       "calibration": {
+        "ece_pooled": 0.0031570916372321823,
+        "ece_macro": 0.006509016418563599,
+        "ece_top_label": 0.034162427292489354,
+        "brier": 0.01094158638476692
+       },
+       "calibration_uncalibrated": {
+        "ece_pooled": 0.006002333806198703,
+        "ece_macro": 0.007860798937159609,
+        "ece_top_label": 0.07020431100898206,
+        "brier": 0.011636750558457282
+       }
+      }
+     },
+     "paired": {
+      "prior": {
+       "vs": "tfidf_lr",
+       "delta_macro_f1": -0.8559052940390433,
+       "ci": [
+        -0.8779051315189355,
+        -0.8285619552535437
+       ],
+       "outcome": "worse"
+      }
+     }
+    }
+   }
+  }
+ }
+}

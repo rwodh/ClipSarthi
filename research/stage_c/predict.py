@@ -85,6 +85,7 @@ def predict_topics(texts: list[str], lang: str, bundle: Path | str | None = None
         raw = hd.head_scores(b["heads"], agg.e1(emb, doc_ptr, chunk_len))
     else:
         raw = {n: agg.e2(P, doc_ptr, chunk_len) for n, P in hd.head_scores(b["heads"], emb).items()}
+    raw = agg.zero_empty(raw, doc_ptr)
     which = lang if lang in b["posts"] else "pooled"
     post = b["posts"][which]
     res = th.apply_post(raw, post)
@@ -110,11 +111,43 @@ def predict_topics(texts: list[str], lang: str, bundle: Path | str | None = None
 
 
 def measure(n_words: int = 1500, repeats: int = 3, cfg_path: str | None = None) -> dict:
-    """Load time, peak RAM, and time for a n_words transcript per language (from public test texts)."""
-    import gc
+    """Load time, peak RAM, and time for an n_words transcript per language.
+
+    The texts (built from public test items) are prepared here; the measurement runs in a fresh
+    child process that only loads the bundle and predicts, so its RAM figures are what the app
+    would pay, not the cost of reading the split table.
+    """
+    import subprocess
+    import sys
+    import tempfile
+    cfg = c3lib.load_config(cfg_path)
+    df = c3lib.read_splits(cfg)
+    texts = {}
+    for lang in c3lib.LANGS:
+        ids = c3lib.subset(df, lang, "test")["item_id"].tolist()[:400]
+        tx = c3lib.read_texts(cfg, ids)
+        words: list[str] = []
+        for i in ids:
+            words.extend(tx[i].split())
+            if len(words) >= n_words:
+                break
+        texts[lang] = " ".join(words[:n_words])
+    with tempfile.TemporaryDirectory() as tmp:
+        job = Path(tmp) / "job.json"
+        job.write_text(json.dumps({"texts": texts, "bundle": str(bundle_dir(cfg)), "repeats": repeats}), encoding="utf-8")
+        out = subprocess.run([sys.executable, "-m", "research.stage_c.predict", "--measure-child", str(job)],
+                             cwd=c3lib.REPO, capture_output=True, text=True, check=True)
+    res = json.loads(out.stdout.strip().splitlines()[-1])
+    res["n_words"] = n_words
+    return res
+
+
+def _measure_child(job_path: str) -> dict:
     import threading
 
     import psutil
+    import torch
+    job = json.loads(Path(job_path).read_text(encoding="utf-8"))
     proc = psutil.Process()
     peak = {"rss": proc.memory_info().rss}
     stop = threading.Event()
@@ -122,43 +155,30 @@ def measure(n_words: int = 1500, repeats: int = 3, cfg_path: str | None = None) 
     def watch():
         while not stop.is_set():
             peak["rss"] = max(peak["rss"], proc.memory_info().rss)
-            time.sleep(0.05)
+            time.sleep(0.02)
 
-    th_ = threading.Thread(target=watch, daemon=True)
-    th_.start()
+    t = threading.Thread(target=watch, daemon=True)
+    t.start()
     rss0 = proc.memory_info().rss
     t0 = time.time()
-    cfg = c3lib.load_config(cfg_path)
-    b = load_bundle(bundle_dir(cfg))
-    load_s = time.time() - t0
-    rss_loaded = proc.memory_info().rss
-    df = c3lib.read_splits(cfg)
-    res = {"n_words": n_words, "model_load_s": round(load_s, 2), "rss_before_gb": round(rss0 / 1e9, 3),
-           "rss_after_load_gb": round(rss_loaded / 1e9, 3), "max_doc_tokens": b["spec"].max_doc_tokens,
-           "W": b["meta"]["W"], "aggregation": b["meta"]["aggregation"], "per_language": {}}
-    for lang in c3lib.LANGS:
-        sub = c3lib.subset(df, lang, "test")
-        ids = sub["item_id"].tolist()[:400]
-        tx = c3lib.read_texts(cfg, ids)
-        words: list[str] = []
-        for i in ids:
-            words.extend(tx[i].split())
-            if len(words) >= n_words:
-                break
-        text = " ".join(words[:n_words])
+    b = load_bundle(job["bundle"])
+    res = {"model_load_s": round(time.time() - t0, 2), "rss_before_load_gb": round(rss0 / 1e9, 3),
+           "rss_after_load_gb": round(proc.memory_info().rss / 1e9, 3), "max_doc_tokens": b["spec"].max_doc_tokens,
+           "W": b["meta"]["W"], "aggregation": b["meta"]["aggregation"], "objective": b["meta"]["objective"],
+           "torch_threads": torch.get_num_threads(), "per_language": {}}
+    for lang, text in job["texts"].items():
         times = []
-        for _ in range(repeats):
+        for _ in range(job["repeats"]):
             t1 = time.time()
-            out = predict_topics([text], lang, bundle_dir(cfg))
+            out = predict_topics([text], lang, job["bundle"])
             times.append(time.time() - t1)
-        n_tok = len(em.ck.token_ids(b["tok"], text, None))
-        res["per_language"][lang] = {"seconds_median": round(float(np.median(times)), 2), "seconds_all": [round(t, 2) for t in times],
-                                     "tokens_uncapped": n_tok, "primary": out[0]["primary_topic"]}
-        gc.collect()
+        res["per_language"][lang] = {"seconds_median": round(float(np.median(times)), 2),
+                                     "seconds_all": [round(x, 2) for x in times],
+                                     "tokens_uncapped": len(em.ck.token_ids(b["tok"], text, None)),
+                                     "primary": out[0]["primary_topic"], "labels": out[0]["labels"]}
     stop.set()
-    th_.join()
+    t.join()
     res["peak_rss_gb"] = round(peak["rss"] / 1e9, 3)
-    res["torch_threads"] = __import__("torch").get_num_threads()
     return res
 
 
@@ -168,7 +188,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--text-file", default=None)
     ap.add_argument("--lang", default="en")
     ap.add_argument("--measure", action="store_true")
+    ap.add_argument("--measure-child", default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.measure_child:
+        print(json.dumps(_measure_child(args.measure_child)))
+        return
     if args.measure:
         cfg = c3lib.load_config(args.config)
         res = measure(cfg_path=args.config)
