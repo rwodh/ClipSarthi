@@ -85,6 +85,23 @@
     "not_evaluable_labels": {
      "gaming": 0
     },
+    "positive_clusters": {
+     "politics": 295,
+     "economy": 293,
+     "science_technology": 271,
+     "health": 295,
+     "education_careers": 241,
+     "sports": 265,
+     "arts_entertainment": 300,
+     "crime_law": 281,
+     "disasters_accidents": 5,
+     "environment_weather": 236,
+     "religion": 242,
+     "lifestyle_leisure": 294,
+     "food_cooking": 300,
+     "travel_places": 300,
+     "society_human_interest": 272
+    },
     "models": {
      "prior": {
       "n_items": 4192,
@@ -824,6 +841,20 @@
      "society_human_interest": 0,
      "gaming": 0
     },
+    "positive_clusters": {
+     "politics": 300,
+     "economy": 300,
+     "science_technology": 300,
+     "health": 300,
+     "education_careers": 300,
+     "sports": 300,
+     "arts_entertainment": 300,
+     "crime_law": 300,
+     "environment_weather": 21,
+     "religion": 234,
+     "lifestyle_leisure": 300,
+     "travel_places": 11
+    },
     "models": {
      "prior": {
       "n_items": 2965,
@@ -1533,6 +1564,23 @@
      ],
      "not_evaluable_labels": {
       "gaming": 0
+     },
+     "positive_clusters": {
+      "politics": 282,
+      "economy": 287,
+      "science_technology": 267,
+      "health": 294,
+      "education_careers": 231,
+      "sports": 278,
+      "arts_entertainment": 296,
+      "crime_law": 292,
+      "disasters_accidents": 7,
+      "environment_weather": 256,
+      "religion": 237,
+      "lifestyle_leisure": 300,
+      "food_cooking": 300,
+      "travel_places": 300,
+      "society_human_interest": 269
      },
      "models": {
       "prior": {
@@ -2272,6 +2320,20 @@
       "food_cooking": 0,
       "society_human_interest": 0,
       "gaming": 0
+     },
+     "positive_clusters": {
+      "politics": 300,
+      "economy": 300,
+      "science_technology": 300,
+      "health": 300,
+      "education_careers": 300,
+      "sports": 300,
+      "arts_entertainment": 300,
+      "crime_law": 300,
+      "environment_weather": 35,
+      "religion": 208,
+      "lifestyle_leisure": 292,
+      "travel_places": 15
      },
      "models": {
       "prior": {

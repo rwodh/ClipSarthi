@@ -1,0 +1,39 @@
+{
+ "model_load_s": 19.87,
+ "rss_before_load_gb": 0.237,
+ "rss_after_load_gb": 0.407,
+ "max_doc_tokens": 2048,
+ "W": 256,
+ "aggregation": "E1",
+ "objective": "A",
+ "torch_threads": 6,
+ "per_language": {
+  "en": {
+   "seconds_median": 1.2,
+   "seconds_all": [
+    1.45,
+    1.09,
+    1.2
+   ],
+   "tokens_uncapped": 1879,
+   "primary": null,
+   "labels": []
+  },
+  "bn": {
+   "seconds_median": 1.23,
+   "seconds_all": [
+    1.25,
+    1.23,
+    1.23
+   ],
+   "tokens_uncapped": 2824,
+   "primary": "health",
+   "labels": [
+    "health"
+   ]
+  }
+ },
+ "peak_rss_gb": 0.669,
+ "n_words": 1500,
+ "config_version": "c3-local500-v0"
+}

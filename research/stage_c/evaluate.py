@@ -289,6 +289,7 @@ def evaluate_language(es: EvalSet, lang: str, preds: dict[str, dict], cfg: dict,
     out = {"lang": lang, "n_items": int(m.sum()), "n_clusters": int(Wc.shape[1]), "m_lang": ev_cfg["m_lang"],
            "evaluable_labels": [t for t, e in zip(TOPICS, evaluable) if e],
            "not_evaluable_labels": {t: int(s) for t, s, e in zip(TOPICS, support, evaluable) if not e},
+           "positive_clusters": {t: int(len(np.unique(cl[Y[:, j] == 1]))) for j, t in enumerate(TOPICS) if evaluable[j]},
            "models": {}, "paired": {}}
     boots = {}
     for name, p in preds.items():
