@@ -233,7 +233,7 @@ The research packages are in their own `research` group in `pyproject.toml`. A p
 
 ## Architecture
 
-Diagrams are in [`docs/architecture/`](docs/architecture/). Each comes as a PNG, a PDF and its editable PowerPoint source.
+Diagrams are in [`docs/architecture/`](docs/architecture/).
 
 | Diagram | Shows | As of |
 | --- | --- | --- |
