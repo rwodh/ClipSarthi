@@ -239,6 +239,7 @@ Diagrams are in [`docs/architecture/`](docs/architecture/).
 | --- | --- | --- |
 | [System workflow](docs/architecture/2026-11_system-workflow.png) | The end-to-end pipeline, with the proposed research extension (dashed) | Early Nov 2026, before the Bangla pathway (Whisper only, no XLS-R) |
 | [ML workflow, detailed](docs/architecture/2026-11_ml-workflow-detailed.png) | Each ML step, and which parts are trained by ClipSarthi versus pretrained | Early Nov 2026, before the Bangla pathway |
+| [Earlier processing architecture](docs/architecture/2026-06_earlier-processing-architecture.png) | Acquisition, processing and analysis stages, with the parallel analysis steps and downloads | June 2026, v1 app (Whisper only, English-only analysis) |
 | [Original design diagrams](docs/architecture/2026-02_original-design-diagrams.pdf) | ER, use-case, sequence and class diagrams | Feb 2026 design; some parts (history view, backend API) were not built |
 
 An updated architecture diagram that includes the Bangla pathway is planned.
