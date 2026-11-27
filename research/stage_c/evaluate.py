@@ -200,9 +200,9 @@ def point_metrics(Y: np.ndarray, S: np.ndarray, P: np.ndarray, primary: np.ndarr
         sup = int(Y[:, j].sum())
         row = {"support": sup, "evaluable": bool(evaluable[j]), "predicted": int(P[:, j].sum())}
         if evaluable[j]:
-            prec = tp[j] / (tp[j] + fp[j]) if tp[j] + fp[j] else 0.0
+            prec = float(tp[j] / (tp[j] + fp[j])) if tp[j] + fp[j] else None     # None: never predicted
             rec = tp[j] / sup if sup else 0.0
-            row.update({"precision": float(prec), "recall": float(rec), "f1": float(f1[j]),
+            row.update({"precision": prec, "recall": float(rec), "f1": float(f1[j]),
                         "precision_ci": wilson(tp[j], tp[j] + fp[j]), "recall_ci": wilson(tp[j], sup)})
         res["per_label"][t] = row
     if other.any():                                   # provisional rule: Not sure reads as Other

@@ -1,0 +1,15 @@
+# Reduced LOCAL run: same splits and eval sets as c3_config.yaml, but training capped at 500 items
+# per label per language and only W = 256, so the training embeddings fit in ~30 min on the laptop
+# CPU. Purpose: exercise the whole pipeline end to end and give a first encoder-vs-baseline reading
+# before the Kaggle embeddings exist. It is NOT the provisional run (that is c3_config.yaml with
+# the Kaggle training embeddings) and its results must be read as smaller-training-set numbers.
+extends: c3_config.yaml
+version: c3-local500-v0
+paths:
+  work: research/data/stage_c/c3_local500
+splits:
+  name: public_v0_cap500
+caps:
+  train_per_label: 500
+encoder:
+  windows: [256]
