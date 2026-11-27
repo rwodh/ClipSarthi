@@ -4,8 +4,9 @@ Plans, reviews and engineering records, kept as PDFs. Newest first.
 
 | Date | Report | Type | Status |
 | --- | --- | --- | --- |
-| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](2026-11-27_stage-c-plan-v3.pdf) | Plan, before implementation | Current; owner decisions pending (section 9) |
+| 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](2026-11-27_stage-c-plan-v3.pdf) | Plan, before implementation | Current; includes the owner decisions of 27 Nov (D1, D4, D5, D11); other decisions pending (section 9) |
 | 2026-11-27 | [Stage C plan (v2)](2026-11-27_stage-c-plan-v2.pdf) | Plan, before implementation | Superseded by v3 |
+| 2026-11-26 | [Stage C plan (v1 draft)](2026-11-26_stage-c-plan-v1.pdf) | Plan, before implementation | Superseded by v2 |
 | 2026-11-23 | [YouTube download fix](2026-11-23_youtube-download-fix.pdf) | Engineering record | Done, merged |
 | 2026-11-15 | [M2 team collection guide (Bangla)](2026-11-15_m2-team-collection-guide-bn.pdf) | Data-collection material | Template; placeholders unfilled, no participant data |
 | 2026-11-15 | [M2 recording collection pack (Bangla)](2026-11-15_m2-recording-collection-pack-bn.pdf) | Data-collection material | Template; placeholders unfilled, no participant data |
@@ -15,7 +16,7 @@ Plans, reviews and engineering records, kept as PDFs. Newest first.
 | 2026-11-02 | [ClipSarthi v2 architecture audit and platform proposal](2026-11-02_v2-architecture-audit-platform-proposal.pdf) | Audit and proposal | Historical; later plans refine it |
 | before 2026-09-30 | [Project summary: sessions 1-3](pre-2026-09-30_project-summary-sessions-1-3.pdf) | Engineering summary | Historical, undated, before Git |
 
-The Stage C plan v3 supersedes v2, and v2 replaced a v1 draft of 26 Nov that was reviewed but never committed; section 8 of v3 lists every change. All historical documents are reproduced unchanged (the architecture audit and the plan v3 PDF were only re-compressed, with identical text). Statements in them about pushes, gates, file names or "not yet merged" describe their own date.
+The Stage C plan v3 supersedes v2, which superseded the v1 draft of 26 Nov; section 8 of v3 lists every change. All historical documents are reproduced unchanged (the architecture audit, the plan v1 and v3 PDFs were only re-compressed, with identical text). Statements in them about pushes, gates, file names or "not yet merged" describe their own date.
 
 ## Research reports (Markdown, branch `research/m2`)
 

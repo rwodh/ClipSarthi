@@ -4,7 +4,7 @@ ClipSarthi is a Streamlit app that turns the speech in a video into text. You gi
 
 Everything runs on your own computer, on the CPU. No API keys are needed.
 
-**Contents:** [What it does](#what-clipsarthi-does) · [Language support](#language-support) · [Bangla pathway](#the-bangla-pathway-experimental) · [Install and run](#install-and-run) · [Tests](#run-the-tests) · [YouTube](#youtube-downloads) · [Known limitations](#known-limitations) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Research summary](#research-summary) · [Licences](#licences-and-credits)
+**Contents:** [What it does](#what-clipsarthi-does) · [Screenshots](#screenshots) · [Language support](#language-support) · [Bangla pathway](#the-bangla-pathway-experimental) · [Install and run](#install-and-run) · [Tests](#run-the-tests) · [YouTube](#youtube-downloads) · [Known limitations](#known-limitations) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Architecture](#architecture) · [Research summary](#research-summary) · [Reports](#reports) · [Licences](#licences-and-credits)
 
 ---
 
@@ -31,6 +31,18 @@ Above the tabs you choose the spoken language: **Auto-detect** (default), **Bang
 | Topic (7 topics) | no | yes, Experimental, shown in a collapsed section, may say "Not sure" | no |
 
 You can also download the video and the audio. For a YouTube link you choose the video and audio quality. Files the app makes are saved in `outputs\` and deleted automatically after 2 to 24 hours.
+
+---
+
+## Screenshots
+
+These show the v1 interface (June 2026), before the Bangla pathway was added. The layout is the same today; the language selector and the Bangla results are not shown here.
+
+| Home (dark mode) | Analysis results (dark mode) |
+| --- | --- |
+| ![ClipSarthi home page in dark mode](docs/images/v1-homepage-dark.png) | ![Analysis results with language, duration, category predictions and keywords](docs/images/v1-results-dark.png) |
+| **Analysis results (light mode)** | **Video quality picker** |
+| ![Analysis results in light mode](docs/images/v1-results-light.png) | ![Video quality picker with resolutions and approximate size](docs/images/v1-video-quality-picker.png) |
 
 ---
 
@@ -210,12 +222,26 @@ data/                   Dataset for the English category classifier
 scripts/                Helper scripts (classifier evaluation, Bangla memory check)
 tests/                  Tests
 notebooks/              Category classifier notebook
-docs/                   Reports (PDF) in docs/reports/, handoff notes, manual test notes
+docs/                   Reports (PDF), architecture diagrams, screenshots, handoff and manual test notes
 ```
 
 **Research** (not used by the app): `research/`. The app does not need anything in it to run. The Bangla text normaliser came out of the research work; the app uses its own frozen copy in `nlp/vendor/normaliser_v1_0_2/`.
 
 The research packages are in their own `research` group in `pyproject.toml`. A plain `uv sync` installs them; `--no-default-groups` and `requirements.txt` do not.
+
+---
+
+## Architecture
+
+Diagrams are in [`docs/architecture/`](docs/architecture/). Each comes as a PNG, a PDF and its editable PowerPoint source.
+
+| Diagram | Shows | As of |
+| --- | --- | --- |
+| [System workflow](docs/architecture/2026-11_system-workflow.png) | The end-to-end pipeline, with the proposed research extension (dashed) | Early Nov 2026, before the Bangla pathway (Whisper only, no XLS-R) |
+| [ML workflow, detailed](docs/architecture/2026-11_ml-workflow-detailed.png) | Each ML step, and which parts are trained by ClipSarthi versus pretrained | Early Nov 2026, before the Bangla pathway |
+| [Original design diagrams](docs/architecture/2026-02_original-design-diagrams.pdf) | ER, use-case, sequence and class diagrams | Feb 2026 design; some parts (history view, backend API) were not built |
+
+An updated architecture diagram that includes the Bangla pathway is planned.
 
 ---
 
@@ -259,6 +285,7 @@ Plans, reviews and engineering records are kept as PDFs in [`docs/reports/`](doc
 | --- | --- | --- |
 | 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](docs/reports/2026-11-27_stage-c-plan-v3.pdf) | Current |
 | 2026-11-27 | [Stage C plan (v2)](docs/reports/2026-11-27_stage-c-plan-v2.pdf) | Superseded |
+| 2026-11-26 | [Stage C plan (v1 draft)](docs/reports/2026-11-26_stage-c-plan-v1.pdf) | Superseded |
 | 2026-11-23 | [YouTube download fix](docs/reports/2026-11-23_youtube-download-fix.pdf) | Done |
 | 2026-11-15 | [M2 team collection guide (Bangla)](docs/reports/2026-11-15_m2-team-collection-guide-bn.pdf) | Template |
 | 2026-11-15 | [M2 recording collection pack (Bangla)](docs/reports/2026-11-15_m2-recording-collection-pack-bn.pdf) | Template |
