@@ -1,0 +1,56 @@
+# Stage C, C3/C4 provisional run: one config for splits, baselines, encoder, heads and evaluation.
+# Every choice the plan reserves for the C2 dev set (W, E1/E2, objective, thresholds,
+# calibration) is made here PROVISIONALLY on the public validation split, and is re-made on C2
+# dev later by the same commands with `--dev c2 --gold <file>` (README.md, "C3/C4 usage").
+version: c3-provisional-v0
+seed: 20261127
+
+paths:                                   # relative to the repo root; everything here is git-ignored
+  pool: research/data/stage_c/pool/pool_v0.parquet
+  work: research/data/stage_c/c3        # splits, models, predictions, eval
+  emb_cache: research/data/stage_c/emb_cache   # content-addressed (data hash + W + model), shared by runs
+
+splits:
+  name: public_v0
+  ratios: {train: 0.8, val: 0.1, test: 0.1}
+  # A source is split by `group` (site or newspaper) only if it has at least this many groups
+  # AND no label of that source sits in fewer than `grouped_min_groups_per_label` groups.
+  # Otherwise it is split by a seeded hash of source + item_id. See splits manifest for the verdict.
+  grouped_min_groups: 20
+  grouped_min_groups_per_label: 10
+
+# Sampling caps, per label per language. Selection is deterministic (seeded hash order).
+caps:
+  train_per_label: 2000                  # owner: start at 2,000 and report counts
+  eval_per_label: 300                    # val and test subsets that are embedded / scored; null = all
+  include_partial: true                  # `partial` mapping cells are kept as positives
+
+encoder:
+  model_id: intfloat/multilingual-e5-small
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3   # pinned (MIT; model card checked 2026-11-27)
+  prefix: "query: "                      # model card: "query: " for embeddings used as features
+  max_input_tokens: 512                  # model card / config: max_position_embeddings 512
+  windows: [128, 256, 512]               # PREREG section 6; W=512 is capped to fit prefix + specials
+  overlap_ratio: 0.25                    # S = W / 4, fixed (owner, 2026-11-27)
+  max_doc_tokens: 2048                   # provisional: covers a 5-minute excerpt (D7) in en and bn; null = whole text
+  batch_size: 32
+  torch_threads: null                    # null = torch default
+
+heads:
+  objectives: [A, B, D]                  # PREREG section 8; C and E are not in this run
+  aggregations: [E1, E2]
+  epochs: 60
+  lr: 0.01
+  weight_decay: 0.0001
+  batch_size: 512
+
+post:                                    # thresholds, abstention, calibration (PREREG section 9)
+  min_dev_pos_for_label_threshold: 10    # fewer dev positives -> global fallback threshold
+  max_labels: 3                          # 1 primary + up to 2 secondary
+  threshold_grid: 99                     # candidate thresholds 0.01 .. 0.99
+
+evaluation:
+  m_lang: 10                             # min positives for a label to be evaluable (D13 proposal)
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20261127
+  ece_bins: 15

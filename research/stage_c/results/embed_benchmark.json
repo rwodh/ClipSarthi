@@ -1,0 +1,45 @@
+{
+ "n_items": 500,
+ "max_doc_tokens": 1024,
+ "note": "measured 2026-11-27 before max_doc_tokens was raised to 2048; throughput per token is unaffected",
+ "device": "cpu",
+ "torch_threads": 6,
+ "model_load_s": 214.6,
+ "by_lang_items": {
+  "en": 289,
+  "bn": 211
+ },
+ "windows": {
+  "128": {
+   "W_eff": 128,
+   "S": 32,
+   "chunks": 1686,
+   "window_tokens": 180095,
+   "chunk_s": 1.7,
+   "encode_s": 66.8,
+   "items_per_s": 7.3,
+   "tokens_per_s": 2694.0
+  },
+  "256": {
+   "W_eff": 256,
+   "S": 64,
+   "chunks": 968,
+   "window_tokens": 172095,
+   "chunk_s": 1.1,
+   "encode_s": 65.5,
+   "items_per_s": 7.51,
+   "tokens_per_s": 2628.0
+  },
+  "512": {
+   "W_eff": 506,
+   "S": 128,
+   "chunks": 661,
+   "window_tokens": 162751,
+   "chunk_s": 1.1,
+   "encode_s": 64.8,
+   "items_per_s": 7.58,
+   "tokens_per_s": 2512.0
+  }
+ },
+ "peak_rss_gb": 0.89
+}
