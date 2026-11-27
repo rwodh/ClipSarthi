@@ -1,0 +1,59 @@
+{
+ "pool": {
+  "file": "pool_v0.parquet",
+  "rows": 447810,
+  "bytes": 296349148,
+  "sha256": "ded47436edc03105ed23ff18e6153a2e72b934e75801b745ab9a0550226b115a",
+  "columns": [
+   "item_id",
+   "source",
+   "lang",
+   "text",
+   "labels_1",
+   "label_vector",
+   "source_label",
+   "mapping_rule",
+   "licence",
+   "group",
+   "n_merged"
+  ],
+  "git_ignored": true
+ },
+ "rows_per_source": {
+  "mnds_level1": 9727,
+  "news_category": 168074,
+  "potrika": 206737,
+  "bnad": 63272
+ },
+ "rows_per_lang": {
+  "en": 177801,
+  "bn": 270009
+ },
+ "params": {
+  "normalisation": "NFC, control characters removed, whitespace collapsed",
+  "shingle_tokens": 5,
+  "max_tokens_shingled": 1500,
+  "min_tokens_for_near": 8,
+  "permutations": 128,
+  "lsh_bands": 16,
+  "lsh_rows": 8,
+  "jaccard_threshold": 0.8,
+  "keeper_priority": [
+   "mnds_level1",
+   "news_category",
+   "potrika",
+   "bnad"
+  ]
+ },
+ "inputs": {
+  "download_verification_sha256": "d683831587e8cc0a5101feb568aa8fddab821fde0ad2a3ba391dec7f236df543",
+  "mapping_sha256": {
+   "bnad": "a07bdbae6fd9c572c9840498d8e3fc2bb9707a4bc0cea5df08674a6cb6dc7d03",
+   "mnds_level1": "ed368919d783c5e857c3ff8dd351838518a5f9896243f792c0e4091e5fb1a35b",
+   "news_category": "15332190af1f2023f22c8ec4b9e9502069bc3f22e5f92390f90d71cbfd0bc22e",
+   "potrika": "90b6def7db95fc0f299e9766f4b466cc1ffbb19c1b719e61dc35f05aa302f75c",
+   "sib200": "1e9438b6e6ec771b0ab3dd55f778a6e4d253d42b3281662834e3ecda75f2c74c"
+  },
+  "taxonomy_sha256": "428e0cb6f26540395c2f4f18e8d41e056d40aad91c9bffbec8f070b35ee3cfda"
+ }
+}

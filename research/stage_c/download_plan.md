@@ -167,3 +167,42 @@ This machine has 83 GB free on `C:`, so even the last row fits on disk; it is no
 Saved this step: the SIB-200 files (504,364 bytes) and the BNAD `category.txt` (3,402 bytes) only.
 Only counts and section names derived from the reads were kept (`evidence/bnad_section_sample.json`,
 `source_counts.csv`); no article text was written anywhere under `research/stage_c/`.
+
+## Part 2 results (2026-11-27)
+
+| Source | Result |
+|---|---|
+| News Category | `data.json`, 87,295,572 B, sha256 matches the manifest |
+| Potrika raw | 45 files, 886,939,721 B, every sha256 matches the Mendeley record |
+| MN-DS | `LICENSE_DATA.txt` fetched; the 47.6 MB CSV re-verified (md5) |
+| SIB-200 | 8 files re-verified (git blob SHA-1) |
+| BNAD method A | **1,184 of 8,322 blocks (2,368 MB, 14.2% of the corpus bytes)** read; stopped at the quota: every common topic has at least 3,000 mapped articles. 322,073 articles seen, 73,441 saved (mapped or not yet mapped). Final per-topic counts in the saved lines at the stop: sports 25,489, arts_entertainment 15,268, economy 9,703, politics 7,171, education_careers 4,972, science_technology 3,707, lifestyle_leisure 3,015; rare topics came along: health 1,046, crime_law 643, religion 104 (before the section names found late were mapped) |
+
+`download_verification.csv` holds one row per verified file (56 rows, all `ok`). On disk now:
+Potrika 846 MB, BNAD 359 MB (`sample_lines.jsonl`), the pool 283 MB, News Category 84 MB, MN-DS 46 MB,
+SIB-200 0.5 MB (all git-ignored). The proposed totals were about 1.2 GB on disk and 2.9 GB transferred;
+actual: about 1.6 GB on disk and about 3.4 GB transferred (BNAD needed 2.4 GB of reads because
+`lifestyle_leisure` and `science_technology` were slower to reach the quota than the first estimate).
+
+## Part 2: what was run (2026-11-27)
+
+Scripts: [`fetch_sources.py`](fetch_sources.py) (News Category, Potrika, MN-DS licence text; verifies
+every checksum against the manifest and stops on a mismatch; result in
+[`download_verification.csv`](download_verification.csv)) and
+[`bnad_method_a.py`](bnad_method_a.py) (BNAD method A). Then [`build_pool.py`](build_pool.py).
+
+- **Bandwidth.** The connection delivered about 1 MB/s in total, and four parallel Mendeley streams
+  starved new connections to other hosts (a second host got about 1 KB/s while they ran). The
+  downloads were therefore run one host after another. Hub and Zenodo connections reset now and then
+  (`IncompleteRead`, WinError 10054); every request retries.
+- **Python.** Run with `.venv/Scripts/python.exe -I`, not `uv run`: `uv run` re-syncs the environment
+  and failed trying to fetch a wheel over the saturated link.
+- **Retries and resume.** Hub and Zenodo connections were cut often (`IncompleteRead`, resets). The
+  downloader now resumes a `.part` file with a Range request instead of restarting, and BNAD retries a
+  block up to 30 times. The first BNAD attempt stopped after 6 failed retries on one block; its
+  checkpoint made the resume lossless.
+- **BNAD method A parameters:** 2 MB blocks (2,000,000 bytes) in one seeded order (seed 20261127)
+  across all nine files, 16 blocks per batch with 4 threads, stop when each of the seven common topics
+  (sports, arts_entertainment, economy, politics, science_technology, education_careers,
+  lifestyle_leisure) has at least 3,000 mapped articles. Saved: mapped articles and articles whose
+  section is not in the mapping yet. Dropped sections are only counted.

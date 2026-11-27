@@ -6,19 +6,19 @@ TRAVEL,travel_places,exact,
 STYLE & BEAUTY,lifestyle_leisure,exact,fashion and beauty are named in the Lifestyle definition
 PARENTING,society_human_interest,partial,FLAG: family is listed under Society; could be lifestyle_leisure (relationships)
 HEALTHY LIVING,health,partial,FLAG: mix of health and everyday lifestyle advice
-QUEER VOICES,society_human_interest,keyword-review,FLAG: identity-lens section; its articles also fit politics or arts; include only rows that pass a reviewed keyword rule
+QUEER VOICES,DROP,none,"owner decision 2026-11-27: identity-lens section: its articles span politics, arts and society, so the section is not a topic"
 FOOD & DRINK,food_cooking,exact,
 BUSINESS,economy,exact,
 COMEDY,DROP,none,FLAG: comedy is a tone/format (guide rule 5) and HuffPost COMEDY is mostly satire about other topics
 SPORTS,sports,exact,
-BLACK VOICES,society_human_interest,keyword-review,FLAG: identity-lens section (see QUEER VOICES)
+BLACK VOICES,DROP,none,owner decision 2026-11-27: identity-lens section (same as QUEER VOICES)
 HOME & LIVING,lifestyle_leisure,exact,home is named in the Lifestyle definition
 PARENTS,society_human_interest,partial,FLAG: same as PARENTING
 THE WORLDPOST,DROP,keyword-review,international affairs; no single target (mostly politics); same treatment as Potrika International
 WEDDINGS,lifestyle_leisure,partial,FLAG: relationships are listed under Lifestyle
-WOMEN,society_human_interest,keyword-review,FLAG: identity-lens section (gender issues); also overlaps politics and crime
+WOMEN,DROP,none,"owner decision 2026-11-27: identity-lens section (gender issues, but also politics and crime)"
 CRIME,crime_law,exact,
-IMPACT,society_human_interest,keyword-review,FLAG: social-good and activism stories; broad
+IMPACT,DROP,none,owner decision 2026-11-27: social-good and activism stories; too broad for one topic
 DIVORCE,lifestyle_leisure,partial,FLAG: relationships (Lifestyle) versus family (Society)
 WORLD NEWS,DROP,keyword-review,international affairs; no single target; same as THE WORLDPOST
 MEDIA,arts_entertainment,partial,FLAG: HuffPost MEDIA is mostly journalism and press news; items often political
@@ -38,6 +38,6 @@ GOOD NEWS,DROP,none,tone not topic
 U.S. NEWS,DROP,keyword-review,generic domestic news; no single target
 ARTS & CULTURE,arts_entertainment,exact,
 COLLEGE,education_careers,exact,
-LATINO VOICES,society_human_interest,keyword-review,FLAG: identity-lens section (see QUEER VOICES)
+LATINO VOICES,DROP,none,owner decision 2026-11-27: identity-lens section (same as QUEER VOICES)
 CULTURE & ARTS,arts_entertainment,exact,
 EDUCATION,education_careers,exact,

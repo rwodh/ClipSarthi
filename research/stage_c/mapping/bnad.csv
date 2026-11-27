@@ -76,3 +76,42 @@ null,DROP,none,Samakal: Category is null in all 203 sampled articles; the site h
 সম্পাদকীয়,DROP,none,"section type (opinion / feature / misc / special issue), not a topic; seen in: DailyInqilab"
 সারা দেশ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: AjkerPatrika
 সারাদেশ,DROP,keyword-review,national or regional news; no single topic (same as Potrika National); seen in: ittefaq
+অভ্যন্তরীণ,DROP,none,domestic news; no single topic (like জাতীয়); seen in: DailyInqilab (method A sample)
+পরিবেশ,environment_weather,exact,"environment section; seen in: AjkerPatrika,JanaKantha (method A sample)"
+ভিন্নচোখে,DROP,none,opinion column; seen in: ittefaq (method A sample)
+জার্নি,travel_places,partial,FLAG: BanglaTribune travel section ('journey'); the name is not explicit; seen in: BanglaTribune (method A sample)
+ধর্ম,religion,exact,religion section; seen in: ittefaq (method A sample)
+ক্যারিয়ার,education_careers,partial,FLAG: career section (jobs and advice); same as চাকরি; seen in: AjkerPatrika (method A sample)
+আজকের পত্রিকা,DROP,none,"edition ('today's paper'), not a topic; seen in: DailyInqilab (method A sample)"
+টি-২০ বিশ্বকাপ,sports,exact,T20 World Cup; seen in: ManabZamin (method A sample)
+বিশ্লেষণ,DROP,none,"analysis: a section type, not a topic; seen in: AjkerPatrika (method A sample)"
+চাকরির খবর,education_careers,partial,FLAG: job news; same as চাকরি; seen in: BanglaTribune (method A sample)
+ইসলাম,religion,exact,Islam section; seen in: AjkerPatrika (method A sample)
+আড্ডা,DROP,none,chat / miscellany; seen in: AjkerPatrika (method A sample)
+বিজ্ঞান,science_technology,exact,science section; seen in: AjkerPatrika (method A sample)
+শিল্প-সাহিত্য,arts_entertainment,partial,FLAG: arts and literature; same as সাহিত্য; seen in: AjkerPatrika (method A sample)
+প্রেস রিলিজ,DROP,none,press releases; seen in: ittefaq (method A sample)
+রকমারি,DROP,none,miscellany; seen in: ManabZamin (method A sample)
+ধর্ম দর্শন,religion,exact,religious philosophy; seen in: DailyInqilab (method A sample)
+প্রবাস জীবন,DROP,none,expatriate life; same as প্রবাস; seen in: DailyInqilab (method A sample)
+ইসলামী জীবন,religion,exact,Islamic life; seen in: DailyInqilab (method A sample)
+আবহাওয়া,environment_weather,exact,weather; seen in: JanaKantha (method A sample)
+জীবন-যাপন,lifestyle_leisure,partial,FLAG: lifestyle; same as জীবনযাপন; seen in: ekattorTv (method A sample)
+একাত্তর মঞ্চ,DROP,none,programme brand of one TV site; seen in: ekattorTv (method A sample)
+সাক্ষাৎকার,DROP,none,"interview: a format, not a topic; seen in: AjkerPatrika (method A sample)"
+আইসিটি এন্ড ক্যারিয়ার,science_technology,partial,FLAG: ICT and careers; may be education_careers; seen in: DailyInqilab (method A sample)
+পথের কথা,DROP,none,FLAG: unclear section name ('words of the road'); left out; seen in: AjkerPatrika (method A sample)
+ঢাকা লিট ফেস্ট,arts_entertainment,partial,FLAG: Dhaka Lit Fest coverage; literature festival; seen in: DhakaTribuneBangla (method A sample)
+বিশেষ প্রতিবেদন,DROP,none,special report: a section type; seen in: DailyInqilab (method A sample)
+মত-দ্বিমত,DROP,none,opinion; seen in: ekattorTv (method A sample)
+একাত্তর সংযোগ,DROP,none,programme brand of one TV site; seen in: ekattorTv (method A sample)
+তারুণ্য,DROP,none,"youth: an age lens, not a topic; seen in: BanglaTribune (method A sample)"
+আপন আলোয় মানবজমিন,DROP,none,column; seen in: ManabZamin (method A sample)
+চিত্র-বিচিত্র,DROP,none,odd news ('variety'); seen in: ekattorTv (method A sample)
+মুক্তিযুদ্ধ প্রতিদিন,DROP,none,"FLAG: Liberation War daily feature; politics or history, left out; seen in: ekattorTv (method A sample)"
+সংবাদযোগ,DROP,none,"news brand, not a topic; seen in: ekattorTv (method A sample)"
+গবেষণা,science_technology,partial,FLAG: research section; 2 articles seen; seen in: BanglaTribune (method A sample)
+ষোলো আনা,DROP,none,column; seen in: ManabZamin (method A sample)
+সর্বশেষ,DROP,none,'latest news' feed; seen in: AjkerPatrika (method A sample)
+কুইজ প্রতিযোগিতা,DROP,none,quiz; seen in: AjkerPatrika (method A sample)
+বঙ্গবন্ধু প্রতিদিন,DROP,none,FLAG: political programme feature; left out; seen in: ekattorTv (method A sample)

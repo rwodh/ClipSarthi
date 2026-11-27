@@ -1,0 +1,1834 @@
+{
+ "params": {
+  "normalisation": "NFC, control characters removed, whitespace collapsed",
+  "shingle_tokens": 5,
+  "max_tokens_shingled": 1500,
+  "min_tokens_for_near": 8,
+  "permutations": 128,
+  "lsh_bands": 16,
+  "lsh_rows": 8,
+  "jaccard_threshold": 0.8,
+  "keeper_priority": [
+   "mnds_level1",
+   "news_category",
+   "potrika",
+   "bnad"
+  ]
+ },
+ "sources": {
+  "mnds_level1": {
+   "lang": "en",
+   "rows_read": 10491,
+   "dropped": {
+    "drop_keyword_review": 582
+   },
+   "stage_kept": 9909,
+   "removed_exact": 38,
+   "removed_near": 144,
+   "in_pool": 9727
+  },
+  "news_category": {
+   "lang": "en",
+   "rows_read": 209527,
+   "dropped": {
+    "drop": 30092,
+    "drop_keyword_review": 10919,
+    "empty_text": 3
+   },
+   "stage_kept": 168513,
+   "removed_exact": 352,
+   "removed_near": 87,
+   "in_pool": 168074
+  },
+  "potrika": {
+   "lang": "bn",
+   "rows_read": 211390,
+   "dropped": {
+    "empty_text": 2
+   },
+   "stage_kept": 211388,
+   "removed_exact": 2145,
+   "removed_near": 2506,
+   "in_pool": 206737
+  },
+  "bnad": {
+   "lang": "bn",
+   "rows_read": 73441,
+   "dropped": {
+    "drop": 1115
+   },
+   "stage_kept": 72326,
+   "removed_exact": 7224,
+   "removed_near": 1830,
+   "in_pool": 63272
+  }
+ },
+ "topics": {
+  "en": {
+   "politics": {
+    "items": 37247,
+    "exact_only": 36468,
+    "by_source": {
+     "mnds_level1": 1667,
+     "news_category": 35580
+    }
+   },
+   "economy": {
+    "items": 8134,
+    "exact_only": 8134,
+    "by_source": {
+     "mnds_level1": 391,
+     "news_category": 7743
+    }
+   },
+   "science_technology": {
+    "items": 5037,
+    "exact_only": 5037,
+    "by_source": {
+     "mnds_level1": 776,
+     "news_category": 4261
+    }
+   },
+   "health": {
+    "items": 25303,
+    "exact_only": 683,
+    "by_source": {
+     "mnds_level1": 683,
+     "news_category": 24620
+    }
+   },
+   "education_careers": {
+    "items": 2729,
+    "exact_only": 2729,
+    "by_source": {
+     "mnds_level1": 571,
+     "news_category": 2158
+    }
+   },
+   "sports": {
+    "items": 5925,
+    "exact_only": 5925,
+    "by_source": {
+     "mnds_level1": 848,
+     "news_category": 5077
+    }
+   },
+   "arts_entertainment": {
+    "items": 24484,
+    "exact_only": 21543,
+    "by_source": {
+     "mnds_level1": 266,
+     "news_category": 24218
+    }
+   },
+   "crime_law": {
+    "items": 4043,
+    "exact_only": 4043,
+    "by_source": {
+     "mnds_level1": 485,
+     "news_category": 3558
+    }
+   },
+   "disasters_accidents": {
+    "items": 490,
+    "exact_only": 490,
+    "by_source": {
+     "mnds_level1": 490
+    }
+   },
+   "environment_weather": {
+    "items": 5010,
+    "exact_only": 5010,
+    "by_source": {
+     "mnds_level1": 950,
+     "news_category": 4060
+    }
+   },
+   "religion": {
+    "items": 3328,
+    "exact_only": 3328,
+    "by_source": {
+     "mnds_level1": 759,
+     "news_category": 2569
+    }
+   },
+   "lifestyle_leisure": {
+    "items": 23545,
+    "exact_only": 13932,
+    "by_source": {
+     "mnds_level1": 296,
+     "news_category": 23249
+    }
+   },
+   "food_cooking": {
+    "items": 8436,
+    "exact_only": 8436,
+    "by_source": {
+     "news_category": 8436
+    }
+   },
+   "travel_places": {
+    "items": 9896,
+    "exact_only": 9896,
+    "by_source": {
+     "news_category": 9896
+    }
+   },
+   "society_human_interest": {
+    "items": 14320,
+    "exact_only": 1088,
+    "by_source": {
+     "mnds_level1": 1665,
+     "news_category": 12655
+    }
+   },
+   "gaming": {
+    "items": 0,
+    "exact_only": 0,
+    "by_source": {}
+   }
+  },
+  "bn": {
+   "politics": {
+    "items": 33532,
+    "exact_only": 33532,
+    "by_source": {
+     "potrika": 27886,
+     "bnad": 5646
+    }
+   },
+   "economy": {
+    "items": 46869,
+    "exact_only": 46869,
+    "by_source": {
+     "potrika": 37806,
+     "bnad": 9063
+    }
+   },
+   "science_technology": {
+    "items": 26096,
+    "exact_only": 26073,
+    "by_source": {
+     "potrika": 23246,
+     "bnad": 2850
+    }
+   },
+   "health": {
+    "items": 986,
+    "exact_only": 986,
+    "by_source": {
+     "bnad": 986
+    }
+   },
+   "education_careers": {
+    "items": 24906,
+    "exact_only": 23565,
+    "by_source": {
+     "potrika": 20544,
+     "bnad": 4362
+    }
+   },
+   "sports": {
+    "items": 82453,
+    "exact_only": 82453,
+    "by_source": {
+     "potrika": 60006,
+     "bnad": 22447
+    }
+   },
+   "arts_entertainment": {
+    "items": 50712,
+    "exact_only": 49895,
+    "by_source": {
+     "potrika": 37297,
+     "bnad": 13415
+    }
+   },
+   "crime_law": {
+    "items": 642,
+    "exact_only": 642,
+    "by_source": {
+     "bnad": 642
+    }
+   },
+   "disasters_accidents": {
+    "items": 0,
+    "exact_only": 0,
+    "by_source": {}
+   },
+   "environment_weather": {
+    "items": 282,
+    "exact_only": 282,
+    "by_source": {
+     "bnad": 282
+    }
+   },
+   "religion": {
+    "items": 400,
+    "exact_only": 368,
+    "by_source": {
+     "bnad": 400
+    }
+   },
+   "lifestyle_leisure": {
+    "items": 3015,
+    "exact_only": 0,
+    "by_source": {
+     "potrika": 2,
+     "bnad": 3013
+    }
+   },
+   "food_cooking": {
+    "items": 0,
+    "exact_only": 0,
+    "by_source": {}
+   },
+   "travel_places": {
+    "items": 171,
+    "exact_only": 0,
+    "by_source": {
+     "bnad": 171
+    }
+   },
+   "society_human_interest": {
+    "items": 0,
+    "exact_only": 0,
+    "by_source": {}
+   },
+   "gaming": {
+    "items": 0,
+    "exact_only": 0,
+    "by_source": {}
+   }
+  }
+ },
+ "dedup": {
+  "items_checked": 462136,
+  "clusters_with_duplicates": 12400,
+  "removed_total": 14326,
+  "removed_exact": 9759,
+  "removed_near": 4567,
+  "exact_pairs": 9880,
+  "near_pairs_verified": 33107,
+  "within_source": {
+   "mnds_level1": 182,
+   "news_category": 439,
+   "potrika": 4651,
+   "bnad": 1033
+  },
+  "cross_source": {
+   "bnad -> kept in potrika": 8021
+  },
+  "twins_with_different_positives": 79,
+  "positives_added_by_merging": 68
+ },
+ "labels_per_item": {
+  "1": 447633,
+  "2": 174,
+  "3": 2,
+  "4": 1
+ },
+ "labels": [
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "arts, culture, entertainment and media",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 299,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 266
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "conflict, war and peace",
+   "taxonomy_id": "politics",
+   "rule": "partial",
+   "items_read": 797,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 780
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "crime, law and justice",
+   "taxonomy_id": "crime_law",
+   "rule": "exact",
+   "items_read": 489,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 485
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "disaster, accident and emergency incident",
+   "taxonomy_id": "disasters_accidents",
+   "rule": "exact",
+   "items_read": 494,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 489
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "economy, business and finance",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 394,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 391
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "education",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 573,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 571
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "environment",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 591,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 586
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "health",
+   "taxonomy_id": "health",
+   "rule": "exact",
+   "items_read": 690,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 683
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "human interest",
+   "taxonomy_id": "society_human_interest",
+   "rule": "partial",
+   "items_read": 588,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 584
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "labour",
+   "taxonomy_id": "DROP",
+   "rule": "keyword-review",
+   "items_read": 598,
+   "dropped_no_label": 582,
+   "dropped_empty_text": 0,
+   "in_pool": 16
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "lifestyle and leisure",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 300,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 295
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "politics",
+   "taxonomy_id": "politics",
+   "rule": "exact",
+   "items_read": 897,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 887
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "religion and belief",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 771,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 758
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "science and technology",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 786,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 775
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "society",
+   "taxonomy_id": "society_human_interest",
+   "rule": "exact",
+   "items_read": 1098,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1087
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "sport",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 893,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 848
+  },
+  {
+   "source": "mnds_level1",
+   "lang": "en",
+   "source_label": "weather",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 372,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 364
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "ARTS",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 1509,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1509
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "ARTS & CULTURE",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 1339,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1338
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "BLACK VOICES",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 4583,
+   "dropped_no_label": 4583,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "BUSINESS",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 5992,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 1,
+   "in_pool": 5987
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "COLLEGE",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 1144,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1144
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "COMEDY",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 5400,
+   "dropped_no_label": 5400,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "CRIME",
+   "taxonomy_id": "crime_law",
+   "rule": "exact",
+   "items_read": 3562,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 3557
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "CULTURE & ARTS",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 1074,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1072
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "DIVORCE",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 3426,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 3421
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "EDUCATION",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 1014,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1014
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "ENTERTAINMENT",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 17362,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 17358
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "ENVIRONMENT",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 1444,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1443
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "FIFTY",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1401,
+   "dropped_no_label": 1401,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "FOOD & DRINK",
+   "taxonomy_id": "food_cooking",
+   "rule": "exact",
+   "items_read": 6340,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 6339
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "GOOD NEWS",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1398,
+   "dropped_no_label": 1398,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "GREEN",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 2622,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2617
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "HEALTHY LIVING",
+   "taxonomy_id": "health",
+   "rule": "partial",
+   "items_read": 6694,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 6689
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "HOME & LIVING",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "exact",
+   "items_read": 4320,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 4278
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "IMPACT",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 3484,
+   "dropped_no_label": 3484,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "LATINO VOICES",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1130,
+   "dropped_no_label": 1130,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "MEDIA",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "partial",
+   "items_read": 2944,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 1,
+   "in_pool": 2941
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "MONEY",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 1756,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1755
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "PARENTING",
+   "taxonomy_id": "society_human_interest",
+   "rule": "partial",
+   "items_read": 8791,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 8761
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "PARENTS",
+   "taxonomy_id": "society_human_interest",
+   "rule": "partial",
+   "items_read": 3955,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 3894
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "POLITICS",
+   "taxonomy_id": "politics",
+   "rule": "exact",
+   "items_read": 35602,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 1,
+   "in_pool": 35580
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "QUEER VOICES",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 6347,
+   "dropped_no_label": 6347,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "RELIGION",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 2577,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2568
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "SCIENCE",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 2206,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2206
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "SPORTS",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 5077,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 5077
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "STYLE",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 2254,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2245
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "STYLE & BEAUTY",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "exact",
+   "items_read": 9814,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 9653
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "TASTE",
+   "taxonomy_id": "food_cooking",
+   "rule": "exact",
+   "items_read": 2096,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2096
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "TECH",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 2104,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2055
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "THE WORLDPOST",
+   "taxonomy_id": "DROP",
+   "rule": "keyword-review",
+   "items_read": 3664,
+   "dropped_no_label": 3664,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "TRAVEL",
+   "taxonomy_id": "travel_places",
+   "rule": "exact",
+   "items_read": 9900,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 9895
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "U.S. NEWS",
+   "taxonomy_id": "DROP",
+   "rule": "keyword-review",
+   "items_read": 1377,
+   "dropped_no_label": 1377,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WEDDINGS",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 3653,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 3652
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WEIRD NEWS",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 2777,
+   "dropped_no_label": 2777,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WELLNESS",
+   "taxonomy_id": "health",
+   "rule": "partial",
+   "items_read": 17945,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 17930
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WOMEN",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 3572,
+   "dropped_no_label": 3572,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WORLD NEWS",
+   "taxonomy_id": "DROP",
+   "rule": "keyword-review",
+   "items_read": 3299,
+   "dropped_no_label": 3299,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "news_category",
+   "lang": "en",
+   "source_label": "WORLDPOST",
+   "taxonomy_id": "DROP",
+   "rule": "keyword-review",
+   "items_read": 2579,
+   "dropped_no_label": 2579,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Economy",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 38787,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 1,
+   "in_pool": 37804
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Education",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 22027,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 20541
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Entertainment",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 37685,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 37295
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Politics",
+   "taxonomy_id": "politics",
+   "rule": "exact",
+   "items_read": 28025,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 27869
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Science_Technology",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 18819,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 1,
+   "in_pool": 18428
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "Sports",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 61225,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 59999
+  },
+  {
+   "source": "potrika",
+   "lang": "bn",
+   "source_label": "science-and-tech",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 4822,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 4801
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "অভ্যন্তরীণ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 382,
+   "dropped_no_label": 382,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "অর্থ-বাণিজ্য",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 114,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 113
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "অর্থনীতি",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 6602,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 6506
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "অর্থযোগ",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 254,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 245
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আইন ও অপরাধ",
+   "taxonomy_id": "crime_law",
+   "rule": "exact",
+   "items_read": 643,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 642
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আইসিটি এন্ড ক্যারিয়ার",
+   "taxonomy_id": "science_technology",
+   "rule": "partial",
+   "items_read": 21,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 21
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আজকের পত্রিকা",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 130,
+   "dropped_no_label": 130,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আড্ডা",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 62,
+   "dropped_no_label": 62,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আনন্দযোগ",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 229,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 221
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আপন আলোয় মানবজমিন",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 9,
+   "dropped_no_label": 9,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আবহাওয়া",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 26,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 26
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "আমার ক্যাম্পাস",
+   "taxonomy_id": "education_careers",
+   "rule": "partial",
+   "items_read": 530,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 530
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ইসলাম",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 67,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 67
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ইসলামী জীবন",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 30,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 30
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ইসলামী প্রশ্নোত্তর",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 14,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 14
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ইসলামী বিশ্ব",
+   "taxonomy_id": "religion",
+   "rule": "partial",
+   "items_read": 32,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 32
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "একাত্তর মঞ্চ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 22,
+   "dropped_no_label": 22,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "একাত্তর সংযোগ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 13,
+   "dropped_no_label": 13,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "কুইজ প্রতিযোগিতা",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1,
+   "dropped_no_label": 1,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ক্যাম্পাস",
+   "taxonomy_id": "education_careers",
+   "rule": "partial",
+   "items_read": 352,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 351
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ক্যারিয়ার",
+   "taxonomy_id": "education_careers",
+   "rule": "partial",
+   "items_read": 130,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 130
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "খেলা",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 24299,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 21256
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "খেলাধুলা",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 1190,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1108
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "গবেষণা",
+   "taxonomy_id": "science_technology",
+   "rule": "partial",
+   "items_read": 2,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "চাকরি",
+   "taxonomy_id": "education_careers",
+   "rule": "partial",
+   "items_read": 255,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 252
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "চাকরির খবর",
+   "taxonomy_id": "education_careers",
+   "rule": "partial",
+   "items_read": 78,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 78
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "চিত্র-বিচিত্র",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 7,
+   "dropped_no_label": 7,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "জার্নি",
+   "taxonomy_id": "travel_places",
+   "rule": "partial",
+   "items_read": 171,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 171
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "জীবন-যাপন",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 24,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 22
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "জীবনধারা",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 222,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 222
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "জীবনযাপন",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 779,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 779
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "টি-২০ বিশ্বকাপ",
+   "taxonomy_id": "sports",
+   "rule": "exact",
+   "items_read": 84,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 82
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "টেক",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 1954,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1036
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ঢাকা লিট ফেস্ট",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "partial",
+   "items_read": 16,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 16
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "তথ্য প্রযুক্তি",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 17,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 17
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "তথ্যপ্রযুক্তি",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 526,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 524
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "তারুণ্য",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 12,
+   "dropped_no_label": 12,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ধর্ম",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 166,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 161
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ধর্ম দর্শন",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 38,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 38
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "পথের কথা",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 19,
+   "dropped_no_label": 19,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "পরিবেশ",
+   "taxonomy_id": "environment_weather",
+   "rule": "exact",
+   "items_read": 257,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 256
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "প্রবাস জীবন",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 32,
+   "dropped_no_label": 32,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "প্রযুক্তি",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 428,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 428
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "প্রযুক্তিযোগ",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 31,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 31
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "প্রেস রিলিজ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 45,
+   "dropped_no_label": 45,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বঙ্গবন্ধু প্রতিদিন",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1,
+   "dropped_no_label": 1,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বাণিজ্য",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 1754,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1224
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বিজ্ঞান",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 51,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 51
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বিজ্ঞান ও প্রযুক্তি",
+   "taxonomy_id": "science_technology",
+   "rule": "exact",
+   "items_read": 751,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 740
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বিনোদন",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "exact",
+   "items_read": 14281,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 12377
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বিশেষ প্রতিবেদন",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 15,
+   "dropped_no_label": 15,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "বিশ্লেষণ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 79,
+   "dropped_no_label": 79,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ব্যবসা-বাণিজ্য",
+   "taxonomy_id": "economy",
+   "rule": "exact",
+   "items_read": 979,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 974
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ভিন্নচোখে",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 201,
+   "dropped_no_label": 201,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "মত-দ্বিমত",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 13,
+   "dropped_no_label": 13,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "মুক্তিযুদ্ধ প্রতিদিন",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 6,
+   "dropped_no_label": 6,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "রকমারি",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 39,
+   "dropped_no_label": 39,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "রাজনীতি",
+   "taxonomy_id": "politics",
+   "rule": "exact",
+   "items_read": 7171,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 5646
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "লাইফস্টাইল",
+   "taxonomy_id": "lifestyle_leisure",
+   "rule": "partial",
+   "items_read": 2014,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 1990
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "শরীর ও মন",
+   "taxonomy_id": "health",
+   "rule": "exact",
+   "items_read": 117,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 113
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "শান্তি ও সমৃদ্ধির পথ ইসলাম",
+   "taxonomy_id": "religion",
+   "rule": "exact",
+   "items_read": 58,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 58
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "শিক্ষা",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 3690,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 2878
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "শিক্ষাঙ্গন",
+   "taxonomy_id": "education_careers",
+   "rule": "exact",
+   "items_read": 145,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 143
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "শিল্প-সাহিত্য",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "partial",
+   "items_read": 47,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 47
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "ষোলো আনা",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1,
+   "dropped_no_label": 1,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "সংবাদযোগ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 4,
+   "dropped_no_label": 4,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "সর্বশেষ",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 1,
+   "dropped_no_label": 1,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "সাক্ষাৎকার",
+   "taxonomy_id": "DROP",
+   "rule": "none",
+   "items_read": 21,
+   "dropped_no_label": 21,
+   "dropped_empty_text": 0,
+   "in_pool": 0
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "সাহিত্য",
+   "taxonomy_id": "arts_entertainment",
+   "rule": "partial",
+   "items_read": 758,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 754
+  },
+  {
+   "source": "bnad",
+   "lang": "bn",
+   "source_label": "স্বাস্থ্য",
+   "taxonomy_id": "health",
+   "rule": "exact",
+   "items_read": 929,
+   "dropped_no_label": 0,
+   "dropped_empty_text": 0,
+   "in_pool": 870
+  }
+ ],
+ "pool": {
+  "rows": 447810,
+  "path": "research\\data\\stage_c\\pool\\pool_v0.parquet",
+  "bytes": 296349148
+ }
+}

@@ -127,11 +127,15 @@ def render() -> str:
         "**Exact only** = the same without `partial` rows. **Conditional** = rows mapped "
         "`keyword-review`: not in the base, usable only after a keyword rule is reviewed. "
         f"Status: NONE = 0 base positives, THIN = below {THIN_BELOW:,} (the low end of the plan's "
-        "per-label cap), ok otherwise. BNAD numbers are estimates from a sample of 3,169 "
-        "articles; Potrika numbers are rounded paper figures; the rest are exact.",
+        "per-label cap), ok otherwise. BNAD numbers are whole-corpus estimates from the method A random "
+        "block sample (about 14% of the corpus bytes; `n` below is the articles seen); Potrika numbers are rounded paper figures; the rest are exact.",
         "",
         "Only shippable sources count towards the language totals. SIB-200 is research-only for "
         "shipped models and is shown separately, for evaluation.",
+        "",
+        "This table estimates **whole sources**. The training pool actually built from the downloaded "
+        "files is in `pool_stats.md` (after deduplication; BNAD there is the 14% method A sample, and "
+        "two large Potrika sports files were skipped).",
         "",
         "## English (shippable sources: News Category, MN-DS)",
         "",
@@ -189,6 +193,17 @@ def render() -> str:
         f"- **English, thin (< {THIN_BELOW:,}):** {', '.join(f'`{t}`' for t in thin_en) or 'none'}.",
         f"- **Bangla, no shippable positives:** {', '.join(f'`{t}`' for t in none_bn) or 'none'}.",
         f"- **Bangla, thin (< {THIN_BELOW:,}):** {', '.join(f'`{t}`' for t in thin_bn) or 'none'}.",
+        "",
+        "## Watch list (owner decision, 2026-11-27)",
+        "",
+        "- **`gaming` has no positives in any public source.** It relies on the pilot and the C2 "
+        "in-domain set. If it is still too thin after the pilot, it is merged into "
+        "`arts_entertainment` in taxonomy v1.1.",
+        "- **`disasters_accidents` gets the same watch.** English has only the 494 MN-DS articles, "
+        "Bangla has none. If it is still too thin after the pilot, the same merge question applies.",
+        "- Identity-lens News Category sections (QUEER VOICES, BLACK VOICES, LATINO VOICES, WOMEN, "
+        "IMPACT) are dropped, not conditional. No keyword rules are planned for now, so National, "
+        "International and MN-DS `labour` stay dropped too.",
         "",
     ]
     return "\n".join(lines)

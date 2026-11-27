@@ -74,7 +74,7 @@ leaves the rest `?`.
 | News Category, `WELLNESS` | `health`, partial | `health = 1 (partial)` |
 | News Category, `FOOD & DRINK` | `food_cooking`, exact | `food_cooking = 1` |
 | News Category, `COMEDY` | DROP | row excluded |
-| News Category, `QUEER VOICES` | `society_human_interest`, keyword-review | no label until a keyword rule is approved |
+| News Category, `QUEER VOICES` | DROP (owner decision: identity-lens section) | row excluded |
 | Potrika, `Sports` | `sports`, exact | `sports = 1` |
 | Potrika, `National` | DROP, keyword-review | row excluded until a keyword rule is approved |
 | BNAD, `Category = "খেলা, ক্রিকেট"` | first component `খেলা` -> `sports`, exact | `sports = 1` |

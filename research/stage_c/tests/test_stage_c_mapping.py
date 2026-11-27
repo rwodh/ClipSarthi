@@ -87,7 +87,7 @@ def test_label_sets_match_the_sources(maps):
     assert len(maps["news_category"]) == 42
     assert {r["source_label"] for r in maps["potrika"]} == {
         "National", "International", "Sports", "Entertainment", "Economy", "Education",
-        "Politics", "Science_Technology"}
+        "Politics", "Science_Technology", "science-and-tech"}
     assert len(maps["mnds_level1"]) == 17
     assert {r["source_label"] for r in maps["sib200"]} == {
         "science/technology", "travel", "politics", "sports", "health", "entertainment", "geography"}
@@ -106,8 +106,11 @@ def test_news_category_decisions_that_the_plan_depends_on(maps):
     assert by["TRAVEL"]["taxonomy_id"] == "travel_places"
     assert by["COMEDY"]["taxonomy_id"] == "DROP"          # tone, not topic (guide rule 5)
     assert by["U.S. NEWS"]["taxonomy_id"] == "DROP"
-    for lens in ("QUEER VOICES", "BLACK VOICES", "LATINO VOICES", "WOMEN"):
-        assert by[lens]["rule"] == "keyword-review"       # identity lens: not auto-included
+    for lens in ("QUEER VOICES", "BLACK VOICES", "LATINO VOICES", "WOMEN", "IMPACT"):
+        assert (by[lens]["taxonomy_id"], by[lens]["rule"]) == ("DROP", "none")   # owner decision 2026-11-27
+    for family in ("PARENTING", "PARENTS"):
+        assert (by[family]["taxonomy_id"], by[family]["rule"]) == ("society_human_interest", "partial")
+        assert by[family]["note"].startswith("FLAG")
 
 
 def test_labour_is_not_mapped_at_level_one(maps):
@@ -146,15 +149,18 @@ def test_exact_counts_sum_to_the_published_totals(counts):
 
 
 def test_bnad_estimates_come_from_the_committed_sample(counts):
-    ev = json.loads((STAGE_C / "evidence" / "bnad_section_sample.json").read_text(encoding="utf-8"))
-    assert ev["seed"] == 20261127 and ev["bytes_transferred"] == 21_600_000
-    sampled = sum(d["sampled_articles"] for d in ev["sites"].values())
-    assert sampled == 3_169
+    ev = json.loads((STAGE_C / "evidence" / "bnad_method_a_sections.json").read_text(encoding="utf-8"))
+    assert ev["seed"] == 20261127 and ev["blocks_total"] == 8_322 and ev["block_bytes"] == 2_000_000
+    assert ev["bytes_read"] == ev["blocks_read"] * 2_000_000
+    assert ev["articles_seen"] == sum(ev["articles_per_site"].values())
+    fraction = ev["blocks_read"] / ev["blocks_total"]
     for r in counts:
-        if r["source"] == "bnad" and int(r["sampled_n"]) > 0:
-            assert int(r["count"]) > 0, r
-        if r["source"] == "bnad" and int(r["sampled_n"]) == 0:
-            assert int(r["count"]) == 0, r
+        if r["source"] != "bnad":
+            continue
+        n = int(r["sampled_n"])
+        assert int(r["count"]) == round(n / fraction), r
+    seen_total = sum(int(r["sampled_n"]) for r in counts if r["source"] == "bnad")
+    assert seen_total <= ev["articles_seen"]            # sections outside the mapping are not counted here
 
 
 def test_bnad_mapping_agrees_with_category_txt_when_present(maps):
@@ -187,8 +193,7 @@ def test_coverage_gaps_are_the_ones_reported():
                                 if l == langs and u == "shippable")
     assert [t for t in data if base(t, "en") == 0] == ["gaming"]
     assert [t for t in data if base(t, "bn") == 0] == [
-        "disasters_accidents", "environment_weather", "food_cooking", "travel_places",
-        "society_human_interest", "gaming"]
+        "disasters_accidents", "food_cooking", "society_human_interest", "gaming"]
 
 
 def test_sib200_never_counts_toward_shippable_totals():

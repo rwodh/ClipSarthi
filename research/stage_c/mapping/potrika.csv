@@ -6,4 +6,5 @@ Entertainment,arts_entertainment,exact,
 Economy,economy,exact,
 Education,education_careers,exact,
 Politics,politics,exact,
-Science_Technology,science_technology,exact,spelled Science_Technology in the CSV Category column (paper: Science & Technology)
+Science_Technology,science_technology,exact,spelled Science_Technology in most CSV files (paper: Science & Technology); Inqilab's file uses science-and-tech
+science-and-tech,science_technology,exact,"spelling variant of Science_Technology found in Inqilab__2016_2020_scienceandtechnology_text.csv (4,822 rows); found by the pool build, not in the paper"
