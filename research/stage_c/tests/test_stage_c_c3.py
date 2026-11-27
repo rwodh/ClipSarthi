@@ -401,3 +401,18 @@ def test_capped_selection_respects_cap_per_label():
     picked = df[sel]
     assert (picked["label_list"].str[0] == "a").sum() == 20 and (picked["label_list"].str[0] == "b").sum() == 20
     np.testing.assert_array_equal(sel, ms.capped_selection(df, 20, 5, "t"))
+
+
+# ============================================================================ Kaggle notebook
+
+def test_kaggle_notebook_is_generated_from_source_and_compiles(tmp_path):
+    import json
+
+    from research.stage_c import kaggle_bundle as kb
+    fresh = json.loads(kb.write_notebook(tmp_path / "nb.ipynb").read_text(encoding="utf-8"))
+    committed = json.loads(kb.NOTEBOOK.read_text(encoding="utf-8"))
+    src = lambda nb: ["".join(c["source"]) if isinstance(c["source"], list) else c["source"] for c in nb["cells"]]
+    assert src(fresh) == src(committed), "run: python -m research.stage_c.kaggle_bundle --write-notebook"
+    for cell in kb.NOTEBOOK_CELLS:
+        compile(cell, "<notebook cell>", "exec")
+    assert any("token_fingerprint" in c for c in kb.NOTEBOOK_CELLS)

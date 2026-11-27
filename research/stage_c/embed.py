@@ -67,6 +67,18 @@ def cache_path(cfg: dict, set_name: str, W: int, key: str) -> Path:
     return root / f"{set_name}_W{W}_{key[:12]}.npz"
 
 
+def token_fingerprint(tokenizer, texts: list[str], spec: ck.ChunkSpec, n: int = 200) -> str:
+    """sha256 of the window token ids of the first n texts: proves another machine's tokenizer cuts
+    exactly the same chunks (the cache key covers settings and data, not tokenizer behaviour)."""
+    import hashlib
+    h = hashlib.sha256()
+    for t in texts[:n]:
+        for w in ck.chunk_ids(tokenizer, t, spec):
+            h.update(json.dumps(w).encode("ascii"))
+        h.update(b"|")
+    return h.hexdigest()
+
+
 def chunk_documents(tokenizer, texts: list[str], spec: ck.ChunkSpec):
     windows, doc_ptr = [], [0]
     for t in texts:
