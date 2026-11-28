@@ -453,3 +453,28 @@ def test_predict_topics_schema_and_punctuation_independence():
     for k in ("model_version", "taxonomy_version", "encoder", "calibration", "provisional"):
         assert k in a[0]
     assert predict_topics([ref], "mixed", bundle)[0]["calibration"] == "pooled"
+
+
+# ============================================================================ export bundle
+
+def test_export_bundle_reproduces_the_heads_and_stays_small(tmp_path):
+    bundle = _any_bundle()
+    if bundle is None:
+        pytest.skip("no selected bundle on this machine (run run_c3 first)")
+    import json
+
+    from research.stage_c import export_bundle as eb
+    cfg_name = "c3_config.yaml" if "c3_local500" not in str(bundle) else "c3_config_local500.yaml"
+    out = eb.export(c3lib.load_config(c3lib.HERE / cfg_name), tmp_path / "content_v1")
+    assert {p.name for p in out.iterdir()} == {"heads.json", "post.json", "meta.json", "taxonomy_v1.yaml", "README.md"}
+    assert all(p.stat().st_size < 1_000_000 for p in out.iterdir())
+    z = dict(np.load(bundle / "heads.npz", allow_pickle=False))
+    X = np.random.default_rng(0).normal(size=(5, 384)).astype(np.float32)
+    for name, h in json.loads((out / "heads.json").read_text(encoding="utf-8")).items():
+        ref = hd.LinearHead.from_dict(z, name)
+        got = hd.LinearHead(h["kind"], np.asarray(h["mean"], np.float32), np.asarray(h["std"], np.float32),
+                            np.asarray(h["W"], np.float32), np.asarray(h["b"], np.float32), np.asarray(h["trained"], bool))
+        np.testing.assert_array_equal(got.probs(X), ref.probs(X))
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    assert meta["encoder"]["revision"] == c3lib.load_config()["encoder"]["revision"] and len(meta["topics"]) == 16
+    assert "NELA" in (out / "README.md").read_text(encoding="utf-8")
