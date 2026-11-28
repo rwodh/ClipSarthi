@@ -24,6 +24,14 @@ SUMMARIZER_MODEL   = "sshleifer/distilbart-cnn-12-6"
 SENTIMENT_MODEL    = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
 SENTIMENT_MODEL_REVISION = "714eb0f"
 
+# ── Content category model (Stage C plan v3, section 5) ───────────────────────
+# "legacy_nb": the original English-only 5-class classifier (ml/predictor.py). Default.
+# "multilingual_v1": multilingual e5-small topic model (ml/content_analyzer.py), English and
+# Bangla, shown as Experimental. Rollback = set this back to "legacy_nb"; no code change needed.
+CATEGORY_MODEL  = "legacy_nb"
+CATEGORY_MODELS = ("legacy_nb", "multilingual_v1")
+CONTENT_V1_DIR  = MODELS_DIR / "content_v1"   # heads, calibration, thresholds (encoder downloaded on first use)
+
 # ── Language support ────────────────────────────────────────────────────
 # Any language code not listed here is "unsupported".
 LANGUAGE_SUPPORT = {"en": "supported", "bn": "experimental"}

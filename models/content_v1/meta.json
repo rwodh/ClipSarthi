@@ -1,0 +1,45 @@
+{
+ "bundle": "content_v1",
+ "model_version": "c3-local500-v0:e5_A_E1_W128:public_val",
+ "taxonomy_version": "1.0-draft",
+ "topics": [
+  "politics",
+  "economy",
+  "science_technology",
+  "health",
+  "education_careers",
+  "sports",
+  "arts_entertainment",
+  "crime_law",
+  "disasters_accidents",
+  "environment_weather",
+  "religion",
+  "lifestyle_leisure",
+  "food_cooking",
+  "travel_places",
+  "society_human_interest",
+  "gaming"
+ ],
+ "provisional": true,
+ "status": "experimental",
+ "objective": "A",
+ "aggregation": "E1",
+ "W": 128,
+ "encoder": {
+  "model_id": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "prefix": "query: ",
+  "max_input_tokens": 512,
+  "overlap_ratio": 0.25,
+  "max_doc_tokens": 2048,
+  "hidden_size": 384
+ },
+ "normaliser": "c3-norm-1",
+ "max_labels": 3,
+ "dev": "public_val",
+ "source": {
+  "branch": "research/stage-c",
+  "commit": "fab322f",
+  "config_version": "c3-local500-v0"
+ }
+}

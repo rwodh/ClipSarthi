@@ -1,0 +1,12 @@
+[
+ {"id": "en_sport", "lang": "en", "text": "The captain scored a century as the national cricket team won the final test match by six wickets."},
+ {"id": "en_economy", "lang": "en", "text": "The central bank raised interest rates again to fight inflation, and the stock market fell sharply."},
+ {"id": "en_health", "lang": "en", "text": "Doctors say regular exercise and a balanced diet lower the risk of heart disease and diabetes."},
+ {"id": "en_food", "lang": "en", "text": "Today I will show you how to cook a quick chicken curry with onions, garlic, ginger and fresh tomatoes."},
+ {"id": "en_asr_politics", "lang": "en", "text": "so the prime minister said the election will be held in january and the opposition parties have rejected the plan"},
+ {"id": "bn_sport", "lang": "bn", "text": "বাংলাদেশ ক্রিকেট দল তৃতীয় ওয়ানডেতে শ্রীলঙ্কাকে পাঁচ উইকেটে হারিয়ে সিরিজ জিতেছে।"},
+ {"id": "bn_economy", "lang": "bn", "text": "বাজারে চাল ও ডালের দাম আবার বেড়েছে, ফলে নিম্ন আয়ের মানুষ বিপাকে পড়েছেন।"},
+ {"id": "bn_religion", "lang": "bn", "text": "আজকের ওয়াজে হুজুর নামাজ, রোজা ও সৎ জীবনযাপনের গুরুত্ব নিয়ে আলোচনা করেছেন"},
+ {"id": "bn_tech", "lang": "bn", "text": "নতুন স্মার্টফোনে উন্নত ক্যামেরা, দ্রুত প্রসেসর এবং কৃত্রিম বুদ্ধিমত্তার নানা সুবিধা যোগ হয়েছে।"},
+ {"id": "empty", "lang": "en", "text": ""}
+]

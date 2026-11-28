@@ -88,6 +88,45 @@ def _resolve_domain(category: str) -> str | None:
     return _CATEGORY_TO_DOMAIN.get(category.strip().lower())
 
 
+# ── Summary style on the multilingual_v1 path (Stage C plan v3, section 5) ─────
+# Only a validated FORMAT prediction may choose the style; topics never do. Every format label of
+# models/content_v1/taxonomy_v1.yaml is listed, including those that use the default (None).
+# No format head exists yet, so today the new path always gets the default configuration.
+FORMAT_TO_DOMAIN: dict[str, str | None] = {
+    "news_report":       "news",
+    "lecture_tutorial":  "education",
+    "interview_panel":   "interview",
+    "podcast_talk":      "podcast",
+    "speech_sermon":     "podcast",
+    "music_performance": "entertainment",
+    "comedy_drama":      "entertainment",
+    "vlog":              "entertainment",
+    "review":            None,
+    "other_format":      None,
+}
+
+REASON_FORMAT_UNKNOWN = "format unknown -> default"
+REASON_FORMAT_BELOW = "format below threshold -> default"
+
+
+def resolve_summary_domain(category_model: str, category: str = "", format_label: str | None = None,
+                           format_above_threshold: bool = False) -> tuple[str | None, str]:
+    """(domain, summary_domain_reason) for the summary style.
+
+    legacy_nb: today's mapping, unchanged (the legacy category through _CATEGORY_TO_DOMAIN).
+    multilingual_v1: a format above its threshold picks its domain; otherwise the default config.
+    """
+    if category_model == "legacy_nb":
+        domain = _resolve_domain(category) if category else None
+        return domain, f"legacy category '{category}' -> {domain or 'default'}"
+    if format_label is None:
+        return None, REASON_FORMAT_UNKNOWN
+    if not format_above_threshold:
+        return None, REASON_FORMAT_BELOW
+    domain = FORMAT_TO_DOMAIN[format_label]
+    return domain, f"format '{format_label}' -> {domain or 'default'}"
+
+
 def _get_config(domain: str | None) -> dict:
     """Returns the domain config, falling back to default if domain unknown."""
     if domain and domain in _DOMAIN_CONFIG:

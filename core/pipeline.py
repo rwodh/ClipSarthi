@@ -3,6 +3,7 @@ import threading
 import streamlit as st
 from streamlit.runtime.scriptrunner import get_script_run_ctx
 
+import config
 from config import LANGUAGE_AUTO, TEMP_DIR, OUTPUTS_VIDEO, OUTPUTS_AUDIO, OUTPUTS_TRANS, OUTPUTS_SUMM, OUTPUTS_SUBS
 from core.file_manager import cleanup_old_files
 from core.language import language_status
@@ -10,14 +11,18 @@ from utils.logger import get_logger
 from utils.downloader import download_video
 from utils.audio_extractor import extract_audio
 from transcription.transcriber import transcribe_audio
-from summarization.summarizer import generate_summary
+from summarization.summarizer import generate_summary, resolve_summary_domain
 from subtitle.subtitle_generator import generate_srt
 from ml.predictor import predict_category
+from ml.content_analyzer import analyze_content, legacy_view, topics_payload
 from nlp.sentiment_analyzer import analyze_sentiment
 from nlp.keyword_extractor import extract_keywords
 from nlp.bangla_classifier import analyze_bangla
 
 logger = get_logger(__name__)
+
+# Languages the multilingual_v1 topic model runs for; all are shown as Experimental for now.
+V1_LANGUAGES = ("en", "bn")
 
 # ── Per-session progress store ─────────────────────────────────────────────────
 # Keyed by Streamlit session ID so concurrent users never share state.
@@ -136,6 +141,14 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
             language, lang_status,
         )
 
+    category_model = config.CATEGORY_MODEL
+    use_v1 = category_model == "multilingual_v1"
+    content_topics = None
+
+    def _v1_category():
+        analysis = analyze_content(transcript, language)
+        return legacy_view(analysis), topics_payload(analysis)
+
     if nlp_skipped:
         prediction_result = {
             "success":         False,
@@ -148,7 +161,10 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
     else:
         # STEP 3 — ML CATEGORY PREDICTION
         _set_step("Predicting content category...")
-        prediction_result = predict_category(transcript)
+        if use_v1:
+            prediction_result, content_topics = _v1_category()
+        else:
+            prediction_result = predict_category(transcript)
         if not prediction_result["success"]:
             logger.warning("Category prediction failed — using defaults")
             prediction_result = {
@@ -169,6 +185,15 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
         _set_step("Extracting keywords...")
         keyword_result = extract_keywords(transcript)
         keywords = keyword_result.get("keywords", [])
+
+    # STEP 3b — MULTILINGUAL TOPICS FOR BANGLA (multilingual_v1 only; experimental)
+    if use_v1 and nlp_skipped and language in V1_LANGUAGES:
+        _set_step("Predicting content topics (experimental)...")
+        v1_prediction, content_topics = _v1_category()
+        if v1_prediction["success"]:
+            prediction_result = v1_prediction
+        else:
+            logger.warning("Multilingual topic prediction failed for %s", video_name)
 
     # STEP 4c — BANGLA SENTIMENT AND TOPIC (experimental; only for the Bangla pathway)
     bangla_extra = {}
@@ -196,19 +221,35 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
 
     # STEP 6 — GENERATE SUMMARY
     summary_error = None
+    summary_domain_reason = None
     if nlp_skipped:
         summary_result = {"summary": "", "domain": "none"}
     else:
         _set_step("Generating AI summary...")
+        # Topics never choose the summary style: on the new path the category is not passed, so the
+        # summariser uses its default configuration until a validated format head exists.
+        summary_category = "" if use_v1 else prediction_result.get("category", "")
+        _, summary_domain_reason = resolve_summary_domain(category_model, summary_category)
+        logger.info("Summary domain for %s: %s", video_name, summary_domain_reason)
         summary_result = generate_summary(
             transcript,
             name=video_name,
-            category=prediction_result.get("category", ""),
+            category=summary_category,
         )
         if not summary_result["success"]:
             summary_error = summary_result.get("error") or "unknown summary error"
             logger.error("Summary generation failed for %s: %s", video_name, summary_error)
             summary_result = {"summary": "Summary could not be generated.", "domain": "default"}
+
+    # The legacy result keeps exactly its original keys; the new path adds its own beside them.
+    v1_extra = {}
+    if use_v1:
+        v1_extra = {
+            "category_model":        category_model,
+            "topics":                content_topics,
+            "format":                None,          # no validated format head exists
+            "summary_domain_reason": summary_domain_reason,
+        }
 
     return {
         "success":         True,
@@ -236,6 +277,7 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
         "language_status": lang_status,
         "nlp_skipped":     nlp_skipped,
         **bangla_extra,
+        **v1_extra,
     }
 
 

@@ -123,6 +123,33 @@ def bangla_task_view(name: str, task: dict, segments: int) -> dict:
     return {"state": state, "sentence": sentence, "details": details}
 
 
+def is_multilingual_v1(result: dict) -> bool:
+    """True for a result from the multilingual_v1 topic model (config.CATEGORY_MODEL)."""
+    return result.get("category_model") == "multilingual_v1"
+
+
+def topic_tiles(result: dict) -> list[dict]:
+    """The topic tiles for a multilingual_v1 result: up to 3 topics above threshold, best first. Empty = Not sure."""
+    return list(result.get("top_predictions") or [])[:3]
+
+
+def _render_v1_topics(result: dict, compact: bool = False):
+    """multilingual_v1 topics: up to 3 tiles above threshold, otherwise "Not sure"; always labelled Experimental."""
+    topics = result.get("topics")
+    st.markdown("**Content Category Predictions**")
+    st.badge("Experimental", icon="🧪", color="orange")
+    if not topics or not topics.get("success"):
+        st.caption("Topics could not be computed" + (f": {topics['error']}" if topics and topics.get("error") else "."))
+        return
+    tiles = topic_tiles(result)
+    if tiles:
+        cols = st.columns(len(tiles))
+        for col, pred in zip(cols, tiles):
+            col.metric(pred["category"], f"{pred['confidence']}%", help="Calibrated confidence")
+    else:
+        st.metric("Predicted Category", "Not sure")
+
+
 def _render_bangla_analysis(result: dict, compact: bool = False):
     """Experimental Bangla sentiment and topic. Single view: the sentiment sentence, its technical details collapsed, and the topic in a collapsed
     Experimental section. ``compact`` (the batch view, which is already an expander and Streamlit does not nest expanders): the same content as captions."""
@@ -140,9 +167,13 @@ def _render_bangla_analysis(result: dict, compact: bool = False):
     sentiment = bangla_task_view("sentiment", analysis["sentiment"], analysis["segments"])
     topic = bangla_task_view("topic", analysis["topic"], analysis["segments"])
     st.markdown(sentiment["sentence"])
+    show_cnn_topic = not is_multilingual_v1(result)       # multilingual_v1 replaces the 7-topic CNN
     if compact:
         for line in sentiment["details"]:
             st.caption(line)
+        if not show_cnn_topic:
+            st.caption(BANGLA_CREDITS)
+            return
         st.markdown("**Experimental: topic**")
         st.markdown(topic["sentence"])
         for line in topic["details"]:
@@ -153,6 +184,8 @@ def _render_bangla_analysis(result: dict, compact: bool = False):
         for line in sentiment["details"]:
             st.markdown(f"- {line}")
         st.caption(BANGLA_CREDITS)
+    if not show_cnn_topic:
+        return
     with st.expander("🧪 Experimental: topic", expanded=False):
         st.markdown(topic["sentence"])
         for line in topic["details"]:
@@ -340,6 +373,8 @@ def render_results(results: dict):
     if nlp_skipped:
         _render_language_notice(results)
         _render_bangla_analysis(results)
+        if is_multilingual_v1(results) and results.get("topics") is not None:
+            _render_v1_topics(results)
 
     st.markdown("")
 
@@ -347,7 +382,9 @@ def render_results(results: dict):
         # ── Top-3 category predictions ─────────────────────────────────────────
         top_predictions = results.get("top_predictions", [])
 
-        if top_predictions:
+        if is_multilingual_v1(results):
+            _render_v1_topics(results)
+        elif top_predictions:
             st.markdown("**Content Category Predictions**")
             cols = st.columns(len(top_predictions))
             for col, pred in zip(cols, top_predictions):
@@ -483,6 +520,8 @@ def render_batch_results(batch: dict):
             if nlp_skipped:
                 _render_language_notice(result, compact=True)
                 _render_bangla_analysis(result, compact=True)
+                if is_multilingual_v1(result) and result.get("topics") is not None:
+                    _render_v1_topics(result, compact=True)
 
             st.markdown("")
 
@@ -490,7 +529,10 @@ def render_batch_results(batch: dict):
                 top_predictions = result.get("top_predictions", [])
                 sentiment_label = result.get("sentiment", {}).get("label", "—")
 
-                if top_predictions:
+                if is_multilingual_v1(result):
+                    _render_v1_topics(result, compact=True)
+                    st.metric("Sentiment", sentiment_label)
+                elif top_predictions:
                     pred_cols = st.columns(len(top_predictions) + 1)
                     for col, pred in zip(pred_cols, top_predictions):
                         col.metric(pred["category"], f"{pred['confidence']}%")

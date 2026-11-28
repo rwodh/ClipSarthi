@@ -1,0 +1,358 @@
+{
+ "model_version": "c3-local500-v0:e5_A_E1_W128:public_val",
+ "predictions": {
+  "en_sport": {
+   "primary_topic": "sports",
+   "labels": [
+    "sports"
+   ],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Sports",
+    "confidence": 99.5,
+    "top_predictions": [
+     {
+      "category": "Sports",
+      "confidence": 99.5
+     }
+    ]
+   },
+   "probabilities": {
+    "sports": 0.995396,
+    "education_careers": 0.047606,
+    "food_cooking": 0.029774,
+    "science_technology": 0.027909,
+    "society_human_interest": 0.006,
+    "crime_law": 0.003989,
+    "religion": 0.003861,
+    "politics": 0.003391,
+    "economy": 0.003293,
+    "health": 0.003081,
+    "travel_places": 0.002497,
+    "lifestyle_leisure": 0.001459,
+    "arts_entertainment": 0.000957,
+    "environment_weather": 0.000701,
+    "disasters_accidents": 1.9e-05,
+    "gaming": 0.0
+   }
+  },
+  "en_economy": {
+   "primary_topic": "economy",
+   "labels": [
+    "economy"
+   ],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Economy, Business and Finance",
+    "confidence": 91.5,
+    "top_predictions": [
+     {
+      "category": "Economy, Business and Finance",
+      "confidence": 91.5
+     }
+    ]
+   },
+   "probabilities": {
+    "economy": 0.915146,
+    "science_technology": 0.069206,
+    "crime_law": 0.016502,
+    "politics": 0.010194,
+    "arts_entertainment": 0.00484,
+    "religion": 0.004578,
+    "education_careers": 0.003936,
+    "health": 0.003848,
+    "society_human_interest": 0.003335,
+    "environment_weather": 0.00294,
+    "food_cooking": 0.002763,
+    "sports": 0.000384,
+    "disasters_accidents": 0.000338,
+    "travel_places": 0.000292,
+    "lifestyle_leisure": 8.4e-05,
+    "gaming": 0.0
+   }
+  },
+  "en_health": {
+   "primary_topic": "health",
+   "labels": [
+    "health"
+   ],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Health and Medicine",
+    "confidence": 97.3,
+    "top_predictions": [
+     {
+      "category": "Health and Medicine",
+      "confidence": 97.3
+     }
+    ]
+   },
+   "probabilities": {
+    "health": 0.972911,
+    "science_technology": 0.048396,
+    "lifestyle_leisure": 0.012847,
+    "religion": 0.00923,
+    "politics": 0.006985,
+    "travel_places": 0.003013,
+    "society_human_interest": 0.00283,
+    "food_cooking": 0.001932,
+    "sports": 0.001843,
+    "economy": 0.001641,
+    "education_careers": 0.001431,
+    "environment_weather": 0.001322,
+    "arts_entertainment": 0.000164,
+    "crime_law": 0.00015,
+    "disasters_accidents": 5.5e-05,
+    "gaming": 0.0
+   }
+  },
+  "en_food": {
+   "primary_topic": "food_cooking",
+   "labels": [
+    "food_cooking"
+   ],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Food and Cooking",
+    "confidence": 92.4,
+    "top_predictions": [
+     {
+      "category": "Food and Cooking",
+      "confidence": 92.4
+     }
+    ]
+   },
+   "probabilities": {
+    "food_cooking": 0.923506,
+    "arts_entertainment": 0.029158,
+    "religion": 0.024967,
+    "crime_law": 0.012444,
+    "lifestyle_leisure": 0.011687,
+    "economy": 0.011202,
+    "politics": 0.007962,
+    "sports": 0.00609,
+    "society_human_interest": 0.00369,
+    "education_careers": 0.002387,
+    "science_technology": 0.002299,
+    "travel_places": 0.002188,
+    "health": 0.00168,
+    "environment_weather": 4.9e-05,
+    "disasters_accidents": 2.4e-05,
+    "gaming": 0.0
+   }
+  },
+  "en_asr_politics": {
+   "primary_topic": "politics",
+   "labels": [
+    "politics"
+   ],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Politics and Government",
+    "confidence": 73.5,
+    "top_predictions": [
+     {
+      "category": "Politics and Government",
+      "confidence": 73.5
+     }
+    ]
+   },
+   "probabilities": {
+    "politics": 0.735216,
+    "arts_entertainment": 0.155463,
+    "religion": 0.07793,
+    "science_technology": 0.061837,
+    "food_cooking": 0.017223,
+    "sports": 0.01632,
+    "education_careers": 0.010439,
+    "environment_weather": 0.007055,
+    "lifestyle_leisure": 0.005718,
+    "crime_law": 0.004223,
+    "economy": 0.002163,
+    "society_human_interest": 0.001327,
+    "health": 0.00096,
+    "travel_places": 0.000128,
+    "disasters_accidents": 7.5e-05,
+    "gaming": 0.0
+   }
+  },
+  "bn_sport": {
+   "primary_topic": "sports",
+   "labels": [
+    "sports"
+   ],
+   "calibration": "bn",
+   "legacy_view": {
+    "success": true,
+    "category": "Sports",
+    "confidence": 99.6,
+    "top_predictions": [
+     {
+      "category": "Sports",
+      "confidence": 99.6
+     }
+    ]
+   },
+   "probabilities": {
+    "sports": 0.996228,
+    "food_cooking": 0.074203,
+    "science_technology": 0.038668,
+    "society_human_interest": 0.003979,
+    "disasters_accidents": 0.002679,
+    "crime_law": 0.002317,
+    "education_careers": 0.000768,
+    "travel_places": 0.000719,
+    "politics": 0.000513,
+    "economy": 0.000503,
+    "lifestyle_leisure": 0.000485,
+    "arts_entertainment": 0.000361,
+    "religion": 0.000155,
+    "health": 9.2e-05,
+    "environment_weather": 3.5e-05,
+    "gaming": 0.0
+   }
+  },
+  "bn_economy": {
+   "primary_topic": "economy",
+   "labels": [
+    "economy"
+   ],
+   "calibration": "bn",
+   "legacy_view": {
+    "success": true,
+    "category": "Economy, Business and Finance",
+    "confidence": 95.8,
+    "top_predictions": [
+     {
+      "category": "Economy, Business and Finance",
+      "confidence": 95.8
+     }
+    ]
+   },
+   "probabilities": {
+    "economy": 0.958271,
+    "education_careers": 0.050492,
+    "health": 0.022268,
+    "disasters_accidents": 0.017639,
+    "food_cooking": 0.009133,
+    "society_human_interest": 0.007805,
+    "religion": 0.004346,
+    "arts_entertainment": 0.003892,
+    "politics": 0.003778,
+    "science_technology": 0.002455,
+    "lifestyle_leisure": 0.001447,
+    "environment_weather": 0.000582,
+    "travel_places": 0.000271,
+    "crime_law": 0.000178,
+    "sports": 4.7e-05,
+    "gaming": 0.0
+   }
+  },
+  "bn_religion": {
+   "primary_topic": "religion",
+   "labels": [
+    "religion"
+   ],
+   "calibration": "bn",
+   "legacy_view": {
+    "success": true,
+    "category": "Religion and Belief",
+    "confidence": 99.8,
+    "top_predictions": [
+     {
+      "category": "Religion and Belief",
+      "confidence": 99.8
+     }
+    ]
+   },
+   "probabilities": {
+    "religion": 0.998402,
+    "disasters_accidents": 0.021846,
+    "society_human_interest": 0.012943,
+    "food_cooking": 0.010683,
+    "health": 0.006738,
+    "economy": 0.006689,
+    "education_careers": 0.002751,
+    "lifestyle_leisure": 0.00184,
+    "arts_entertainment": 0.001394,
+    "science_technology": 0.001386,
+    "politics": 0.000979,
+    "travel_places": 0.00022,
+    "sports": 0.000112,
+    "crime_law": 4.3e-05,
+    "environment_weather": 2.4e-05,
+    "gaming": 0.0
+   }
+  },
+  "bn_tech": {
+   "primary_topic": "science_technology",
+   "labels": [
+    "science_technology"
+   ],
+   "calibration": "bn",
+   "legacy_view": {
+    "success": true,
+    "category": "Science and Technology",
+    "confidence": 98.6,
+    "top_predictions": [
+     {
+      "category": "Science and Technology",
+      "confidence": 98.6
+     }
+    ]
+   },
+   "probabilities": {
+    "science_technology": 0.98584,
+    "education_careers": 0.067728,
+    "disasters_accidents": 0.013291,
+    "food_cooking": 0.004849,
+    "lifestyle_leisure": 0.004832,
+    "health": 0.003331,
+    "religion": 0.003192,
+    "society_human_interest": 0.001665,
+    "economy": 0.001364,
+    "crime_law": 0.000902,
+    "travel_places": 0.0001,
+    "sports": 8.6e-05,
+    "arts_entertainment": 1.3e-05,
+    "environment_weather": 1e-05,
+    "politics": 9e-06,
+    "gaming": 0.0
+   }
+  },
+  "empty": {
+   "primary_topic": null,
+   "labels": [],
+   "calibration": "en",
+   "legacy_view": {
+    "success": true,
+    "category": "Not sure",
+    "confidence": 0.0,
+    "top_predictions": []
+   },
+   "probabilities": {
+    "politics": 0.0,
+    "economy": 0.0,
+    "science_technology": 0.0,
+    "health": 0.0,
+    "education_careers": 0.0,
+    "sports": 0.0,
+    "arts_entertainment": 0.0,
+    "crime_law": 0.0,
+    "disasters_accidents": 0.0,
+    "environment_weather": 0.0,
+    "religion": 0.0,
+    "lifestyle_leisure": 0.0,
+    "food_cooking": 0.0,
+    "travel_places": 0.0,
+    "society_human_interest": 0.0,
+    "gaming": 0.0
+   }
+  }
+ }
+}
