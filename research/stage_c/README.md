@@ -53,10 +53,13 @@ The Kaggle CLI is set up on this laptop (`~/.kaggle/kaggle.json`). `<user>` is y
    (a later re-upload: `kaggle datasets version -p ... --dir-mode zip -m "rebuild"`).
    Wait until `kaggle datasets status <user>/clipsarthi-c3-train-bundle` says `ready`.
 3. Run the notebook on a GPU: `kaggle kernels push -p research/data/stage_c/c3/kaggle_bundle/kernel`
-   (GPU and internet are switched on in its metadata). Check with
+   (GPU and internet are switched on in its metadata). The notebook installs the laptop's exact
+   `transformers`/`tokenizers` versions first: Kaggle's transformers 5.x tokenises the `query: ` prefix
+   differently, which a first run (2026-11-28) caught. Check with
    `kaggle kernels status <user>/clipsarthi-c3-embed-train` until `complete` (expect 20-40 min).
 4. Download: `kaggle kernels output <user>/clipsarthi-c3-embed-train -p research/data/stage_c/c3/kaggle_out`
-5. Import (checks every cache-key ingredient and the item order before copying):
+5. Import (checks every cache-key ingredient, the item order, and the embeddings themselves: the 8 probe
+   documents and 16 freshly re-embedded ones must match the laptop at cosine >= 0.9999):
    `uv run python -m research.stage_c.kaggle_bundle --import research/data/stage_c/c3/kaggle_out/c3_train_embeddings.zip`
 6. `uv run python -m research.stage_c.run_c3`
 
