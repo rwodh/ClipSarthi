@@ -423,7 +423,10 @@ def test_kaggle_notebook_is_generated_from_source_and_compiles(tmp_path):
     assert src(fresh) == src(committed), "run: python -m research.stage_c.kaggle_bundle --write-notebook"
     for cell in kb.NOTEBOOK_CELLS:
         compile(cell, "<notebook cell>", "exec")
-    assert any("token_fingerprint" in c for c in kb.NOTEBOOK_CELLS)
+    joined = "\n".join(kb.NOTEBOOK_CELLS)
+    for check in ("input_fingerprint", "prefix_ids", "probe_cosine", "pip', 'install'", "version pin failed"):
+        assert check in joined, check
+    assert joined.index("pip', 'install'") < joined.index("import torch, transformers")   # pin before import
 
 
 # ============================================================================ predict
