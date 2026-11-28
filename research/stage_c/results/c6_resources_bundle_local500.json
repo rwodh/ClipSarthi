@@ -1,0 +1,113 @@
+{
+ "criteria": {
+  "C1_peak_ram_mb_max": 6000.0,
+  "C2_analysis_seconds_max": 10.0,
+  "words": 1500
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+ },
+ "stages": [
+  {
+   "stage": "start",
+   "seconds": 0.0,
+   "peak_working_set_mb": 17.6,
+   "working_set_mb": 17.6,
+   "peak_commit_mb": 10.5,
+   "peak_ram_mb": 17.6
+  },
+  {
+   "stage": "Whisper base loaded",
+   "seconds": 8.59,
+   "peak_working_set_mb": 624.6,
+   "working_set_mb": 624.1,
+   "peak_commit_mb": 1171.9,
+   "peak_ram_mb": 1171.9
+  },
+  {
+   "stage": "XLS-R 300m Bengali loaded",
+   "seconds": 15.9,
+   "peak_working_set_mb": 838.5,
+   "working_set_mb": 829.4,
+   "peak_commit_mb": 2984.2,
+   "peak_ram_mb": 2984.2
+  },
+  {
+   "stage": "DistilBART loaded",
+   "seconds": 8.97,
+   "peak_working_set_mb": 1270.4,
+   "working_set_mb": 1102.7,
+   "peak_commit_mb": 4763.5,
+   "peak_ram_mb": 4763.5
+  },
+  {
+   "stage": "DistilBERT sentiment loaded",
+   "seconds": 2.26,
+   "peak_working_set_mb": 1270.4,
+   "working_set_mb": 956.8,
+   "peak_commit_mb": 5382.7,
+   "peak_ram_mb": 5382.7
+  },
+  {
+   "stage": "topics en (cold)",
+   "seconds": 5.72,
+   "peak_working_set_mb": 1270.4,
+   "working_set_mb": 449.2,
+   "peak_commit_mb": 6646.8,
+   "peak_ram_mb": 6646.8
+  },
+  {
+   "stage": "topics bn (warm)",
+   "seconds": 0.91,
+   "peak_working_set_mb": 1270.4,
+   "working_set_mb": 475.5,
+   "peak_commit_mb": 6646.8,
+   "peak_ram_mb": 6646.8
+  },
+  {
+   "stage": "topics en (warm)",
+   "seconds": 0.81,
+   "peak_working_set_mb": 1270.4,
+   "working_set_mb": 303.8,
+   "peak_commit_mb": 6646.8,
+   "peak_ram_mb": 6646.8
+  },
+  {
+   "stage": "one summary chunk",
+   "seconds": 17.36,
+   "peak_working_set_mb": 1390.5,
+   "working_set_mb": 850.9,
+   "peak_commit_mb": 6646.8,
+   "peak_ram_mb": 6646.8
+  }
+ ],
+ "topic_timings": {
+  "en": {
+   "seconds": 5.72,
+   "first_call": true,
+   "primary": null,
+   "labels": [],
+   "success": true
+  },
+  "bn": {
+   "seconds": 0.91,
+   "first_call": false,
+   "primary": null,
+   "labels": [],
+   "success": true
+  },
+  "en_warm": {
+   "seconds": 0.81
+  }
+ },
+ "C1": {
+  "peak_ram_mb": 6646.8,
+  "pass": false
+ },
+ "C2": {
+  "worst_first_call_seconds": 5.72,
+  "pass": true
+ }
+}

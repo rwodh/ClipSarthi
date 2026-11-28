@@ -32,6 +32,7 @@ never the plan's endpoint. Settings: [c3_config.yaml](c3_config.yaml).
 | 7 | Predict | `uv run python -m research.stage_c.predict --text-file t.txt --lang bn` | see results |
 | 8 | Resource check (load time, peak RAM, 1,500 words) | `uv run python -m research.stage_c.predict --measure` | ~5 min |
 | 9 | Tests | `uv run pytest research/stage_c/tests -q` | ~1 min |
+| 10 | Export the selected model as the app bundle (`models/content_v1/` on `product/c6-category-v1`) | `uv run python -m research.stage_c.export_bundle --out <app checkout>/models/content_v1` | seconds |
 
 Step 4 runs step 1 and the val/test part of step 3 itself if they are missing, and skips any W
 whose training embeddings are not in the cache (it says so). Every step is cached by content hash,
@@ -91,3 +92,5 @@ or `--condition asr` restricts it.
 | `run_c3.py`, `report.py` | the one-command run and its report |
 | `predict.py` | `predict_topics(texts, lang)`; `--measure` |
 | `kaggle_bundle.py`, `kaggle/` | GPU path for the training embeddings |
+| `export_bundle.py` | selected model -> JSON app bundle (heads, calibration, thresholds, taxonomy, model card) |
+| `results/c6_resources_*.json` | C6 resource check output (`ml/check_resources.py` on the product branch) |
