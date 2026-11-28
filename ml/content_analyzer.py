@@ -201,8 +201,9 @@ def _platt(P, c):
 def _temperature(P, c):
     live = P > 0
     Z = np.where(live, np.log(np.clip(P, 1e-12, 1.0)) / c["T"], -np.inf)
-    Z = Z - Z.max(axis=1, keepdims=True)
-    E = np.where(live, np.exp(Z), 0.0)
+    with np.errstate(invalid="ignore"):          # an all-zero row (empty text) gives -inf - -inf; it ends as 0
+        Z = Z - Z.max(axis=1, keepdims=True)
+        E = np.where(live, np.exp(Z), 0.0)
     s = E.sum(axis=1, keepdims=True)
     return np.divide(E, s, out=np.zeros_like(E), where=s > 0)
 

@@ -1,6 +1,6 @@
 {
  "bundle": "content_v1",
- "model_version": "c3-local500-v0:e5_A_E1_W128:public_val",
+ "model_version": "c3-provisional-v0:e5_D_E1_W512:public_val",
  "taxonomy_version": "1.0-draft",
  "topics": [
   "politics",
@@ -22,9 +22,9 @@
  ],
  "provisional": true,
  "status": "experimental",
- "objective": "A",
+ "objective": "D",
  "aggregation": "E1",
- "W": 128,
+ "W": 512,
  "encoder": {
   "model_id": "intfloat/multilingual-e5-small",
   "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
@@ -39,7 +39,7 @@
  "dev": "public_val",
  "source": {
   "branch": "research/stage-c",
-  "commit": "fab322f",
-  "config_version": "c3-local500-v0"
+  "commit": "a29ac87",
+  "config_version": "c3-provisional-v0"
  }
 }
