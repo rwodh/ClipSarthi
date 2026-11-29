@@ -21,6 +21,7 @@ spacy
 sentencepiece
 pysrt
 jiwer
+pyyaml>=6.0.3            # ml/content_analyzer.py imports yaml directly
 
 # Setup (recommended): see README.md — uses uv, not pip directly.
 # Manual fallback only: pip install -r requirements.txt
