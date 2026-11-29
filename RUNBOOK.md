@@ -9,7 +9,8 @@ Two branches matter:
 | Branch | What it holds | Where its commands are |
 |---|---|---|
 | `product/c6-category-v1` (this file) | the app, the `CATEGORY_MODEL` flag, `models/content_v1/` | sections 1-4, 8, 9 |
-| `research/stage-c` | Stage C research code under `research/stage_c/` (splits, Kaggle, C3 runs, C2 re-run, freeze) | sections 5-7 |
+| `research/stage-c` | Stage C research code under `research/stage_c/` (splits, Kaggle, C3 runs, C2 re-run, freeze, pilot tools) | sections 5-7 |
+| `research/m2` | the M2 research code, the frozen normaliser and the A5 scoring command | section 7b |
 
 Neither branch is merged into `main`. The research branch has its own, longer instructions in
 `research/stage_c/README.md`; this file is the short path through them.
@@ -299,19 +300,115 @@ Score once per frozen candidate; any change afterwards is a new candidate (PRERE
 
 ---
 
-## 7. Pilot agreement report (two annotators)
+## 7. Pilot: select the items, build the packs, merge, agreement
 
-Each annotator fills their own copy of `research\stage_c\annotation_template.csv`. Then:
+All on the research branch (`git switch research/stage-c`). The pilot is 50 items, labelled by two
+annotators from a **human reference transcript** and the title only (never an ASR text). Pilot items
+never enter the test set. Data stays under `research\data\` (git-ignored).
+
+### 7.1 Candidate list (you prepare it)
+
+One CSV, one row per video or excerpt (UTF-8). Required columns: `item_id`, `title`, `language`
+(`en`, `bn` or `mixed`), `duration_sec`, `tier` (`A` = a human reference exists), `reference_source`
+(`a5_hand`, `public_human`, `creator_verified` or `team_scratch`; anything else, and anything with
+"asr" in it, is refused), `channel_id_hash`, and the reference transcript as a column `reference_text`
+or as `reference_path` (a text file next to the CSV). Optional: `speaker_id_hash`, `script`, `source`.
+
+### 7.2 Select 50 items
 
 ```bat
-git switch research/stage-c
-uv run python -m research.stage_c.agreement annotator_a.csv annotator_b.csv --out-csv per_label.csv
+uv run python -m research.stage_c.select_pilot candidates.csv --out research\data\stage_c\pilot
 ```
 
-What it does: matches items by `item_id`; per topic prints raw, positive and negative agreement and
-Cohen's kappa, plus primary-label agreement; items either annotator marked `topic_could_not_tell` are
-counted but not scored. Expected: a table per label and a summary; `per_label.csv` is written. The pilot gate (PREREG D8): positive
+What it does: drops rows that cannot be pilot items (not Tier A, non-human reference, no reference text,
+longer than 300 s, duplicate id, or listed in `--exclude test_items.csv`), splits the 50 places over
+en / bn / mixed (17 / 17 / 16; a language without enough candidates hands its places to the others),
+at most 3 per channel, in a fixed order from seed 20261127 (same input, same pilot). Expected output:
+
+```
+# Pilot selection
+50 of 50 requested items selected from 120 candidates (120 eligible). Seed 20261127, at most 3 per channel.
+| Language | eligible | selected | places wanted |
+| en | 40 | 17 | 17 | ...
+wrote ...\pilot\pilot_items.csv
+```
+
+Files: `pilot_items.csv`, `pilot_selection.md`, `pilot_selection_manifest.json` (hash of your input and the
+counts). If it prints `Short by N items` it exits with code 2: add candidates in the languages it names.
+
+### 7.3 One folder per annotator
+
+```bat
+uv run python -m research.stage_c.make_annotator_packs research\data\stage_c\pilot\pilot_items.csv ^
+   --annotators ann1 ann2 --out research\data\stage_c\pilot\packs
+```
+
+Use codes, not names, for the annotator ids. Expected: `pack for ann1: 50 items -> ...\packs\ann1`
+(and the same for `ann2`), then the coordinator manifest line. Each annotator folder holds `items\<id>.txt`
+(title + reference transcript only), a blank `annotation.csv` (template columns, annotator id and the
+versions filled in, items in a different order for each annotator), the guide, the taxonomy and a
+`README.txt`. **Send each annotator only their own folder, never `_coordinator`.** The command refuses an
+ASR source or an ASR column, and never overwrites an existing pack. The annotators need no tools: they
+fill `annotation.csv` (Excel is fine, save as CSV UTF-8) and send it back.
+
+### 7.4 Merge the two files and get the agreement report
+
+```bat
+uv run python -m research.stage_c.merge_annotations ann1.csv ann2.csv ^
+   --items research\data\stage_c\pilot\pilot_items.csv --out research\data\stage_c\pilot\merged --run-agreement
+```
+
+(`ann1.csv` and `ann2.csv` are the returned files, renamed.) What it does: checks every file and lists
+all problems at once without writing anything (unknown topic, `other` with another label, more than 2
+secondaries, unknown format / evidence / sentiment, missing or extra items, one annotator id per file);
+then writes `merged\merged_annotations.csv` (one row per item, an `annotator_ids` column such as
+`ann1;ann2`, each annotator's labels in columns ending `__ann1` / `__ann2`), `merged\adjudication_list.csv`
+(items where they differ, with the reasons, for the third person or the owner), and, with
+`--run-agreement`, runs the agreement report: per topic raw, positive and negative agreement and Cohen's
+kappa, primary-label agreement, format and sentiment agreement, saved as `merged\per_label_ann1_ann2.csv`.
+Expected first line: `50 items, annotators ['ann1', 'ann2']; N need adjudication (P%)`. Without
+`--run-agreement` it prints the exact `agreement` command instead. The pilot gate (PREREG D8): positive
 agreement at least 0.70 and kappa at least 0.60 per topic label; format and sentiment are reported, not gated.
+
+---
+
+## 7b. A5 recordings: WER and CER per clip type (research/m2 branch)
+
+A5 is the team's own Bangla recording set. Files are named `SPKnnn-READ`, `SPKnnn-SP` (spontaneous) and
+`SPKnnn-CM` (code-mixed), for example `SPK007-SP.m4a`; the hand transcript of each clip is a UTF-8 file with
+the same name and `.txt`, written from scratch (never corrected from ASR text). Markup in the transcript:
+`[[fil|উম]]` a filler (removed in the primary view if it is in the FIL list আ, আঁ, উম, উমম; kept in the
+strict view), `[[frag|x]]` a word fragment and `[[noise]]` (removed everywhere), `[[unc]]` or `[[unc|x]]`
+an uncertain span (the clip is left out of the main numbers and scored in a second table with the span
+removed). An unknown tag stops the command.
+
+```bat
+git switch research/m2
+uv run python -m research.m2.a5_score --recordings C:\path\to\recordings --transcripts C:\path\to\transcripts ^
+   --out research\data\a5_scores
+```
+
+What it does: runs XLS-R 300m Bengali (the app's pinned revision, cut at silences, greedy) and Whisper
+base (greedy, language Bangla) on every recording that has no hypothesis yet (saved in
+`hypotheses.jsonl`, so a second run only scores; model loading and decoding on this laptop's CPU take time, so start with a few clips),
+then scores both systems with the frozen v1.0.2 normaliser plus the markup rules. Output files in `--out`:
+`A5_SCORES.md` (the tables), `a5_scores.csv`, `a5_per_clip.csv`, `a5_meta.json`, `hypotheses.jsonl`.
+Expected end of the output: `wrote ...\a5_scores` and per system a table:
+
+```
+| Clip type | clips | speakers | ref words | WER primary | WER strict | CER primary | CER strict |
+| read | ... | spontaneous | ... | code-mixed | ... | all | ...
+```
+
+WER and CER are percent, pooled (total errors over total reference units); with 5 or more speakers the
+95% interval (resampling speakers) is shown in brackets. Primary = number words and digits unified
+(NUM) and fillers removed; strict = text exactly as written. Exit code 2 means some clip has no
+hypothesis (listed in `A5_SCORES.md`). Options: `--no-run` (never start a model),
+`--hypotheses file.jsonl` (score hypotheses made elsewhere, lines `{"clip_id":..,"system":..,"text":..}`),
+`--aliases file.tsv` (variant TAB canonical, primary view only). **The A5 normaliser v1.1.0 is specified but
+not frozen** (no alias table yet): the output says so; freeze it (`research\m2\PHASE_C_SPEC.md` section 3)
+before quoting numbers. Whisper base often answers Bangla speech in Latin letters: that is a real
+result, not a bug.
 
 ---
 
