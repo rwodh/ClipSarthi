@@ -92,6 +92,23 @@ def capped_selection(df: pd.DataFrame, cap: int | None, seed: int, tag: str) -> 
     return selected
 
 
+PILOT_ITEMS = c3lib.REPO / "research" / "data" / "stage_c" / "pilot" / "pilot_items.csv"
+
+
+def check_no_pilot_in_test(df: pd.DataFrame, pilot_ids) -> None:
+    """PREREG section 10: pilot videos never enter the test split. Raises ValueError listing the offenders."""
+    pilot = {str(i) for i in pilot_ids}
+    bad = sorted(set(df.loc[df["split"] == "test", "item_id"].astype(str)) & pilot)
+    if bad:
+        raise ValueError(f"{len(bad)} pilot item(s) in the test split (PREREG section 10): {bad[:10]}")
+
+
+def read_pilot_ids(path=PILOT_ITEMS) -> set[str]:
+    if not path.is_file():
+        return set()
+    return set(pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")["item_id"])
+
+
 def build(cfg: dict) -> tuple[pd.DataFrame, dict]:
     seed, ratios = cfg["seed"], cfg["splits"]["ratios"]
     pool = pq.read_table(c3lib.pool_path(cfg), columns=["item_id", "source", "lang", "group", "labels_1",
@@ -167,6 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     cfg = c3lib.load_config(args.config)
     df, verdicts = build(cfg)
+    check_no_pilot_in_test(df, read_pilot_ids())
     path = c3lib.splits_path(cfg)
     path.parent.mkdir(parents=True, exist_ok=True)
     df[c3lib.SPLIT_COLUMNS].to_csv(path, index=False, lineterminator="\n")

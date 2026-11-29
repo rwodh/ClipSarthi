@@ -156,6 +156,12 @@ on dev). Pairs that co-occur in pilot or dev labels above a pre-set rate (TBD, p
 - Splits grouped by channel (by speaker for A5); GroupKFold on channel where CV is used.
 - The test split is frozen and hashed before any model sees it.
 - Pilot items never enter test.
+- **Pilot videos are pilot/dev data only (amendment A1, 2026-11-30).** A video used in the pilot (any `item_id` in
+  `pilot_items.csv`, annotated or not) never enters the C2 test set, in any language, even if the pilot guide
+  later changes. The C2 test set is drawn only **after the annotation guide is frozen** (guide version and
+  commit hash recorded in FREEZE.md before the draw). `make_splits.check_no_pilot_in_test` enforces the first
+  part: it fails the run if any pilot `item_id` is in the test split, and `make_splits` calls it whenever
+  `research/data/stage_c/pilot/pilot_items.csv` exists.
 
 ## 11. Freeze list (FREEZE.md, with commit hash, before the test set opens)
 
@@ -173,4 +179,5 @@ on dev). Pairs that co-occur in pilot or dev labels above a pre-set rate (TBD, p
 
 | Date | Change | Reason | Seen any test result? |
 |---|---|---|---|
+| 2026-11-30 | Section 10: pilot videos are pilot/dev only and never enter the C2 test set; the test set is drawn only after the annotation guide is frozen; `make_splits.check_no_pilot_in_test` added | Owner request; closes the leakage path between guide tuning on the pilot and the test set | No (no C2 test set exists yet; no C2 test result seen) |
 | | | | |

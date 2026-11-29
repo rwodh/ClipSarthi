@@ -207,3 +207,23 @@ def test_merge_needs_distinct_annotators_and_full_coverage(pilot, tmp_path, caps
     pd.read_csv(a, dtype=str, keep_default_na=False).assign(annotator_id="ann9").to_csv(other, index=False)
     assert merge.main([str(short), str(other), "--out", str(tmp_path / "m"), "--items", str(pilot)]) == 1
     assert "not labelled" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- PREREG section 10: pilot never in test
+
+def test_pilot_item_in_test_split_fails_the_split_check():
+    from research.stage_c import make_splits as ms
+    df = pd.DataFrame({"item_id": ["a", "b", "c", "d"], "split": ["train", "val", "test", "test"]})
+    ms.check_no_pilot_in_test(df, {"a", "b", "zzz"})                  # pilot items only in train/val: fine
+    with pytest.raises(ValueError, match="pilot item"):
+        ms.check_no_pilot_in_test(df, {"c"})
+    with pytest.raises(ValueError):
+        ms.check_no_pilot_in_test(df, ["a", "d"])
+
+
+def test_read_pilot_ids_missing_file_is_empty(tmp_path):
+    from research.stage_c import make_splits as ms
+    assert ms.read_pilot_ids(tmp_path / "nope.csv") == set()
+    f = tmp_path / "p.csv"
+    f.write_text("item_id,title\nx1,t\nx2,u\n", encoding="utf-8")
+    assert ms.read_pilot_ids(f) == {"x1", "x2"}
