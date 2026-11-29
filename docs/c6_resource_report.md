@@ -47,7 +47,7 @@ How to read it:
 
 - **C1b: pass in every run** (4.3 to 4.6 GB committed). The flag adds about 400 MB (English) and 770 MB
   (Bangla) of committed memory over the legacy path.
-- **C2b: 3 of 4 runs pass; one English run failed at 12.2 s.** The other two English runs took 1.8 s and
+- **C2b: 3 of 4 runs pass; English run 1 = 12.2 s FAIL (probable paging, unproven).** The other two English runs took 1.8 s and
   1.4 s, the Bangla run 2.4 s. The 12.2 s run started its analysis with a smaller resident working set
   (345 MB against 566 to 602 MB), so the likely cause is Windows having paged out the idle encoder while Whisper
   ran and the PC being short of free RAM; I did not prove it. Treat C2b as "usually about 2 s, with
