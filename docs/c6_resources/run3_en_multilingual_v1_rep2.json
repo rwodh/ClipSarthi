@@ -1,0 +1,153 @@
+{
+ "mode": "real-video",
+ "run": "3 (controlled)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 0.11,
+  "encoding_s": 1.18,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Not sure",
+ "summary_domain_reason": "format unknown -> default",
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 1811.8,
+  "video_submitted_at": "04:12:04",
+  "free_ram_mb_at_video_submit": 1166.4,
+  "process_working_set_mb_at_analysis_start": 574.3,
+  "page_faults_during_analysis": 109517,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 162.3,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "04:11:43",
+  "warm_start_finished_at": "04:12:04",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 20.54,
+  "load_seconds": 20.54,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 862.4,
+  "after_working_set_mb": 862.4,
+  "after_peak_commit_mb": 2430.6,
+  "after_peak_ram_mb": 2430.6
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.5,
+  "working_set_mb": 300.5,
+  "peak_commit_mb": 637.6,
+  "peak_ram_mb": 637.6
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 862.5,
+   "peak_commit_mb_after": 2430.6,
+   "working_set_mb_at_start": 862.5,
+   "page_faults_during_step": 2,
+   "free_ram_mb_at_start": 1166.4
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.95,
+   "peak_working_set_mb_after": 862.5,
+   "peak_commit_mb_after": 2430.6,
+   "working_set_mb_at_start": 862.5,
+   "page_faults_during_step": 30,
+   "free_ram_mb_at_start": 1166.4
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 106.66,
+   "peak_working_set_mb_after": 862.5,
+   "peak_commit_mb_after": 2430.6,
+   "working_set_mb_at_start": 862.4,
+   "page_faults_during_step": 3164138,
+   "free_ram_mb_at_start": 1149.9
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 1.03,
+   "peak_working_set_mb_after": 1618.4,
+   "peak_commit_mb_after": 2907.3,
+   "working_set_mb_at_start": 574.3,
+   "page_faults_during_step": 109517,
+   "free_ram_mb_at_start": 667.6
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 2.72,
+   "peak_working_set_mb_after": 1618.4,
+   "peak_commit_mb_after": 2907.3,
+   "working_set_mb_at_start": 670.5,
+   "page_faults_during_step": 62956,
+   "free_ram_mb_at_start": 624.6
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 1.15,
+   "peak_working_set_mb_after": 1618.4,
+   "peak_commit_mb_after": 3074.9,
+   "working_set_mb_at_start": 718.5,
+   "page_faults_during_step": 30751,
+   "free_ram_mb_at_start": 813.4
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 1618.4,
+   "peak_commit_mb_after": 3074.9,
+   "working_set_mb_at_start": 764.0,
+   "page_faults_during_step": 3,
+   "free_ram_mb_at_start": 693.3
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 45.78,
+   "peak_working_set_mb_after": 1618.4,
+   "peak_commit_mb_after": 3074.9,
+   "working_set_mb_at_start": 764.0,
+   "page_faults_during_step": 3931609,
+   "free_ram_mb_at_start": 693.3
+  }
+ ],
+ "peak_working_set_mb": 1618.4,
+ "peak_commit_mb": 4532.2,
+ "C1b": {
+  "peak_ram_mb": 4532.2,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 1.03,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "driver": {
+  "free_ram_mb_before_process_start": 2047.7,
+  "wall_clock": "04:11:27",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    853
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 202.1,
+  "stderr_tail": ""
+ }
+}

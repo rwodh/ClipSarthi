@@ -94,8 +94,12 @@ def real_video(args) -> dict:
         pipeline.release_asr_models = lambda: []
     marks = []
 
+    import psutil
+    proc = psutil.Process()
+
     def mark(label):
-        marks.append({"label": label, "t": time.time(), **ram_mb()})
+        marks.append({"label": label, "t": time.time(), **ram_mb(), "page_faults": proc.memory_info().num_page_faults,
+                      "free_ram_mb": round(psutil.virtual_memory().available / 1e6, 1)})
 
     import ml.content_analyzer as ca
     breakdown = {"chunking_s": 0.0, "encoding_s": 0.0, "calls": 0}
@@ -117,13 +121,17 @@ def real_video(args) -> dict:
     real_set_step = pipeline._set_step
     pipeline._set_step = lambda label: (mark(label), real_set_step(label))[1]
     base = ram_mb()
+    free_at_start = round(psutil.virtual_memory().available / 1e6, 1)
     startup = {"flag": args.category_model}
     if args.category_model == "multilingual_v1":
         t0 = time.time()
         warm_start()
         wait_for_warm_start()
         info = warm_start_info()
-        startup.update(wall_seconds=round(time.time() - t0, 2), load_seconds=info["seconds"], ready=info["ready"],
+        startup.update(warm_start_submitted_at=time.strftime("%H:%M:%S", time.localtime(t0)),
+                       warm_start_finished_at=time.strftime("%H:%M:%S", time.localtime()),
+                       warm_start_finished_before_video=bool(info["ready"]),
+                       wall_seconds=round(time.time() - t0, 2), load_seconds=info["seconds"], ready=info["ready"],
                        error=info["error"], **{f"after_{k}": v for k, v in ram_mb().items()})
         print(f"warm start: {startup['wall_seconds']} s, committed peak {startup['after_peak_commit_mb']} MB", flush=True)
     t_run = time.time()
@@ -135,8 +143,18 @@ def real_video(args) -> dict:
     for a, b in zip(marks, marks[1:]):
         steps.append({"step": a["label"], "seconds": round(b["t"] - a["t"], 2), "peak_working_set_mb_after": a["peak_working_set_mb"],
                       "peak_commit_mb_after": a["peak_commit_mb"], "working_set_mb_at_start": a["working_set_mb"]})
+    for x, a, b in zip(steps, marks, marks[1:]):
+        x["page_faults_during_step"] = b["page_faults"] - a["page_faults"]
+        x["free_ram_mb_at_start"] = a["free_ram_mb"]
     topic_steps = [x for x in steps if x["step"].startswith(("Predicting content category", "Predicting content topics"))]
     analysis_s = round(sum(x["seconds"] for x in topic_steps), 2)
+    run3 = {"free_ram_mb_before_warm_start": free_at_start,
+            "video_submitted_at": time.strftime("%H:%M:%S", time.localtime(t_run)),
+            "free_ram_mb_at_video_submit": marks[0]["free_ram_mb"],
+            "process_working_set_mb_at_analysis_start": topic_steps[0]["working_set_mb_at_start"] if topic_steps else None,
+            "page_faults_during_analysis": sum(x["page_faults_during_step"] for x in topic_steps),
+            "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; "
+                    "working set is the whole process (the encoder cannot be separated from torch/transformers)."}
     final = ram_mb()
     peak = final["peak_ram_mb"]
     res = {"mode": "real-video", "run": "2 (C1b/C2b)", "criteria": {"C1b_peak_ram_mb_max": PEAK_RAM_LIMIT_MB,
@@ -145,7 +163,7 @@ def real_video(args) -> dict:
            "category_model": args.category_model, "speech_models_released": not args.no_release, "success": bool(result.get("success")),
            "detected_language": result.get("language"), "duration_s": result.get("duration"), "word_count": result.get("word_count"),
            "primary_topic_category": result.get("category"), "summary_domain_reason": result.get("summary_domain_reason"),
-           "total_pipeline_seconds": round(t_end - t_run, 1), "startup": startup, "baseline_before_run": base, "steps": steps,
+           "run3_controlled": run3, "total_pipeline_seconds": round(t_end - t_run, 1), "startup": startup, "baseline_before_run": base, "steps": steps,
            "peak_working_set_mb": final["peak_working_set_mb"], "peak_commit_mb": final["peak_commit_mb"],
            "C1b": {"peak_ram_mb": peak, "pass": peak <= PEAK_RAM_LIMIT_MB},
            "C2b": {"analysis_seconds_warm": analysis_s if args.category_model == "multilingual_v1" else None,

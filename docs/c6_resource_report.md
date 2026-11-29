@@ -58,6 +58,47 @@ How to read it:
 - Peak memory is reached during the English summary (DistilBART), after transcription, so the topic step
   does not set the peak.
 
+## Run 3 (controlled): 5 English + 3 Bangla, flag on, same 10-minute videos as run 2
+
+Limits unchanged (C2b <= 10 s, C1b <= 6,000 MB). Same two videos as run 2 (`c6_en_10min.mp4`, `c6_bn_10min.mp4`, looped real
+speech, see above), same `scripts/check_resources.py --mode real-video --category-model multilingual_v1`, one fresh process
+per run, driven by `scripts/run_c6_run3.py`. Raw numbers: `docs/c6_resources/run3_*.json` (include the largest other processes).
+The run-2 12.2 s line above is unchanged and not relabelled.
+
+**What was and was not controlled.** In every run the background warm start had finished before the video was submitted
+(the script waits for it; both timestamps are in the table and the json). Free RAM was logged before each run and at submit.
+**I did not close the browser or the editor:** the session runs inside VS Code, and I did not close your other programs. Free RAM
+at video submit was 477 to 1,242 MB, which is tighter than in run 2 (about 2 GB free before the run). Nothing else was started
+during the 8 runs.
+Two earlier launches are not in the table: (a) the driver was first started with the system Python (no streamlit): all 8
+launches crashed at import and measured nothing, files deleted; (b) a restart was stopped during its first run because I ran
+the test suite at the same time, so that run was not controlled; it was discarded and everything restarted.
+
+| Run | Free RAM at submit | Warm start (submitted - finished, s) | Process working set at analysis start | Page faults in analysis steps | Analysis, warm | C2b (<= 10 s) | Peak committed | Peak working set | Whole pipeline |
+|---|---:|---|---:|---:|---:|---|---:|---:|---:|
+| EN 1 | 782 MB | 04:07:20 - 04:07:40 (20.0) | 559 MB | 129,724 | 2.15 s | pass | 4,534 MB | 1,466 MB | 210 s |
+| EN 2 | 1,166 MB | 04:11:43 - 04:12:04 (20.5) | 574 MB | 109,517 | 1.03 s | pass | 4,532 MB | 1,618 MB | 162 s |
+| EN 3 | 1,224 MB | 04:15:00 - 04:15:13 (13.3) | 587 MB | 110,776 | 0.92 s | pass | 4,533 MB | 1,476 MB | 130 s |
+| EN 4 | 1,242 MB | 04:17:37 - 04:17:50 (13.6) | 859 MB | 93,687 | 0.71 s | pass | 4,545 MB | 1,758 MB | 141 s |
+| EN 5 | 1,105 MB | 04:20:25 - 04:20:40 (14.7) | 562 MB | 113,940 | 0.87 s | pass | 4,567 MB | 1,437 MB | 143 s |
+| BN 1 | 779 MB | 04:23:18 - 04:23:32 (14.2) | 585 MB | 57,491 | 1.37 s | pass | 4,305 MB | 1,809 MB | 209 s |
+| BN 2 | 810 MB | 04:27:14 - 04:27:27 (12.8) | 341 MB | 59,926 | 1.30 s | pass | 4,297 MB | 1,805 MB | 234 s |
+| BN 3 | 477 MB | 04:31:33 - 04:31:47 (13.8) | 469 MB | 54,636 | 2.11 s | pass | 4,301 MB | 2,008 MB | 216 s |
+
+All 8 runs succeeded; no failures. C2b: 8 of 8 pass, worst 2.15 s. C1b: 8 of 8 pass, worst 4,567 MB committed. "Working set" is the
+whole process (the encoder cannot be separated from torch/transformers). `psutil` page faults on Windows count soft and hard
+faults together, so they do not show disk reads by themselves.
+
+**Does run 3 support the paging explanation? No.** The 12.2 s outlier did not recur in 8 runs, even though free RAM at submit was
+lower than in run 2. The run-2 outlier started with a 345 MB working set; BN 2 started at 341 MB and its analysis took 1.30 s.
+Across the 8 runs a low starting working set did not predict a slow analysis: the two slowest (EN 1 2.15 s, BN 3 2.11 s) started at
+559 and 469 MB, and the highest-WS run (EN 4, 859 MB) was the fastest, but the spread is small (0.7 to 2.2 s) and eight points
+cannot show a relationship. The page-fault counts do not separate the slow runs from the fast ones either (EN 1 has the most faults and is the slowest English run;
+BN 3 is slow with the fewest). So a small resident encoder is not by itself enough to cause a multi-second delay, and the
+paging explanation stays unproven. It is not ruled out: the 12.2 s run may have had heavier memory contention from other programs
+than these runs, which I did not reproduce or measure. What run 3 does show is that with the warm start finished, the analysis
+normally takes 0.7 to 2.2 s here; one 12.2 s outlier in 12 English/Bangla runs in total (run 2 + run 3) remains unexplained.
+
 ## Start-up (reported separately, not judged)
 
 Warm start of the topic encoder in the background, from a fresh process (includes importing torch and

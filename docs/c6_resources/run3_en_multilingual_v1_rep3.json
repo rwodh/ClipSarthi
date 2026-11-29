@@ -1,0 +1,153 @@
+{
+ "mode": "real-video",
+ "run": "3 (controlled)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 0.09,
+  "encoding_s": 1.04,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Not sure",
+ "summary_domain_reason": "format unknown -> default",
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 1848.1,
+  "video_submitted_at": "04:15:13",
+  "free_ram_mb_at_video_submit": 1223.8,
+  "process_working_set_mb_at_analysis_start": 586.6,
+  "page_faults_during_analysis": 110776,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 129.8,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "04:15:00",
+  "warm_start_finished_at": "04:15:13",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 13.28,
+  "load_seconds": 13.28,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 861.6,
+  "after_working_set_mb": 861.6,
+  "after_peak_commit_mb": 2431.1,
+  "after_peak_ram_mb": 2431.1
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.6,
+  "working_set_mb": 300.6,
+  "peak_commit_mb": 637.5,
+  "peak_ram_mb": 637.5
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 861.7,
+   "peak_commit_mb_after": 2431.1,
+   "working_set_mb_at_start": 861.7,
+   "page_faults_during_step": 2,
+   "free_ram_mb_at_start": 1223.8
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 3.36,
+   "peak_working_set_mb_after": 861.7,
+   "peak_commit_mb_after": 2431.1,
+   "working_set_mb_at_start": 861.5,
+   "page_faults_during_step": 30,
+   "free_ram_mb_at_start": 1223.8
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 79.8,
+   "peak_working_set_mb_after": 861.7,
+   "peak_commit_mb_after": 2431.1,
+   "working_set_mb_at_start": 861.6,
+   "page_faults_during_step": 3011281,
+   "free_ram_mb_at_start": 1146.0
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 0.92,
+   "peak_working_set_mb_after": 1313.7,
+   "peak_commit_mb_after": 2908.9,
+   "working_set_mb_at_start": 586.6,
+   "page_faults_during_step": 110776,
+   "free_ram_mb_at_start": 829.4
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 2.97,
+   "peak_working_set_mb_after": 1313.7,
+   "peak_commit_mb_after": 2908.9,
+   "working_set_mb_at_start": 713.6,
+   "page_faults_during_step": 64746,
+   "free_ram_mb_at_start": 752.1
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 1.05,
+   "peak_working_set_mb_after": 1313.7,
+   "peak_commit_mb_after": 3113.0,
+   "working_set_mb_at_start": 745.9,
+   "page_faults_during_step": 31114,
+   "free_ram_mb_at_start": 978.0
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 1313.7,
+   "peak_commit_mb_after": 3113.0,
+   "working_set_mb_at_start": 802.9,
+   "page_faults_during_step": 3,
+   "free_ram_mb_at_start": 905.5
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 41.66,
+   "peak_working_set_mb_after": 1313.7,
+   "peak_commit_mb_after": 3113.0,
+   "working_set_mb_at_start": 803.0,
+   "page_faults_during_step": 3375839,
+   "free_ram_mb_at_start": 905.4
+  }
+ ],
+ "peak_working_set_mb": 1476.0,
+ "peak_commit_mb": 4532.6,
+ "C1b": {
+  "peak_ram_mb": 4532.6,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 0.92,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "driver": {
+  "free_ram_mb_before_process_start": 2536.0,
+  "wall_clock": "04:14:50",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    896
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 155.6,
+  "stderr_tail": ""
+ }
+}

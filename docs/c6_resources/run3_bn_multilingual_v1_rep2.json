@@ -1,0 +1,139 @@
+{
+ "mode": "real-video",
+ "run": "3 (controlled)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_bn_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 0.08,
+  "encoding_s": 1.26,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "bn",
+ "duration_s": 600.0,
+ "word_count": 962,
+ "primary_topic_category": "Arts, Entertainment and Media",
+ "summary_domain_reason": null,
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 1218.7,
+  "video_submitted_at": "04:27:27",
+  "free_ram_mb_at_video_submit": 810.0,
+  "process_working_set_mb_at_analysis_start": 340.9,
+  "page_faults_during_analysis": 59926,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 234.1,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "04:27:14",
+  "warm_start_finished_at": "04:27:27",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 12.8,
+  "load_seconds": 12.8,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 862.2,
+  "after_working_set_mb": 862.2,
+  "after_peak_commit_mb": 2432.5,
+  "after_peak_ram_mb": 2432.5
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.8,
+  "working_set_mb": 300.8,
+  "peak_commit_mb": 638.0,
+  "peak_ram_mb": 638.0
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 862.2,
+   "peak_commit_mb_after": 2432.5,
+   "working_set_mb_at_start": 862.2,
+   "page_faults_during_step": 11,
+   "free_ram_mb_at_start": 810.0
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 3.27,
+   "peak_working_set_mb_after": 862.3,
+   "peak_commit_mb_after": 2432.5,
+   "working_set_mb_at_start": 862.3,
+   "page_faults_during_step": 37,
+   "free_ram_mb_at_start": 807.2
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 229.33,
+   "peak_working_set_mb_after": 862.3,
+   "peak_commit_mb_after": 2432.5,
+   "working_set_mb_at_start": 862.2,
+   "page_faults_during_step": 25503946,
+   "free_ram_mb_at_start": 692.3
+  },
+  {
+   "step": "Predicting content topics (experimental)...",
+   "seconds": 1.3,
+   "peak_working_set_mb_after": 1805.2,
+   "peak_commit_mb_after": 4296.7,
+   "working_set_mb_at_start": 340.9,
+   "page_faults_during_step": 59926,
+   "free_ram_mb_at_start": 716.2
+  },
+  {
+   "step": "Analysing Bangla sentiment and topic (experimental)...",
+   "seconds": 0.24,
+   "peak_working_set_mb_after": 1805.2,
+   "peak_commit_mb_after": 4296.7,
+   "working_set_mb_at_start": 523.7,
+   "page_faults_during_step": 4852,
+   "free_ram_mb_at_start": 544.0
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 1805.2,
+   "peak_commit_mb_after": 4296.7,
+   "working_set_mb_at_start": 519.1,
+   "page_faults_during_step": 17,
+   "free_ram_mb_at_start": 569.6
+  }
+ ],
+ "peak_working_set_mb": 1805.2,
+ "peak_commit_mb": 4296.7,
+ "C1b": {
+  "peak_ram_mb": 4296.7,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 1.3,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "driver": {
+  "free_ram_mb_before_process_start": 1748.2,
+  "wall_clock": "04:27:04",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    1929
+   ],
+   [
+    "Code.exe",
+    151
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 258.6,
+  "stderr_tail": ""
+ }
+}

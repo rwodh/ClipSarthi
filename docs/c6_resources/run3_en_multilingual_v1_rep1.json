@@ -1,0 +1,165 @@
+{
+ "mode": "real-video",
+ "run": "3 (controlled)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 0.28,
+  "encoding_s": 2.16,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Not sure",
+ "summary_domain_reason": "format unknown -> default",
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 895.5,
+  "video_submitted_at": "04:07:40",
+  "free_ram_mb_at_video_submit": 781.9,
+  "process_working_set_mb_at_analysis_start": 559.0,
+  "page_faults_during_analysis": 129724,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 210.2,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "04:07:20",
+  "warm_start_finished_at": "04:07:40",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 20.03,
+  "load_seconds": 20.03,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 829.2,
+  "after_working_set_mb": 825.2,
+  "after_peak_commit_mb": 2434.3,
+  "after_peak_ram_mb": 2434.3
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 301.0,
+  "working_set_mb": 301.0,
+  "peak_commit_mb": 637.8,
+  "peak_ram_mb": 637.8
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 829.2,
+   "peak_commit_mb_after": 2434.3,
+   "working_set_mb_at_start": 825.2,
+   "page_faults_during_step": 5,
+   "free_ram_mb_at_start": 781.9
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.75,
+   "peak_working_set_mb_after": 829.2,
+   "peak_commit_mb_after": 2434.3,
+   "working_set_mb_at_start": 825.3,
+   "page_faults_during_step": 49,
+   "free_ram_mb_at_start": 782.0
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 125.31,
+   "peak_working_set_mb_after": 829.2,
+   "peak_commit_mb_after": 2434.3,
+   "working_set_mb_at_start": 800.4,
+   "page_faults_during_step": 3445540,
+   "free_ram_mb_at_start": 841.9
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 2.15,
+   "peak_working_set_mb_after": 1265.9,
+   "peak_commit_mb_after": 2909.3,
+   "working_set_mb_at_start": 559.0,
+   "page_faults_during_step": 129724,
+   "free_ram_mb_at_start": 693.3
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 19.79,
+   "peak_working_set_mb_after": 1265.9,
+   "peak_commit_mb_after": 2909.3,
+   "working_set_mb_at_start": 640.4,
+   "page_faults_during_step": 66192,
+   "free_ram_mb_at_start": 681.9
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 2.65,
+   "peak_working_set_mb_after": 1265.9,
+   "peak_commit_mb_after": 3070.0,
+   "working_set_mb_at_start": 571.5,
+   "page_faults_during_step": 32871,
+   "free_ram_mb_at_start": 807.0
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 1265.9,
+   "peak_commit_mb_after": 3070.0,
+   "working_set_mb_at_start": 476.7,
+   "page_faults_during_step": 28,
+   "free_ram_mb_at_start": 808.1
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 55.53,
+   "peak_working_set_mb_after": 1265.9,
+   "peak_commit_mb_after": 3070.0,
+   "working_set_mb_at_start": 476.8,
+   "page_faults_during_step": 3904829,
+   "free_ram_mb_at_start": 809.4
+  }
+ ],
+ "peak_working_set_mb": 1465.7,
+ "peak_commit_mb": 4534.2,
+ "C1b": {
+  "peak_ram_mb": 4534.2,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 2.15,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "driver": {
+  "free_ram_mb_before_process_start": 1505.3,
+  "wall_clock": "04:07:04",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    959
+   ],
+   [
+    "Code.exe",
+    185
+   ],
+   [
+    "claude.exe",
+    175
+   ],
+   [
+    "MsMpEng.exe",
+    169
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 261.5,
+  "stderr_tail": ""
+ }
+}
