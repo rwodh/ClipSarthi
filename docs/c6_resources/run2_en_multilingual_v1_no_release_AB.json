@@ -1,0 +1,113 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 1.0,
+  "encoding_s": 2.57,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": false,
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Not sure",
+ "summary_domain_reason": "format unknown -> default",
+ "total_pipeline_seconds": 232.5,
+ "startup": {
+  "flag": "multilingual_v1",
+  "wall_seconds": 39.24,
+  "load_seconds": 39.24,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 544.8,
+  "after_working_set_mb": 504.2,
+  "after_peak_commit_mb": 2431.5,
+  "after_peak_ram_mb": 2431.5
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.6,
+  "working_set_mb": 300.6,
+  "peak_commit_mb": 637.5,
+  "peak_ram_mb": 637.5
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 544.8,
+   "peak_commit_mb_after": 2431.5,
+   "working_set_mb_at_start": 504.2
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.57,
+   "peak_working_set_mb_after": 544.8,
+   "peak_commit_mb_after": 2431.5,
+   "working_set_mb_at_start": 504.3
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 155.37,
+   "peak_working_set_mb_after": 544.8,
+   "peak_commit_mb_after": 2431.5,
+   "working_set_mb_at_start": 466.5
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 3.3,
+   "peak_working_set_mb_after": 815.4,
+   "peak_commit_mb_after": 2907.4,
+   "working_set_mb_at_start": 460.7
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 5.91,
+   "peak_working_set_mb_after": 815.4,
+   "peak_commit_mb_after": 2907.4,
+   "working_set_mb_at_start": 525.5
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 2.38,
+   "peak_working_set_mb_after": 815.4,
+   "peak_commit_mb_after": 3227.1,
+   "working_set_mb_at_start": 489.1
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 815.4,
+   "peak_commit_mb_after": 3227.1,
+   "working_set_mb_at_start": 460.1
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 60.94,
+   "peak_working_set_mb_after": 815.4,
+   "peak_commit_mb_after": 3227.1,
+   "working_set_mb_at_start": 460.2
+  }
+ ],
+ "peak_working_set_mb": 1425.8,
+ "peak_commit_mb": 4887.1,
+ "C1b": {
+  "peak_ram_mb": 4887.1,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 3.3,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ }
+}

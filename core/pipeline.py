@@ -15,6 +15,7 @@ from summarization.summarizer import generate_summary, resolve_summary_domain
 from subtitle.subtitle_generator import generate_srt
 from ml.predictor import predict_category
 from ml.content_analyzer import analyze_content, legacy_view, topics_payload
+from ml.model_memory import release_asr_models
 from nlp.sentiment_analyzer import analyze_sentiment
 from nlp.keyword_extractor import extract_keywords
 from nlp.bangla_classifier import analyze_bangla
@@ -130,6 +131,11 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
     duration         = transcription_result.get("duration", 0.0)
     word_count       = transcription_result.get("word_count", 0)
     processing_time  = transcription_result.get("processing_time", 0.0)
+
+    # Memory (multilingual_v1 only): the speech models are not needed after transcription, so free them
+    # before the topic encoder, sentiment and summary models run. The legacy path is untouched.
+    if config.CATEGORY_MODEL == "multilingual_v1":
+        release_asr_models()
 
     # LANGUAGE GATE — the category, sentiment, keyword and summary steps are
     # English-only; any other language still gets transcript and subtitles.

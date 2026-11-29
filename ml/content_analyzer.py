@@ -22,14 +22,17 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import streamlit as st
 import yaml
 
+import config
 from config import CONTENT_V1_DIR
 from utils.logger import get_logger
 
@@ -125,14 +128,68 @@ def load_bundle(path: str | None = None) -> dict:
     return {"meta": meta, "heads": heads, "posts": posts, "names": names, "dir": str(d)}
 
 
-@lru_cache(maxsize=1)
+_LOAD_LOCK = threading.Lock()
+
+
+@st.cache_resource
 def _load_encoder(model_id: str, revision: str):
+    """The frozen encoder, loaded once per process (Streamlit cache_resource). The lock makes a
+    warm-start thread and a first analysis share one load instead of loading twice."""
     from transformers import AutoModel, AutoTokenizer
-    logger.info("Loading topic encoder %s @ %s", model_id, revision[:8])
-    tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
-    model = AutoModel.from_pretrained(model_id, revision=revision)
-    model.eval()
-    return tok, model
+    with _LOAD_LOCK:
+        logger.info("Loading topic encoder %s @ %s", model_id, revision[:8])
+        tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
+        model = AutoModel.from_pretrained(model_id, revision=revision)
+        model.eval()
+        return tok, model
+
+
+# ── warm start (config.CATEGORY_MODEL == "multilingual_v1" only) ──────────────
+
+_WARM: dict = {"thread": None, "started": None, "seconds": None, "error": None}
+_WARM_GUARD = threading.Lock()
+
+
+def _warm_worker(bundle_path: str | None) -> None:
+    t0 = time.time()
+    try:
+        b = load_bundle(bundle_path)
+        raw_scores("warm up", b)                       # loads the encoder and runs one forward pass
+    except Exception as e:                             # the first real analysis reports the failure
+        logger.exception("Topic encoder warm start failed")
+        _WARM["error"] = str(e)
+    _WARM["seconds"] = round(time.time() - t0, 2)
+    logger.info("Topic encoder warm start finished in %.1f s", _WARM["seconds"])
+
+
+def warm_start(bundle_path: str | None = None) -> bool:
+    """Load the bundle and encoder once in a background thread. Does nothing (False) unless
+    config.CATEGORY_MODEL is "multilingual_v1", so the legacy path loads nothing extra. Safe to
+    call on every Streamlit rerun: only the first call starts a thread."""
+    if config.CATEGORY_MODEL != "multilingual_v1":
+        return False
+    with _WARM_GUARD:
+        if _WARM["thread"] is not None:
+            return False
+        _WARM.update(started=time.time(), seconds=None, error=None)
+        t = threading.Thread(target=_warm_worker, args=(bundle_path,), daemon=True, name="topic-encoder-warm-start")
+        _WARM["thread"] = t
+        t.start()
+    return True
+
+
+def wait_for_warm_start(timeout: float | None = None) -> None:
+    """Block until a running warm start has finished (analysis calls this, so it never loads twice)."""
+    t = _WARM["thread"]
+    if t is not None and t.is_alive() and t is not threading.current_thread():
+        t.join(timeout)
+
+
+def warm_start_info() -> dict:
+    """{"started": bool, "ready": bool, "seconds": load time or None, "error": str or None}."""
+    t = _WARM["thread"]
+    return {"started": t is not None, "ready": t is not None and not t.is_alive() and _WARM["error"] is None,
+            "seconds": _WARM["seconds"], "error": _WARM["error"]}
 
 
 def _chunks(tok, text: str, meta: dict) -> list[list[int]]:
@@ -237,6 +294,7 @@ def _decide(raw: dict, post: dict) -> tuple[np.ndarray, np.ndarray, int]:
 def raw_scores(text: str, bundle: dict) -> tuple[dict, int]:
     """Uncalibrated head probabilities (each (1, 16)) and the number of chunks."""
     meta = bundle["meta"]
+    wait_for_warm_start()
     tok, model = _load_encoder(meta["encoder"]["model_id"], meta["encoder"]["revision"])
     with _LOCK:
         windows, prefix_ids = _chunks(tok, text, meta)

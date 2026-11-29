@@ -1,0 +1,78 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_bn_10min.mp4",
+ "language_arg": "auto",
+ "category_model": "legacy_nb",
+ "success": true,
+ "detected_language": "bn",
+ "duration_s": 600.0,
+ "word_count": 962,
+ "primary_topic_category": "Unknown",
+ "summary_domain_reason": null,
+ "total_pipeline_seconds": 246.2,
+ "startup": {
+  "flag": "legacy_nb"
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.8,
+  "working_set_mb": 300.8,
+  "peak_commit_mb": 637.3,
+  "peak_ram_mb": 637.3
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 300.8,
+   "peak_commit_mb_after": 637.3,
+   "working_set_mb_at_start": 300.8
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.06,
+   "peak_working_set_mb_after": 300.8,
+   "peak_commit_mb_after": 637.3,
+   "working_set_mb_at_start": 300.8
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 241.17,
+   "peak_working_set_mb_after": 300.9,
+   "peak_commit_mb_after": 637.3,
+   "working_set_mb_at_start": 300.9
+  },
+  {
+   "step": "Analysing Bangla sentiment and topic (experimental)...",
+   "seconds": 0.99,
+   "peak_working_set_mb_after": 1818.2,
+   "peak_commit_mb_after": 3529.9,
+   "working_set_mb_at_start": 1655.9
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 1818.2,
+   "peak_commit_mb_after": 3529.9,
+   "working_set_mb_at_start": 1668.6
+  }
+ ],
+ "peak_working_set_mb": 1818.2,
+ "peak_commit_mb": 3529.9,
+ "C1b": {
+  "peak_ram_mb": 3529.9,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": null,
+  "pass": null
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ }
+}

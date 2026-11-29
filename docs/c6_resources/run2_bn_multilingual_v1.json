@@ -1,0 +1,93 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_bn_10min.mp4",
+ "language_arg": "auto",
+ "category_model": "multilingual_v1",
+ "success": true,
+ "detected_language": "bn",
+ "duration_s": 600.0,
+ "word_count": 962,
+ "primary_topic_category": "Arts, Entertainment and Media",
+ "summary_domain_reason": null,
+ "total_pipeline_seconds": 218.1,
+ "startup": {
+  "flag": "multilingual_v1",
+  "wall_seconds": 63.94,
+  "load_seconds": 63.92,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 474.7,
+  "after_working_set_mb": 208.3,
+  "after_peak_commit_mb": 2429.4,
+  "after_peak_ram_mb": 2429.4
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.3,
+  "working_set_mb": 300.3,
+  "peak_commit_mb": 637.2,
+  "peak_ram_mb": 637.2
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 474.7,
+   "peak_commit_mb_after": 2429.4,
+   "working_set_mb_at_start": 208.4
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.44,
+   "peak_working_set_mb_after": 474.7,
+   "peak_commit_mb_after": 2429.4,
+   "working_set_mb_at_start": 208.5
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 210.92,
+   "peak_working_set_mb_after": 474.7,
+   "peak_commit_mb_after": 2429.4,
+   "working_set_mb_at_start": 184.7
+  },
+  {
+   "step": "Predicting content topics (experimental)...",
+   "seconds": 2.42,
+   "peak_working_set_mb_after": 2328.6,
+   "peak_commit_mb_after": 4302.1,
+   "working_set_mb_at_start": 351.0
+  },
+  {
+   "step": "Analysing Bangla sentiment and topic (experimental)...",
+   "seconds": 0.32,
+   "peak_working_set_mb_after": 2328.6,
+   "peak_commit_mb_after": 4302.1,
+   "working_set_mb_at_start": 509.1
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 2328.6,
+   "peak_commit_mb_after": 4302.1,
+   "working_set_mb_at_start": 515.1
+  }
+ ],
+ "peak_working_set_mb": 2328.6,
+ "peak_commit_mb": 4302.1,
+ "C1b": {
+  "peak_ram_mb": 4302.1,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 2.42,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ }
+}

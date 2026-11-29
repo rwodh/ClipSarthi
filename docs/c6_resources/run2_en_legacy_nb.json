@@ -1,0 +1,99 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "category_model": "legacy_nb",
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Education",
+ "summary_domain_reason": null,
+ "total_pipeline_seconds": 282.9,
+ "startup": {
+  "flag": "legacy_nb"
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.1,
+  "working_set_mb": 300.1,
+  "peak_commit_mb": 637.0,
+  "peak_ram_mb": 637.0
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 300.1,
+   "peak_commit_mb_after": 637.0,
+   "working_set_mb_at_start": 300.1
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.59,
+   "peak_working_set_mb_after": 300.1,
+   "peak_commit_mb_after": 637.0,
+   "working_set_mb_at_start": 300.1
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 125.05,
+   "peak_working_set_mb_after": 300.3,
+   "peak_commit_mb_after": 637.0,
+   "working_set_mb_at_start": 300.3
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 51.13,
+   "peak_working_set_mb_after": 1007.0,
+   "peak_commit_mb_after": 1603.3,
+   "working_set_mb_at_start": 469.5
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 31.17,
+   "peak_working_set_mb_after": 1007.0,
+   "peak_commit_mb_after": 1875.0,
+   "working_set_mb_at_start": 249.9
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 2.62,
+   "peak_working_set_mb_after": 1007.0,
+   "peak_commit_mb_after": 2521.5,
+   "working_set_mb_at_start": 349.2
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 1007.0,
+   "peak_commit_mb_after": 2521.5,
+   "working_set_mb_at_start": 589.5
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 68.34,
+   "peak_working_set_mb_after": 1007.0,
+   "peak_commit_mb_after": 2521.5,
+   "working_set_mb_at_start": 589.5
+  }
+ ],
+ "peak_working_set_mb": 1443.8,
+ "peak_commit_mb": 4160.7,
+ "C1b": {
+  "peak_ram_mb": 4160.7,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": null,
+  "pass": null
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ }
+}

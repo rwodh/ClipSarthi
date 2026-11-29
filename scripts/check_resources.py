@@ -11,7 +11,17 @@ Criteria, fixed BEFORE measuring (owner proposal, 2026-11-28); the run reports p
       each <= 10 s. The English call is the first in the process, so it includes loading the encoder
       (from the local cache) and the bundle; the Bangla call follows it.
 
-    uv run python -m ml.check_resources [--json out.json]
+    uv run python scripts/check_resources.py [--json out.json]          # run 1 (all models loaded at once)
+
+Run 2 (2026-11-29, labelled C1b / C2b, SAME limits, run 1 is kept and stays FAIL; criteria above unchanged):
+  C1b peak RAM <= 6,000 MB during a real 10-minute video through the whole pipeline with the flag on,
+      one English and one Bangla; working set AND committed memory reported, the larger one is judged
+      (same definition as C1).
+  C2b time added by content analysis per video <= 10 s, with the encoder warm (loaded in the background at
+      app start); the cold start-up time of that warm start is reported separately and is not judged.
+    uv run python scripts/check_resources.py --mode real-video --video clip.mp4 --language en         --category-model multilingual_v1 --json out.json
+  The video is run through core.pipeline.run_pipeline with its file cleanup switched off (so nothing
+  in outputs/ is deleted); legacy_nb runs give the baseline the flag is compared with.
 
 Transcripts: built by repeating varied sentences up to 1,500 words (no real 10-minute transcript is
 stored in the repo). Content above max_doc_tokens (2,048) is not read by the model, so a longer
@@ -72,10 +82,97 @@ def ram_mb() -> dict:
             "peak_ram_mb": max(peak_ws, commit or 0.0)}
 
 
+def real_video(args) -> dict:
+    """Run 2: one real video through the real pipeline in this (fresh) process; see the module docstring."""
+    import config
+    config.CATEGORY_MODEL = args.category_model
+    import core.pipeline as pipeline
+    from ml.content_analyzer import warm_start, wait_for_warm_start, warm_start_info
+
+    pipeline.cleanup_old_files = lambda *a, **k: None          # never delete anything in outputs/
+    if args.no_release:
+        pipeline.release_asr_models = lambda: []
+    marks = []
+
+    def mark(label):
+        marks.append({"label": label, "t": time.time(), **ram_mb()})
+
+    import ml.content_analyzer as ca
+    breakdown = {"chunking_s": 0.0, "encoding_s": 0.0, "calls": 0}
+
+    def timed(name, fn):
+        def wrapper(*a, **k):
+            t = time.time()
+            try:
+                return fn(*a, **k)
+            finally:
+                breakdown[name] += time.time() - t
+        return wrapper
+
+    if args.category_model == "multilingual_v1":
+        ca._chunks = timed("chunking_s", ca._chunks)
+        ca._embed = timed("encoding_s", ca._embed)
+        real_analyze = pipeline.analyze_content
+        pipeline.analyze_content = lambda *a, **k: (breakdown.__setitem__("calls", breakdown["calls"] + 1), real_analyze(*a, **k))[1]
+    real_set_step = pipeline._set_step
+    pipeline._set_step = lambda label: (mark(label), real_set_step(label))[1]
+    base = ram_mb()
+    startup = {"flag": args.category_model}
+    if args.category_model == "multilingual_v1":
+        t0 = time.time()
+        warm_start()
+        wait_for_warm_start()
+        info = warm_start_info()
+        startup.update(wall_seconds=round(time.time() - t0, 2), load_seconds=info["seconds"], ready=info["ready"],
+                       error=info["error"], **{f"after_{k}": v for k, v in ram_mb().items()})
+        print(f"warm start: {startup['wall_seconds']} s, committed peak {startup['after_peak_commit_mb']} MB", flush=True)
+    t_run = time.time()
+    mark("run start")
+    result = pipeline.run_pipeline(args.video, args.language)
+    mark("run end")
+    t_end = time.time()
+    steps = []
+    for a, b in zip(marks, marks[1:]):
+        steps.append({"step": a["label"], "seconds": round(b["t"] - a["t"], 2), "peak_working_set_mb_after": a["peak_working_set_mb"],
+                      "peak_commit_mb_after": a["peak_commit_mb"], "working_set_mb_at_start": a["working_set_mb"]})
+    topic_steps = [x for x in steps if x["step"].startswith(("Predicting content category", "Predicting content topics"))]
+    analysis_s = round(sum(x["seconds"] for x in topic_steps), 2)
+    final = ram_mb()
+    peak = final["peak_ram_mb"]
+    res = {"mode": "real-video", "run": "2 (C1b/C2b)", "criteria": {"C1b_peak_ram_mb_max": PEAK_RAM_LIMIT_MB,
+           "C2b_analysis_seconds_max": ANALYSIS_LIMIT_S}, "video": Path(args.video).name, "language_arg": args.language,
+           "analysis_breakdown": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in breakdown.items()},
+           "category_model": args.category_model, "speech_models_released": not args.no_release, "success": bool(result.get("success")),
+           "detected_language": result.get("language"), "duration_s": result.get("duration"), "word_count": result.get("word_count"),
+           "primary_topic_category": result.get("category"), "summary_domain_reason": result.get("summary_domain_reason"),
+           "total_pipeline_seconds": round(t_end - t_run, 1), "startup": startup, "baseline_before_run": base, "steps": steps,
+           "peak_working_set_mb": final["peak_working_set_mb"], "peak_commit_mb": final["peak_commit_mb"],
+           "C1b": {"peak_ram_mb": peak, "pass": peak <= PEAK_RAM_LIMIT_MB},
+           "C2b": {"analysis_seconds_warm": analysis_s if args.category_model == "multilingual_v1" else None,
+                   "pass": (analysis_s <= ANALYSIS_LIMIT_S) if args.category_model == "multilingual_v1" else None},
+           "machine": {"platform": platform.platform(), "python": platform.python_version()}}
+    print(json.dumps({k: res[k] for k in ("category_model", "video", "success", "detected_language", "duration_s",
+                                           "total_pipeline_seconds", "peak_working_set_mb", "peak_commit_mb", "C1b", "C2b")}, indent=1), flush=True)
+    for x in steps:
+        print(f"  {x['step'][:48]:<50}{x['seconds']:>8.1f}s  commit peak {x['peak_commit_mb_after']:>8.1f}", flush=True)
+    if args.json:
+        Path(args.json).write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return res
+
+
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", default=None)
+    ap.add_argument("--mode", choices=["loaded", "real-video"], default="loaded")
+    ap.add_argument("--video", default=None, help="real-video mode: a video or audio file")
+    ap.add_argument("--language", default="auto", choices=["auto", "en", "bn"])
+    ap.add_argument("--no-release", action="store_true", help="real-video: keep the speech models loaded (A/B for the release step)")
+    ap.add_argument("--category-model", default="multilingual_v1", choices=["legacy_nb", "multilingual_v1"])
     args = ap.parse_args(argv)
+    if args.mode == "real-video":
+        if not args.video:
+            ap.error("--mode real-video needs --video")
+        return real_video(args)
     stages = []
 
     def mark(name, t0):

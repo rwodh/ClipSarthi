@@ -38,6 +38,12 @@ st.set_page_config(
     layout="wide"
 )
 
+# ── TOPIC ENCODER WARM START ───────────────────────────────────────────────────
+# Only when CATEGORY_MODEL == "multilingual_v1": load the topic encoder in a background thread so the
+# first video does not wait for it. With the default "legacy_nb" this does nothing.
+from ml.content_analyzer import warm_start
+warm_start()
+
 # ── SESSION STATE INIT ─────────────────────────────────────────────────────────
 
 for key, default in [
