@@ -83,15 +83,10 @@ def decode_segment(processor, model, audio) -> tuple[str, list[dict]]:
     return decoded.text[0].strip(), words
 
 
-def transcribe_bangla(audio, audio_path, output_folder=str(OUTPUTS_TRANS)) -> dict:
-    """Transcript, subtitle cues and the per-segment texts of a 16 kHz mono float32 array.
-
-    The result has the shape of transcribe_audio()'s, plus "asr_segments" (one entry per
-    non-empty speech segment, used for sentiment and topic) and "asr_model"."""
-    t_start = time.time()
-    processor, model = _load_bangla_asr()
-
-    segments, n_silences = segment_audio(audio)
+def decode_segments(processor, model, audio, segments) -> tuple[list[dict], list[dict]]:
+    """Decode each (start, end) segment of a 16 kHz mono float32 array, skipping empty decodings.
+    Returns (asr_segments, with_words): [{"start", "end", "text"}] and [{"start", "end", "words": [{"text", "start", "end"}]}],
+    all times in seconds from the start of the audio. Shared by transcribe_bangla() and the routed (Mixed) path."""
     asr_segments, with_words = [], []
     for start, end in segments:
         chunk = np.asarray(audio[int(round(start * SAMPLE_RATE)):int(round(end * SAMPLE_RATE))], dtype="float32")
@@ -104,6 +99,19 @@ def transcribe_bangla(audio, audio_path, output_folder=str(OUTPUTS_TRANS)) -> di
             "end": end,
             "words": [{"text": w["text"], "start": start + w["start"], "end": start + w["end"]} for w in words],
         })
+    return asr_segments, with_words
+
+
+def transcribe_bangla(audio, audio_path, output_folder=str(OUTPUTS_TRANS)) -> dict:
+    """Transcript, subtitle cues and the per-segment texts of a 16 kHz mono float32 array.
+
+    The result has the shape of transcribe_audio()'s, plus "asr_segments" (one entry per
+    non-empty speech segment, used for sentiment and topic) and "asr_model"."""
+    t_start = time.time()
+    processor, model = _load_bangla_asr()
+
+    segments, n_silences = segment_audio(audio)
+    asr_segments, with_words = decode_segments(processor, model, audio, segments)
 
     cues = cues_from_word_offsets(with_words, SUBTITLE_MAX_WORDS)
     transcript_text = " ".join(s["text"] for s in asr_segments)

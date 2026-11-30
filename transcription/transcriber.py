@@ -3,7 +3,8 @@ import time
 import streamlit as st
 import whisper
 
-from config import LANGUAGE_AUTO, LANGUAGE_CHOICES, OUTPUTS_TRANS, WHISPER_MODEL
+import config
+from config import LANGUAGE_AUTO, LANGUAGE_CHOICES, LANGUAGE_MIXED, OUTPUTS_TRANS, WHISPER_MODEL
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -36,14 +37,21 @@ def transcribe_audio(audio_path, model_name=WHISPER_MODEL, output_folder=str(OUT
     """
     ``language`` is the user's choice: "auto" (default, Whisper detects the language), "bn" or "en".
     A manual choice skips detection: "bn" goes straight to the Bangla pathway (Whisper is not even
-    loaded), "en" makes Whisper transcribe as English.
+    loaded), "en" makes Whisper transcribe as English. "mixed" (only when config.ASR_ROUTING is "segment")
+    routes each stretch of the audio to the Bangla or the English speech model.
     """
 
     os.makedirs(output_folder, exist_ok=True)
 
     try:
-        if language not in LANGUAGE_CHOICES:
+        if language not in LANGUAGE_CHOICES and language != LANGUAGE_MIXED:
             raise ValueError(f"Unknown language choice: {language!r} (expected one of {sorted(LANGUAGE_CHOICES)})")
+
+        if language == LANGUAGE_MIXED:
+            if config.ASR_ROUTING != "segment":
+                raise ValueError("Mixed-language routing is switched off (config.ASR_ROUTING is not 'segment')")
+            from transcription.routed_transcriber import transcribe_mixed
+            return transcribe_mixed(audio_path, model_name, output_folder)
 
         if language == BANGLA_CODE:
             logger.info("Language chosen manually: Bangla — using the Bangla pathway without detection")

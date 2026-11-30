@@ -12,13 +12,17 @@ from utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def release_asr_models() -> list[str]:
-    """Drop the cached Whisper and XLS-R models and return the names that were cleared."""
+def release_asr_models(only=None) -> list[str]:
+    """Drop the cached Whisper and XLS-R models and return the names that were cleared.
+    ``only`` limits it to some of the names ("whisper", "xlsr_bangla"); the routed (Mixed) path frees Whisper before
+    it loads XLS-R. Callers must have dropped their own references for the memory to come back."""
     cleared = []
     try:
         from transcription.transcriber import _load_whisper
         from transcription.bangla_asr import _load_bangla_asr
         for name, loader in (("whisper", _load_whisper), ("xlsr_bangla", _load_bangla_asr)):
+            if only is not None and name not in only:
+                continue
             try:
                 loader.clear()
                 cleared.append(name)
