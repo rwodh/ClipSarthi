@@ -9,14 +9,16 @@ import check_bangla_memory as probe  # noqa: E402
 
 
 def test_the_probe_sees_a_known_allocation():
-    before, _ = probe.working_set_mb()
+    # Compare the CURRENT working set before and after: the peak is a high-water mark of the whole process, so an earlier test that
+    # happened to push it up would make "peak >= before + 250" fail without the probe being wrong (it did, in a full-suite run).
+    _, before_current = probe.working_set_mb()
     block = bytearray(300 * 1024 * 1024)
     for i in range(0, len(block), 4096):          # touch every page so it is resident
         block[i] = 1
     peak, current = probe.working_set_mb()
 
-    assert before > 5
-    assert peak >= before + 250 and current >= 250
+    assert before_current > 5
+    assert current >= before_current + 250 and peak >= current
     del block
 
 
