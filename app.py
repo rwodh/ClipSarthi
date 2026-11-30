@@ -13,7 +13,7 @@ from core.pipeline import (
 )
 from ui.results import render_results, render_sentiment, render_batch_results
 from utils.downloader import fetch_available_formats, download_video_format
-from config import LANGUAGE_AUTO, LANGUAGE_CHOICES, OUTPUTS_AUDIO
+from config import LANGUAGE_AUTO, OUTPUTS_AUDIO, language_choices
 from utils.logger import get_logger
 logger = get_logger(__name__)
 
@@ -163,17 +163,20 @@ st.markdown(
     '''
 )
 
+language_options = language_choices()      # Auto, Bangla, English; plus Mixed only when config.ASR_ROUTING is "segment"
 language_choice = st.radio(
     "Spoken language",
-    options=list(LANGUAGE_CHOICES),
-    format_func=LANGUAGE_CHOICES.get,
-    index=list(LANGUAGE_CHOICES).index(LANGUAGE_AUTO),
+    options=list(language_options),
+    format_func=language_options.get,
+    index=list(language_options).index(LANGUAGE_AUTO),
     horizontal=True,
     key="language_choice",
     disabled=st.session_state.processing,
     help=(
         "Auto-detect lets Whisper decide, as before. Choosing Bangla or English skips detection: "
         "use it when the detector gets the language wrong. Bangla is experimental."
+        + (" Mixed sends each stretch of speech to the Bangla or the English speech model: use it for a video that "
+           "switches between the two. It is experimental." if "mixed" in language_options else "")
     ),
 )
 

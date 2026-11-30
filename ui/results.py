@@ -1,7 +1,9 @@
 import os
 import streamlit as st
 
-from core.language import BANGLA_NOTICE, bangla_technical_notice, language_notice
+from core.language import (
+    BANGLA_NOTICE, MIXED_NOTICE, bangla_technical_notice, language_breakdown, language_notice, mixed_technical_notice,
+)
 from subtitle.subtitle_generator import parse_srt, timestamped_lines
 
 
@@ -58,6 +60,12 @@ def _render_language_notice(result: dict, compact: bool = False):
             else:
                 with st.expander("Technical details: speech recognition", expanded=False):
                     st.markdown(bangla_technical_notice())
+        elif notice == MIXED_NOTICE:
+            if compact:
+                st.caption(mixed_technical_notice(result.get("routing")))
+            else:
+                with st.expander("Technical details: how Mixed works", expanded=False):
+                    st.markdown(mixed_technical_notice(result.get("routing")))
     else:
         st.warning(notice)
 
@@ -201,6 +209,8 @@ def _render_metadata_row(result: dict):
         result.get("language", "—").upper()
     )
     col1.caption("Wrong language? Choose it manually above and run again.")
+    if result.get("language_shares"):                         # a Mixed run: how the speech divides between the languages
+        col1.caption(language_breakdown(result["language_shares"]))
     col2.metric(
         "Duration",
         _format_duration(result.get("duration", 0))
@@ -213,6 +223,11 @@ def _render_metadata_row(result: dict):
         "Transcription time",
         _format_time(result.get("processing_time", 0))
     )
+    if result.get("routing_fallback"):                        # Mixed was chosen but routing could not decide
+        st.info(
+            f"Mixed routing could not decide ({result['routing_fallback']}), so the whole file was transcribed with "
+            "Auto-detect instead."
+        )
 
 
 def timestamped_transcript(result: dict):

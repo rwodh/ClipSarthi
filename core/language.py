@@ -3,7 +3,7 @@ Language-support lookup. Must not import streamlit: the pipeline and the UI
 both use it, and tests run it without a Streamlit session.
 """
 
-from config import BANGLA_WER, LANGUAGE_NAMES, LANGUAGE_SUPPORT
+from config import BANGLA_WER, LANGUAGE_NAMES, LANGUAGE_SUPPORT, ROUTING_MIN_RUN_S, ROUTING_P_HIGH
 
 
 def _normalise(code) -> str:
@@ -38,6 +38,29 @@ MIXED_NOTICE = (
     "model, so the transcript may contain mistakes, especially where the language changes inside a sentence. Category, "
     "sentiment, keywords and summary are not available for mixed audio yet."
 )
+
+
+def language_breakdown(shares: dict) -> str:
+    """"Bangla 62 %, English 38 % of the speech" from a result's language_shares ({code: share of the speech time})."""
+    parts = [f"{LANGUAGE_NAMES.get(code) or code.upper()} {round(share * 100)} %"
+             for code, share in sorted(shares.items(), key=lambda kv: -kv[1])]
+    return ", ".join(parts) + " of the speech"
+
+
+def mixed_technical_notice(routing: dict | None = None) -> str:
+    """The long technical text about Mixed routing; shown under "Technical details", not as the notice."""
+    routing = routing or {}
+    p_high = routing.get("p_high", ROUTING_P_HIGH)
+    min_run = routing.get("min_run_s", ROUTING_MIN_RUN_S)
+    return (
+        "How Mixed works (experimental): the audio is cut at pauses, and Whisper's language detector gives each stretch a "
+        f"language, Bangla when at least {round(p_high * 100)} % of its Bangla-or-English probability is Bangla and English when at "
+        f"most {round((1 - p_high) * 100)} %; an undecided stretch takes the language of its longer neighbour, and a run shorter than "
+        f"{min_run:g} s joins its neighbour. English stretches are transcribed by Whisper (base), Bangla stretches by the XLS-R 300m "
+        "Bengali model, one model at a time. Words that switch language inside a sentence are not handled: they stay with "
+        "whichever model got that stretch. The settings were checked on synthetic clips of read speech that switch at pauses, not "
+        "on real code-mixed video."
+    )
 
 
 def language_notice(code, status: str):
