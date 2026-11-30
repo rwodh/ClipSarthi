@@ -284,6 +284,7 @@ Plans, reviews and engineering records are kept as PDFs in [`docs/reports/`](doc
 
 | Date | Report | Status |
 | --- | --- | --- |
+| 2026-11-30 | [B1 + B3 plan: language routing and translated subtitles](docs/reports/2026-11-30_b1-b3-routing-plan.pdf) | Current |
 | 2026-11-29 | [Stage C3/C4 topic model and C6 integration (v2)](docs/reports/2026-11-29_stage-c3-c4-c6-topic-model-record-v2.pdf) | Current |
 | 2026-11-29 | [Stage C3/C4 topic model and C6 integration (v1)](docs/reports/2026-11-29_stage-c3-c4-c6-topic-model-record.pdf) | Superseded |
 | 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](docs/reports/2026-11-27_stage-c-plan-v3.pdf) | Current |

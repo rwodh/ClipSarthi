@@ -4,6 +4,7 @@ Plans, reviews and engineering records, kept as PDFs. Newest first.
 
 | Date | Report | Type | Status |
 | --- | --- | --- | --- |
+| 2026-11-30 | [B1 + B3 plan: per-segment language routing and translated subtitle file](2026-11-30_b1-b3-routing-plan.pdf) | Plan, before implementation | Current; approved by the owner on 30 Nov with decisions in section 7; Phase 1 (B1) in progress, Phase 2 (B3) needs the translation-model check first |
 | 2026-11-29 | [Stage C3/C4 topic model and C6 product integration (v2)](2026-11-29_stage-c3-c4-c6-topic-model-record-v2.pdf) | Record, after implementation | Current (30 Nov: adds run 3, C2b 11 of 12); topic model behind a flag (off by default), not adopted until C2 |
 | 2026-11-29 | [Stage C3/C4 topic model and C6 product integration (v1)](2026-11-29_stage-c3-c4-c6-topic-model-record.pdf) | Record, after implementation | Superseded by v2 |
 | 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](2026-11-27_stage-c-plan-v3.pdf) | Plan, before implementation | Current; includes the owner decisions of 27 Nov (D1, D4, D5, D11); other decisions pending (section 9) |
