@@ -195,19 +195,38 @@ def test_result_language(shares, expected):
 
 
 # ------------------------------------------------------------------------------------- Whisper detection
+NO_SPEECH_ID = 50362                                           # the id of Whisper's no-speech token in the multilingual vocabulary
+
+
 class FakeDetector:
-    """A Whisper stand-in: records the batch shapes and answers Bangla for loud segments and English for quiet ones."""
+    """A Whisper stand-in: Bangla for loud segments (mel maximum near 1.1), English for quiet ones (near -0.1) and Hindi, with
+    a high no-speech probability, for the in-between ones (near 0.7). Records the batch shapes the encoder would see."""
 
     device = torch.device("cpu")
     dims = types.SimpleNamespace(n_mels=80)
+    is_multilingual = True
+    num_languages = 99
 
     def __init__(self):
         self.shapes = []
 
-    def detect_language(self, mel):
-        self.shapes.append(tuple(mel.shape))
-        # the loud test segments have a mel maximum near 1.1, the quiet ones near -0.1
-        return None, [({"bn": 0.9, "en": 0.05, "hi": 0.05} if float(m.max()) > 0.5 else {"bn": 0.1, "en": 0.8, "hi": 0.1}) for m in mel]
+    def embed_audio(self, mel):
+        return mel                                             # stands in for the encoder: detect_language() gets the "features"
+
+    def detect_language(self, features):
+        self.shapes.append(tuple(features.shape))
+        out = []
+        for m in features:
+            level = float(m.max())
+            out.append({"bn": 0.9, "en": 0.05, "hi": 0.05} if level > 0.9 else {"bn": 0.1, "en": 0.2, "hi": 0.7} if level > 0.5 else {"bn": 0.1, "en": 0.8, "hi": 0.1})
+        return None, out
+
+    def logits(self, tokens, features):
+        out = torch.zeros(len(tokens), 1, 51865)
+        for i, m in enumerate(features):
+            if 0.5 < float(m.max()) <= 0.9:
+                out[i, 0, NO_SPEECH_ID] = 20.0
+        return out
 
 
 def test_detection_batches_segments_pads_to_30_seconds_and_keeps_the_order():
@@ -221,7 +240,8 @@ def test_detection_batches_segments_pads_to_30_seconds_and_keeps_the_order():
     out = lr.detect_segment_probs(model, audio, segments, batch=2)
 
     assert model.shapes == [(2, 80, 3000), (2, 80, 3000), (1, 80, 3000)]       # each segment padded to Whisper's 30 s window
-    assert len(out) == 5 and all(set(p) == {"bn", "en"} for p in out)
+    assert len(out) == 5 and all(set(p) == {"bn", "en", "top", "top_p", "no_speech"} for p in out)
+    assert [p["top"] for p in out] == ["en", "bn", "en", "bn", "en"] and out[1]["top_p"] == pytest.approx(0.9)
     assert [p["bn"] > p["en"] for p in out] == [False, True, False, True, False]
 
 
@@ -230,3 +250,89 @@ def test_detection_batch_size_comes_from_config(monkeypatch):
     model = FakeDetector()
     lr.detect_segment_probs(model, np.zeros(16000 * 8, dtype="float32"), [(i, i + 1) for i in range(7)])
     assert [s[0] for s in model.shapes] == [3, 3, 1]
+
+
+def test_detection_reports_the_top_language_and_whispers_no_speech_probability():
+    rng = np.random.default_rng(0)
+    parts = [(rng.standard_normal(16000 * 3) * a).astype("float32") for a in (0.3, 0.03, 0.001)]       # Bangla-like, non-speech-like, English-like
+    out = lr.detect_segment_probs(FakeDetector(), np.concatenate(parts), [(0, 3), (3, 6), (6, 9)], batch=8)
+    assert [p["top"] for p in out] == ["bn", "hi", "en"]
+    assert out[1]["no_speech"] > 0.99 and out[0]["no_speech"] < 0.01 and out[2]["no_speech"] < 0.01
+
+
+# ------------------------------------------------------------------------------------------------- the guards
+def feat(bn=0.0, en=0.0, top=None, no_speech=0.0):
+    top = top or ("bn" if bn >= en else "en")
+    return {"bn": bn, "en": en, "top": top, "top_p": max(bn, en), "no_speech": no_speech}
+
+
+def label(p, **kw):
+    share, mass = lr.p_bn_from_probs(p)
+    return lr.label_segment(share, mass, p_high=0.7, min_mass=0.2, probs=p, **kw)
+
+
+def test_without_a_guard_nothing_is_other():
+    assert label(feat(bn=0.3, en=0.0, top="bn", no_speech=0.99), guard="none") == BN
+    assert label(feat(bn=0.9, en=0.0, top="hi", no_speech=0.99), guard="none") == BN
+
+
+def test_top1_guard_makes_a_segment_other_when_bangla_or_english_is_not_whispers_top_language():
+    assert label(feat(bn=0.3, en=0.01, top="as"), guard="top1") == lr.OTHER
+    assert label(feat(bn=0.3, en=0.01, top="bn"), guard="top1") == BN
+    assert label(feat(bn=0.01, en=0.5, top="en"), guard="top1") == EN
+    assert label(feat(bn=0.05, en=0.04, top="ro"), guard="top1") == lr.OTHER           # another language: other, not undecided
+
+
+def test_floor_guard_needs_the_raw_probability_of_the_chosen_language():
+    assert label(feat(bn=0.4, en=0.01), guard="floor", floor=0.5) == lr.OTHER
+    assert label(feat(bn=0.6, en=0.01), guard="floor", floor=0.5) == BN
+    assert label(feat(bn=0.01, en=0.4, top="en"), guard="floor", floor=0.5) == lr.OTHER
+    assert label(feat(bn=0.45, en=0.4), guard="floor", floor=0.5) is None              # undecided stays undecided: the floor only restricts labels
+
+
+def test_nospeech_guard_uses_whispers_no_speech_probability_even_for_an_undecided_segment():
+    assert label(feat(bn=0.9, en=0.01, no_speech=0.7), guard="nospeech", nospeech_max=0.6) == lr.OTHER
+    assert label(feat(bn=0.9, en=0.01, no_speech=0.5), guard="nospeech", nospeech_max=0.6) == BN
+    assert label(feat(bn=0.5, en=0.5, no_speech=0.9), guard="nospeech", nospeech_max=0.6) == lr.OTHER
+
+
+def test_the_combined_guard_fires_on_either():
+    assert label(feat(bn=0.9, en=0.0, top="hi"), guard="top1+nospeech") == lr.OTHER
+    assert label(feat(bn=0.9, en=0.0, no_speech=0.9), guard="top1+nospeech") == lr.OTHER
+    assert label(feat(bn=0.9, en=0.0), guard="top1+nospeech") == BN
+
+
+def test_a_missing_feature_never_triggers_a_guard():
+    assert label({"bn": 0.9, "en": 0.01}, guard="top1+nospeech") == BN
+
+
+def test_other_is_not_filled_from_a_neighbour_and_is_not_a_language():
+    segs = [(0, 10), (11, 40), (41, 51)]
+    p = [feat(bn=0.95, en=0.01), feat(bn=0.5, en=0.01, top="ro", no_speech=0.9), feat(bn=0.01, en=0.95)]
+    plan = lr.plan_runs(segs, p, p_high=0.7, min_run_s=3.0, min_mass=0.2, guard="top1+nospeech")
+    assert [(r["lang"], r["start"], r["end"]) for r in plan["runs"]] == [(BN, 0, 10), (lr.OTHER, 11, 40), (EN, 41, 51)]
+    assert plan["labels_raw"] == [BN, lr.OTHER, EN]
+
+
+def test_an_undecided_segment_next_to_other_follows_its_longer_neighbour():
+    segs = [(0, 10), (11, 40), (41, 44)]
+    p = [feat(bn=0.95, en=0.01), feat(bn=0.01, en=0.01, top="ro"), feat(bn=0.5, en=0.5)]
+    plan = lr.plan_runs(segs, p, p_high=0.7, min_run_s=3.0, min_mass=0.2, guard="top1")
+    assert plan["labels"][1] == lr.OTHER and plan["labels"][2] == lr.OTHER
+
+
+def test_when_every_segment_is_other_the_plan_falls_back():
+    segs = [(0, 10), (11, 20)]
+    plan = lr.plan_runs(segs, [feat(bn=0.9, en=0.0, no_speech=0.99)] * 2, p_high=0.7, min_run_s=3.0, min_mass=0.2, guard="nospeech")
+    assert plan["runs"] == [] and plan["fallback"] == "no segment is Bangla or English speech"
+
+
+def test_other_time_is_a_share_but_does_not_count_toward_the_result_language():
+    segs = [(0, 10), (11, 21), (22, 52)]
+    runs = [{"start": 0, "end": 10, "lang": BN, "segments": [0]}, {"start": 11, "end": 21, "lang": EN, "segments": [1]},
+            {"start": 22, "end": 52, "lang": lr.OTHER, "segments": [2]}]
+    shares = lr.language_shares(runs, segs)
+    assert shares == {BN: pytest.approx(0.2), EN: pytest.approx(0.2), lr.OTHER: pytest.approx(0.6)}
+    assert lr.result_language(shares, min_share=0.10) == "mixed"
+    assert lr.result_language({BN: 0.5, lr.OTHER: 0.5}, min_share=0.10) == BN
+    assert lr.result_language({lr.OTHER: 1.0}) == "unknown"

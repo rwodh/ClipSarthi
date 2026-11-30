@@ -32,7 +32,7 @@ def make_audio(langs, segments):
     rng = np.random.default_rng(1)
     audio = np.zeros(int(segments[-1][1] * SR) + SR, dtype="float32")
     for lang, (a, b) in zip(langs, segments):
-        amp = 0.3 if lang == "bn" else 0.001
+        amp = {"bn": 0.3, "en": 0.001, "music": 0.03}[lang]
         audio[int(a * SR):int(b * SR)] = (rng.standard_normal(int((b - a) * SR)) * amp).astype("float32")
     return audio
 
@@ -40,16 +40,32 @@ def make_audio(langs, segments):
 class FakeWhisper:
     device = torch.device("cpu")
     dims = types.SimpleNamespace(n_mels=80)
+    is_multilingual = True
+    num_languages = 99
 
     def __init__(self, fail_detection=False, zero_mass=False):
         self.transcribe_calls, self.fail_detection, self.zero_mass = [], fail_detection, zero_mass
+
+    def embed_audio(self, mel):
+        return mel
+
+    def logits(self, tokens, features):
+        out = torch.zeros(len(tokens), 1, 51865)
+        for i, m in enumerate(features):
+            if 0.5 < float(m.max()) <= 0.9:                      # the "music" level of make_audio()
+                out[i, 0, 50362] = 20.0
+        return out
 
     def detect_language(self, mel):
         if self.fail_detection:
             raise RuntimeError("detector exploded")
         if self.zero_mass:
             return None, [{"hi": 1.0, "bn": 0.0, "en": 0.0} for _ in mel]
-        return None, [({"bn": 0.97, "en": 0.02} if float(m.max()) > 0.5 else {"bn": 0.02, "en": 0.97}) for m in mel]
+        out = []
+        for m in mel:
+            level = float(m.max())
+            out.append({"bn": 0.97, "en": 0.02} if level > 0.9 else {"bn": 0.9, "en": 0.01, "hi": 0.05} if level > 0.5 else {"bn": 0.02, "en": 0.97})
+        return None, out
 
     def transcribe(self, audio, language=None, **kwargs):
         self.transcribe_calls.append((len(audio), language))
@@ -143,7 +159,8 @@ def test_a_mixed_result_has_the_language_runs_shares_and_routing_details_but_no_
     assert result["language_shares"] == {"bn": pytest.approx(0.667, abs=1e-3), "en": pytest.approx(0.333, abs=1e-3)}
     assert result["language_runs"][1]["p_bn"] < 0.1 and result["language_runs"][0]["p_bn"] > 0.9
     assert result["routing"] == {"mode": "segment", "p_high": config.ROUTING_P_HIGH, "min_run_s": config.ROUTING_MIN_RUN_S,
-                                 "min_share": config.ROUTING_MIN_SHARE, "segments": 3, "silences": 2, "uncertain_segments": 0, "runs": 3}
+                                 "min_share": config.ROUTING_MIN_SHARE, "segments": 3, "silences": 2, "uncertain_segments": 0, "runs": 3,
+                                 "guard": config.ROUTING_GUARD, "other_segments": 0}
     assert "asr_segments" not in result and "asr_model" not in result            # Bangla models read Bangla text only
     assert "routing_fallback" not in result
 
@@ -261,3 +278,32 @@ def test_release_can_be_limited_to_one_model(monkeypatch):
     monkeypatch.setattr(bangla_asr._load_bangla_asr, "clear", lambda: cleared.append("x"), raising=False)
     assert model_memory.release_asr_models(only=("whisper",)) == ["whisper"] and cleared == ["w"]
     assert model_memory.release_asr_models() == ["whisper", "xlsr_bangla"]
+
+
+# ----------------------------------------------------------------------------------------------- the guard (B1 follow-up)
+def test_a_non_speech_run_goes_to_whisper_in_english_never_to_xlsr_when_the_guard_is_on(env, monkeypatch):
+    monkeypatch.setattr(config, "ROUTING_GUARD", "nospeech")
+    env.setup(langs=["bn", "music", "bn"], segments=[(0.0, 5.0), (6.0, 16.0), (17.0, 22.0)])
+    result = run(env)
+
+    assert [c[0] for c in env.processor.calls] == [5 * SR, 5 * SR]                     # XLS-R: only the two Bangla segments
+    assert env.whisper.transcribe_calls == [(10 * SR, "en")]                           # the music went to Whisper, as English
+    assert [(r["lang"], r["start"], r["end"]) for r in result["language_runs"]] == [("bn", 0.0, 5.0), ("other", 6.0, 16.0), ("bn", 17.0, 22.0)]
+    assert result["language"] == "bn" and result["language_shares"]["other"] == pytest.approx(0.5)
+    assert result["routing"]["guard"] == "nospeech" and result["routing"]["other_segments"] == 1
+    assert [c["lang"] for c in result["segments"]] == ["bn", "other", "other", "bn"]
+
+
+def test_without_the_guard_the_same_music_is_decoded_by_xlsr(env, monkeypatch):
+    monkeypatch.setattr(config, "ROUTING_GUARD", "none")
+    env.setup(langs=["bn", "music", "bn"], segments=[(0.0, 5.0), (6.0, 16.0), (17.0, 22.0)])
+    run(env)
+    assert [c[0] for c in env.processor.calls] == [5 * SR, 10 * SR, 5 * SR]
+
+
+def test_a_file_with_no_bangla_or_english_speech_falls_back_to_the_auto_path(env, file_level, monkeypatch):
+    monkeypatch.setattr(config, "ROUTING_GUARD", "nospeech")
+    env.setup(langs=["music", "music", "music"])
+    result = run(env)
+    assert file_level and result["routing_fallback"] == "no segment is Bangla or English speech"
+    assert "load_xlsr" not in env.events

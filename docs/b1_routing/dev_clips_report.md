@@ -37,3 +37,55 @@ Grid: `p_high` 0.55, 0.60, 0.70, 0.80, 0.90 against `min_run_s` 2, 3, 4, 5.
 * **Held-out results are identical for 0.55 / 2.0 and 0.70 / 3.0** (switch F1 0.947, segment-time accuracy 0.9973 for both), so the choice did not change any reported number.
 
 The honest reading: on clean read speech anything reasonable works, and the real thresholds will only be testable on real code-mixed audio, which the owner has so far kept for the final check only.
+
+---
+
+# Part 2: guard against non-speech and other-language segments (rules fixed before any guard result)
+
+Written and committed **before** any guard was evaluated on the held-out clips, and before any guard was evaluated on the new clips at all. Script: `scripts/routing_guard_eval.py`.
+
+## The problem
+
+On one real video (a check video, seen once, see `docs/manual_tests/2026-11-30_b1_real_video.md`) a 253 s stretch of loud non-speech audio was labelled Bangla. Whisper's language scores there were spread over many languages (Bangla 0.29 to 0.73, then Romanian, Armenian, Marathi, Georgian), and English was near zero. Renormalising over Bangla and English turned that into "97 % Bangla". XLS-R then wrote Bengali-script garbage for 67 cues, where the file-level path wrote nothing. The 20 clean clips of part 1 could not show this: they hold only clean read Bangla and English.
+
+Disclosure: that one observation, which includes that Bangla *was* Whisper's top language on two of the four slices looked at, is why a top-1 rule alone may not be enough and why the floor and no-speech candidates below were added to the owner's list. Nothing from that video enters the clips, the grids or the criteria.
+
+## New clips
+
+20 distractor clips (12 tuning, 8 held-out), 2 to 4 Bangla or English speech turns (1 to 2 FLEURS utterances each, utterances the 20 clean clips did not use) mixed in random order with 2 to 3 distractor turns, 0.7 s of digital silence between turns:
+
+* **Non-speech, generated here** (so there is no third-party licence to check): white, pink and brown noise; tones; synthetic chord-and-drum music; music with sound-effect bursts. Loudness is drawn between 0.03 and 0.2 RMS (speech is 0.05; the real failure was near 0.14). Turns last 8 to 40 s, and about one clip in five has one stretch of 60 to 120 s. The tuning and the held-out clips use disjoint random seeds. **Generated sound is not real music**: it can show whether a guard fires on non-speech at all, not how it behaves on real music or game audio. The real-video re-run is the real test.
+* **Other-language speech**: FLEURS (CC-BY-4.0, same pinned revision) Hindi, Assamese, Nepali and Romanian, each language's pool split in half by a seeded shuffle (tuning and held-out use different utterances).
+
+The truth label of a segment is the label of the turn it overlaps most: Bangla, English, or **other** (non-speech and other-language speech together; reported separately by kind).
+
+## What the guard does
+
+A segment that the guard flags gets the label **other**. Unlike an undecided segment, an `other` segment is **never filled from a neighbour**, and it never goes to XLS-R: its run is given to Whisper with the language set to English, which returns an empty text for non-speech (what the file-level path does) and its own best guess for foreign speech. A file with no Bangla or English run at all falls back to the file-level path.
+
+## Candidate guards (the parameters are in `config.py`; `none` is today's behaviour)
+
+| Guard | Flags a segment as other when | Grid |
+|---|---|---|
+| `top1` | Whisper's most probable language over **all** languages is neither Bangla nor English | none |
+| `floor` | the label is Bangla but the raw Whisper P(bn) is below the floor, or English and the raw P(en) is below it | floor 0.3, 0.5, 0.7, 0.9 |
+| `nospeech` | Whisper's own no-speech probability is at least the limit | limit 0.2, 0.4, 0.6, 0.8 |
+| `top1+nospeech` | either of the first and third | limit 0.2, 0.4, 0.6, 0.8 |
+
+`top1` and `floor` are the owner's candidates. `nospeech` is **my addition**: Whisper's decoder already scores its no-speech token in the same first decoder step that gives the language probabilities, so it adds no model, no dependency and no encoder pass (one decoder step per batch). The model is the same Whisper `base`. No voice-activity detector is proposed.
+
+## Criteria (on the 12 tuning clips only)
+
+* **(a)** switch F1 on the 12 clean-style tuning clips of part 1 is at least **0.95** (the guard must not hurt the clean case; without a guard it is 1.00).
+* **(b)** at most **3 %** of Bangla speech time over all tuning clips is not sent to XLS-R.
+* **(c)** at most **2 %** of the non-Bangla, non-English time (non-speech and other-language speech) in the tuning distractor clips is sent to XLS-R ("near 0").
+
+## Selection rule
+
+Try the families in the order `top1`, `floor`, `nospeech`, `top1+nospeech` (simplest first). Take the first family in which at least one setting meets (a), (b) and (c); inside it take the **least strict** setting that meets all three (lowest floor, highest no-speech limit). If no setting of any family meets all three, **no guard is adopted**: the least contaminated setting that meets (a) and (b) is reported, the default stays `none`, and the owner is asked whether a voice-activity detector (licence, size and RAM stated first) is wanted.
+
+## Protocol
+
+1. `select` uses the tuning clips only and writes `guard_selection.json`.
+2. `final` evaluates the **held-out** clips once, for the chosen setting and for no guard, and writes `guard_final.json`. It reports on the held-out clips: switch recall, false switches and boundary error on the clean-style clips, and the seconds of non-speech and other-language speech sent to XLS-R (target near 0), the Bangla time lost, and English time sent to XLS-R.
+3. Nothing in the criteria or the rule is changed after step 1 starts.

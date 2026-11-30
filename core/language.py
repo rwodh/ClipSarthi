@@ -42,9 +42,10 @@ MIXED_NOTICE = (
 
 def language_breakdown(shares: dict) -> str:
     """"Bangla 62 %, English 38 % of the speech" from a result's language_shares ({code: share of the speech time})."""
-    parts = [f"{LANGUAGE_NAMES.get(code) or code.upper()} {round(share * 100)} %"
+    names = {**LANGUAGE_NAMES, "other": "other or no speech"}
+    parts = [f"{names.get(code) or code.upper()} {round(share * 100)} %"
              for code, share in sorted(shares.items(), key=lambda kv: -kv[1])]
-    return ", ".join(parts) + " of the speech"
+    return ", ".join(parts) + " of the audio" if "other" in shares else ", ".join(parts) + " of the speech"
 
 
 def mixed_technical_notice(routing: dict | None = None) -> str:

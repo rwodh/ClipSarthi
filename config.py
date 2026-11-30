@@ -91,6 +91,12 @@ ROUTING_MIN_RUN_S    = 3.0    # a run of one language shorter than this joins it
 ROUTING_MIN_SHARE    = 0.10   # both languages need at least this share of the speech for the result to be "mixed"
 ROUTING_MIN_MASS     = 0.20   # P(bn) + P(en) below this (some other language or no speech): the segment is uncertain
 ROUTING_DETECT_BATCH = 8      # segments per Whisper language-detection call
+# Guard against non-speech and other-language segments (B1 follow-up): such a segment gets the label "other" and goes to
+# Whisper (English), which returns an empty text for non-speech, instead of to the Bangla model. See docs/b1_routing/dev_clips_report.md.
+# "none" | "top1" | "floor" | "nospeech" | "top1+nospeech"
+ROUTING_GUARD        = "none"
+ROUTING_FLOOR        = 0.5    # "floor": the raw Whisper probability of the segment's language must be at least this
+ROUTING_NOSPEECH_MAX = 0.6    # "nospeech": a segment whose no-speech probability is at least this is "other"
 
 
 def language_choices() -> dict:

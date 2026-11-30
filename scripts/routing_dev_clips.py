@@ -197,9 +197,10 @@ def match(true_points, predicted) -> list[tuple[float, float]]:
     return out
 
 
-def evaluate_clip(truth_clip, det_clip, p_high, min_run_s) -> dict:
+def evaluate_clip(truth_clip, det_clip, p_high, min_run_s, guard="none", floor=None, nospeech_max=None) -> dict:
+    """Part 1 (clean clips) is evaluated with the guard off, whatever config.ROUTING_GUARD says, so it stays reproducible."""
     segments = [tuple(s) for s in det_clip["segments"]]
-    plan = lr.plan_runs(segments, det_clip["probs"], p_high=p_high, min_run_s=min_run_s)
+    plan = lr.plan_runs(segments, det_clip["probs"], p_high=p_high, min_run_s=min_run_s, guard=guard, floor=floor, nospeech_max=nospeech_max)
     truth_labels = [truth_label(s, truth_clip["utterances"]) for s in segments]
     dur = [b - a for a, b in segments]
     if plan["fallback"]:

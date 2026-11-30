@@ -43,8 +43,8 @@ def _whisper_phase(audio, segments, model_name):
     if plan["fallback"]:
         return plan, en_cues
     for run in plan["runs"]:
-        if run["lang"] != lr.EN:
-            continue
+        if run["lang"] not in (lr.EN, lr.OTHER):          # "other" (non-speech, another language) is given to Whisper too, as English:
+            continue                                      # it returns an empty text for non-speech, which is what the file-level path does
         result = model.transcribe(_slice(audio, run["start"], run["end"]), language="en")
         for seg in result.get("segments", []):
             text = seg["text"].strip()
@@ -52,7 +52,7 @@ def _whisper_phase(audio, segments, model_name):
                 continue
             start = min(max(run["start"] + seg["start"], run["start"]), run["end"])
             end = min(max(run["start"] + seg["end"], run["start"]), run["end"])
-            en_cues.append({"start": start, "end": end, "text": text, "lang": lr.EN})
+            en_cues.append({"start": start, "end": end, "text": text, "lang": run["lang"]})
     return plan, en_cues
 
 
@@ -120,6 +120,7 @@ def _transcribe_routed(audio_path, model_name, output_folder) -> dict:
             "mode": "segment", "p_high": config.ROUTING_P_HIGH, "min_run_s": config.ROUTING_MIN_RUN_S,
             "min_share": config.ROUTING_MIN_SHARE, "segments": len(segments), "silences": n_silences,
             "uncertain_segments": sum(label is None for label in plan["labels_raw"]), "runs": len(runs),
+            "guard": config.ROUTING_GUARD, "other_segments": sum(label == lr.OTHER for label in plan["labels_raw"]),
         },
     }
     if language == lr.BN:

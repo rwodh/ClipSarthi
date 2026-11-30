@@ -15,6 +15,7 @@ import math
 import config
 
 BN, EN = "bn", "en"
+OTHER = "other"        # neither Bangla nor English speech (music, noise, another language): never filled from a neighbour, goes to Whisper (English)
 EPS = 1e-6
 
 
@@ -25,17 +26,45 @@ def p_bn_from_probs(probs: dict) -> tuple[float, float]:
     return (bn / mass if mass > 0 else 0.5), mass
 
 
-def label_segment(p_bn: float, mass: float, p_high=None, min_mass=None):
-    """BN, EN, or None (uncertain). Too little Bangla + English probability mass is uncertain (another language, or no speech)."""
+def guard_says_other(probs, guard=None, floor=None, nospeech_max=None, label=None) -> bool:
+    """True when the guard (config.ROUTING_GUARD) says a segment is not Bangla or English speech.
+    ``probs`` is one entry of detect_segment_probs(): {"bn", "en", "top", "top_p", "no_speech"} (raw Whisper probabilities).
+      "none"           never.
+      "top1"           Whisper's most probable language over all languages is neither Bangla nor English.
+      "floor"          the label is Bangla but the raw P(bn) is below ``floor``, or English and the raw P(en) is below it.
+      "nospeech"       Whisper's no-speech probability is at least ``nospeech_max``.
+      "top1+nospeech"  either of the first and third.
+    A missing feature never triggers a guard."""
+    guard = config.ROUTING_GUARD if guard is None else guard
+    if guard == "none" or not probs:
+        return False
+    floor = config.ROUTING_FLOOR if floor is None else floor
+    nospeech_max = config.ROUTING_NOSPEECH_MAX if nospeech_max is None else nospeech_max
+    top, no_speech = probs.get("top"), probs.get("no_speech")
+    if guard in ("top1", "top1+nospeech") and top is not None and top not in (BN, EN):
+        return True
+    if guard in ("nospeech", "top1+nospeech") and no_speech is not None and no_speech >= nospeech_max - EPS:
+        return True
+    if guard == "floor" and label in (BN, EN):
+        return float(probs.get(label, 0.0)) < floor - EPS
+    return False
+
+
+def label_segment(p_bn: float, mass: float, p_high=None, min_mass=None, probs=None, guard=None, floor=None, nospeech_max=None):
+    """BN, EN, OTHER (a guard fired), or None (uncertain). Too little Bangla + English probability mass is uncertain."""
     p_high = config.ROUTING_P_HIGH if p_high is None else p_high
     min_mass = config.ROUTING_MIN_MASS if min_mass is None else min_mass
+    if guard_says_other(probs, guard, floor, nospeech_max):
+        return OTHER
     if mass < min_mass:
         return None
     if p_bn >= p_high - EPS:
-        return BN
-    if p_bn <= 1.0 - p_high + EPS:
-        return EN
-    return None
+        label = BN
+    elif p_bn <= 1.0 - p_high + EPS:
+        label = EN
+    else:
+        return None
+    return OTHER if guard_says_other(probs, guard, floor, nospeech_max, label=label) else label
 
 
 def fill_uncertain(segments, labels) -> list:
@@ -106,17 +135,19 @@ def merge_short_runs(runs, min_run_s=None) -> list[dict]:
     return runs
 
 
-def plan_runs(segments, probs, p_high=None, min_run_s=None, min_mass=None) -> dict:
+def plan_runs(segments, probs, p_high=None, min_run_s=None, min_mass=None, guard=None, floor=None, nospeech_max=None) -> dict:
     """Segments (start, end) and one {"bn", "en"} probability dict per segment -> the routing plan:
     {"runs", "labels_raw", "labels", "p_bn", "fallback"}. ``fallback`` is a reason string, and ``runs`` is empty,
     when no segment could be decided (the caller then uses the file-level path)."""
     shares = [p_bn_from_probs(p) for p in probs]
-    raw = [label_segment(p, mass, p_high, min_mass) for p, mass in shares]
+    raw = [label_segment(p, mass, p_high, min_mass, pr, guard, floor, nospeech_max) for (p, mass), pr in zip(shares, probs)]
     plan = {"labels_raw": raw, "p_bn": [round(p, 4) for p, _ in shares], "labels": raw, "runs": [], "fallback": None}
     if not segments:
         plan["fallback"] = "no speech segments"
     elif all(label is None for label in raw):
         plan["fallback"] = "every segment's language is uncertain"
+    elif all(label == OTHER for label in raw):
+        plan["fallback"] = "no segment is Bangla or English speech"
     else:
         labels = fill_uncertain(segments, raw)
         runs = merge_short_runs(runs_from_labels(segments, labels), min_run_s)
@@ -124,11 +155,14 @@ def plan_runs(segments, probs, p_high=None, min_run_s=None, min_mass=None) -> di
             ps = [shares[i][0] for i in run["segments"]]
             run["p_bn_mean"] = round(sum(ps) / len(ps), 4)
         plan["labels"], plan["runs"] = labels, runs
+        if not any(run["lang"] in (BN, EN) for run in runs):
+            plan["runs"], plan["fallback"] = [], "no segment is Bangla or English speech"
     return plan
 
 
 def language_shares(runs, segments) -> dict:
-    """{language: share of the speech time} over the segments inside the runs (sums to 1; empty when there is no speech)."""
+    """{language: share of the time of the segments in the runs} (sums to 1; empty when there are no runs).
+    "other" appears when some runs were judged not to be Bangla or English speech."""
     totals = {}
     for run in runs:
         totals[run["lang"]] = totals.get(run["lang"], 0.0) + sum(segments[i][1] - segments[i][0] for i in run["segments"])
@@ -137,26 +171,35 @@ def language_shares(runs, segments) -> dict:
 
 
 def result_language(shares: dict, min_share=None) -> str:
-    """"mixed" when both languages have at least min_share of the speech, otherwise the dominant one ("unknown" if no speech)."""
+    """"mixed" when both languages have at least min_share of the Bangla + English time, otherwise the dominant one
+    ("unknown" if there is none). Time judged "other" does not count toward either language."""
     min_share = config.ROUTING_MIN_SHARE if min_share is None else min_share
-    if not shares:
+    speech = {k: v for k, v in shares.items() if k in (BN, EN)}
+    whole = sum(speech.values())
+    if whole <= 0:
         return "unknown"
-    if shares.get(BN, 0.0) >= min_share - EPS and shares.get(EN, 0.0) >= min_share - EPS:
+    speech = {k: v / whole for k, v in speech.items()}
+    if speech.get(BN, 0.0) >= min_share - EPS and speech.get(EN, 0.0) >= min_share - EPS:
         return config.LANGUAGE_MIXED
-    return max(shares, key=shares.get)
+    return max(speech, key=speech.get)
 
 
 def detect_segment_probs(model, audio, segments, batch=None) -> list[dict]:
-    """Whisper's language probabilities for each segment: [{"bn": p, "en": p}], in segment order.
-    The encoder runs on up to ``batch`` segments at a time; each segment is padded to Whisper's 30 s window
-    the same way detect_language() in transcriber.py does it for the start of a file."""
+    """Whisper's probabilities for each segment, in segment order:
+    {"bn": P(bn), "en": P(en), "top": the most probable language over all languages, "top_p": its probability,
+     "no_speech": Whisper's probability of its no-speech token}. The language probabilities are Whisper's own (summing to 1 over
+    all languages); the no-speech probability comes from the same first decoder step, so it costs no extra encoder pass.
+    The encoder runs on up to ``batch`` segments at a time; each segment is padded to Whisper's 30 s window the same way
+    detect_language() in transcriber.py does it for the start of a file."""
     import numpy as np
     import torch
     import whisper
+    from whisper.tokenizer import get_tokenizer
 
     batch = config.ROUTING_DETECT_BATCH if batch is None else batch
     sample_rate = whisper.audio.SAMPLE_RATE
     dtype = torch.float32 if model.device == torch.device("cpu") else torch.float16
+    tokenizer = get_tokenizer(model.is_multilingual, num_languages=model.num_languages)
     out = []
     for k in range(0, len(segments), batch):
         mels = []
@@ -165,6 +208,11 @@ def detect_segment_probs(model, audio, segments, batch=None) -> list[dict]:
             mel = whisper.log_mel_spectrogram(chunk, model.dims.n_mels, padding=whisper.audio.N_SAMPLES)
             mels.append(whisper.audio.pad_or_trim(mel, whisper.audio.N_FRAMES))
         with torch.inference_mode():
-            _, probs = model.detect_language(torch.stack(mels).to(model.device).to(dtype))
-        out += [{BN: float(p.get(BN, 0.0)), EN: float(p.get(EN, 0.0))} for p in probs]
+            features = model.embed_audio(torch.stack(mels).to(model.device).to(dtype))
+            _, probs = model.detect_language(features)
+            sot = torch.tensor([[tokenizer.sot]] * len(mels)).to(features.device)
+            no_speech = model.logits(sot, features)[:, 0].float().softmax(dim=-1)[:, tokenizer.no_speech].cpu()
+        for p, ns in zip(probs, no_speech):
+            top = max(p, key=p.get)
+            out.append({BN: float(p.get(BN, 0.0)), EN: float(p.get(EN, 0.0)), "top": top, "top_p": float(p[top]), "no_speech": float(ns)})
     return out
