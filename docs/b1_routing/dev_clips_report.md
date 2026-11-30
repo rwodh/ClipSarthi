@@ -89,3 +89,53 @@ Try the families in the order `top1`, `floor`, `nospeech`, `top1+nospeech` (simp
 1. `select` uses the tuning clips only and writes `guard_selection.json`.
 2. `final` evaluates the **held-out** clips once, for the chosen setting and for no guard, and writes `guard_final.json`. It reports on the held-out clips: switch recall, false switches and boundary error on the clean-style clips, and the seconds of non-speech and other-language speech sent to XLS-R (target near 0), the Bangla time lost, and English time sent to XLS-R.
 3. Nothing in the criteria or the rule is changed after step 1 starts.
+
+## Part 2 results
+
+Clips built: 20 distractor clips, 38.5 minutes: 1,042 s of Bangla and English speech, 782 s of generated non-speech, 399 s of other-language speech. Raw numbers: `guard_selection.json` (tuning clips only) and `guard_final.json` (held-out, one evaluation). The thresholds of part 1 (0.70 and 3.0) were used throughout.
+
+### Outcome: no guard meets the criteria, so none is adopted; `ROUTING_GUARD` stays `"none"`
+
+On the 12 tuning clips no setting of any family met (a), (b) and (c) together (table below; (c) needed at most 2 % of non-Bangla, non-English time sent to XLS-R). By the rule fixed beforehand, no guard is adopted and the default is unchanged, so the router behaves exactly as in part 1.
+
+| Tuning clips | Clean switches: false (of 44 found) | Bangla speech not sent to XLS-R | Non-speech sent to XLS-R | Other-language speech sent to XLS-R | Meets all |
+|---|---|---|---|---|---|
+| none | 0 | 0.0 % | 15.5 of 414 s | 149.1 of 205.6 s | n/a |
+| `top1` | 8 | 2.6 % | 0 s | 44.3 s | no (a, c) |
+| `floor` 0.3 | 7 | 3.4 % | 15.5 s | 149.1 s | no |
+| `floor` 0.5 | 21 | 14.9 % | 15.5 s | 135.3 s | no |
+| `floor` 0.9 | 30 | 66.8 % | 0 s | 40.8 s | no |
+| `nospeech` 0.4 | 9 | 4.6 % | 15.5 s | 121.0 s | no |
+| `nospeech` 0.6 | 2 | 0.8 % | 15.5 s | 149.1 s | no (c) |
+| `nospeech` 0.8 | 0 | 0.0 % | 15.5 s | 149.1 s | no (c) |
+| `top1+nospeech` 0.6 | 10 | 3.4 % | 0 s | 44.3 s | no |
+
+Switch F1 on the clean tuning clips (criterion a, at least 0.95): none 1.00, `top1` 0.917, `nospeech` 0.6 0.978, `nospeech` 0.8 1.00, everything else lower.
+
+### The held-out evaluation (once, as the protocol says)
+
+The protocol evaluates the "least contaminated setting that meets (a) and (b)", which is `nospeech` at 0.6, against no guard. This is **not** a candidate for adoption (it failed (c)); the numbers are reported because they were asked for.
+
+| Held-out clips (8 clean-style + 8 distractor) | No guard | `nospeech` 0.6 |
+|---|---|---|
+| Switch recall, clean-style clips | 18 of 19 (0.947) | 18 of 19 (0.947) |
+| False switches, clean-style clips | 1 | 3 |
+| Boundary error, found switches (median / max) | 0.24 / 0.83 s | 0.24 / 0.83 s |
+| Non-speech sent to XLS-R | 164.6 of 345.1 s (48 %) | 38.0 s (11 %) |
+| Other-language speech sent to XLS-R | 105.5 of 160.2 s (66 %) | 105.5 s (66 %) |
+| All non-Bangla, non-English time sent to XLS-R | 270.1 of 505.4 s (53.4 %) | 143.5 s (28.4 %) |
+| Bangla speech not sent to XLS-R | 12.2 of 696.2 s (1.8 %) | 25.9 s (3.7 %) |
+| English speech sent to XLS-R | 0 s | 0 s |
+
+The target "near 0" is not met by any setting.
+
+### What the clips did and did not show
+
+1. **The generated non-speech did not reproduce the real failure on the tuning clips**: only 15.5 of 414 s was ever labelled Bangla there, so criterion (c) on the tuning clips was driven almost entirely by other-language speech, not by non-speech. On the held-out clips the same generator did get 48 % of its non-speech labelled Bangla, and the no-speech guard removed most of it (164.6 s to 38.0 s). The two splits disagree because they hold different noise kinds and levels, which is a sign the generated sample is too small and too artificial to select a guard on. The held-out numbers were not used to choose anything.
+2. **Other-language speech is the hard part, and it is a different problem.** Whisper `base` itself calls Assamese Bangla (top language Bangla in all 5 Assamese tuning segments) and labelled 73 % of Nepali segments Bangla after renormalising. No guard built from Whisper's own scores can separate these, and an XLS-R Bengali decode of Assamese speech is arguably not harmful, unlike a decode of music. Criterion (c) as I wrote it mixes the two; **it should have been two criteria**. I did not change it after seeing the results, because the protocol says not to.
+3. **Every guard costs something on clean clips.** `top1` turns 7 of the 110 true Bangla segments in the tuning clips (Whisper's top language was, for example, Marathi, Korean or Hindi) into "other", which splits runs (8 false switches, F1 0.917). The no-speech guard at 0.6 or above costs little on tuning clips but still added 2 false switches on the held-out clean-style clips.
+4. `floor` is the worst option: it cannot separate Bangla from the rest, because genuine Bangla segments often have a raw P(bn) well under 0.9 (the median over the tuning clips is 0.81).
+
+### What I did not do
+
+No real-video re-run: no guard was adopted, so the router is the same code and the same numbers as the first look; a second run would only repeat it.

@@ -1,0 +1,112 @@
+{
+ "selection_file": "guard_selection.json (tuning clips only)",
+ "guard_adopted": true,
+ "chosen": {
+  "guard": "nospeech",
+  "param": 0.6
+ },
+ "held_out_chosen": {
+  "guard": "nospeech",
+  "param": 0.6,
+  "clean_switches": {
+   "clips": 8,
+   "true_switches": 19,
+   "predicted_switches": 21,
+   "matched": 18,
+   "switch_recall": 0.947,
+   "switch_precision": 0.857,
+   "switch_f1": 0.9,
+   "false_switches": 3,
+   "missed_switches": 1,
+   "boundary_error_s": {
+    "median": 0.239,
+    "mean": 0.286,
+    "max": 0.825
+   },
+   "segment_time_accuracy": 0.9809,
+   "raw_uncertain_share": 0.0341,
+   "raw_wrong_share": 0.0116,
+   "fallback_clips": 0
+  },
+  "all_clips": {
+   "bn_seconds": 696.2,
+   "bn_lost_s": 25.9,
+   "bn_lost_share": 0.0372,
+   "en_seconds": 479.1,
+   "english_sent_to_xlsr_s": 0.0,
+   "other_seconds": 505.4,
+   "other_sent_to_xlsr_s": 143.5,
+   "other_sent_to_xlsr_share": 0.284,
+   "nonspeech_seconds": 345.1,
+   "nonspeech_sent_to_xlsr_s": 38.0,
+   "other_language_seconds": 160.2,
+   "other_language_sent_to_xlsr_s": 105.5
+  },
+  "distractor_clips": {
+   "bn_seconds": 216.1,
+   "bn_lost_s": 9.9,
+   "bn_lost_share": 0.0459,
+   "en_seconds": 123.3,
+   "english_sent_to_xlsr_s": 0.0,
+   "other_seconds": 505.4,
+   "other_sent_to_xlsr_s": 143.5,
+   "other_sent_to_xlsr_share": 0.284,
+   "nonspeech_seconds": 345.1,
+   "nonspeech_sent_to_xlsr_s": 38.0,
+   "other_language_seconds": 160.2,
+   "other_language_sent_to_xlsr_s": 105.5
+  }
+ },
+ "held_out_no_guard": {
+  "guard": "none",
+  "param": null,
+  "clean_switches": {
+   "clips": 8,
+   "true_switches": 19,
+   "predicted_switches": 19,
+   "matched": 18,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "switch_f1": 0.947,
+   "false_switches": 1,
+   "missed_switches": 1,
+   "boundary_error_s": {
+    "median": 0.239,
+    "mean": 0.286,
+    "max": 0.825
+   },
+   "segment_time_accuracy": 0.9973,
+   "raw_uncertain_share": 0.0341,
+   "raw_wrong_share": 0.0,
+   "fallback_clips": 0
+  },
+  "all_clips": {
+   "bn_seconds": 696.2,
+   "bn_lost_s": 12.2,
+   "bn_lost_share": 0.0175,
+   "en_seconds": 479.1,
+   "english_sent_to_xlsr_s": 0.0,
+   "other_seconds": 505.4,
+   "other_sent_to_xlsr_s": 270.1,
+   "other_sent_to_xlsr_share": 0.5345,
+   "nonspeech_seconds": 345.1,
+   "nonspeech_sent_to_xlsr_s": 164.6,
+   "other_language_seconds": 160.2,
+   "other_language_sent_to_xlsr_s": 105.5
+  },
+  "distractor_clips": {
+   "bn_seconds": 216.1,
+   "bn_lost_s": 9.9,
+   "bn_lost_share": 0.0459,
+   "en_seconds": 123.3,
+   "english_sent_to_xlsr_s": 0.0,
+   "other_seconds": 505.4,
+   "other_sent_to_xlsr_s": 270.1,
+   "other_sent_to_xlsr_share": 0.5345,
+   "nonspeech_seconds": 345.1,
+   "nonspeech_sent_to_xlsr_s": 164.6,
+   "other_language_seconds": 160.2,
+   "other_language_sent_to_xlsr_s": 105.5
+  }
+ }
+}
