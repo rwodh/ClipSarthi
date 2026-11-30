@@ -86,6 +86,7 @@ def real_video(args) -> dict:
     """Run 2: one real video through the real pipeline in this (fresh) process; see the module docstring."""
     import config
     config.CATEGORY_MODEL = args.category_model
+    config.ASR_ROUTING = args.asr_routing
     import core.pipeline as pipeline
     from ml.content_analyzer import warm_start, wait_for_warm_start, warm_start_info
 
@@ -163,6 +164,8 @@ def real_video(args) -> dict:
            "category_model": args.category_model, "speech_models_released": not args.no_release, "success": bool(result.get("success")),
            "detected_language": result.get("language"), "duration_s": result.get("duration"), "word_count": result.get("word_count"),
            "primary_topic_category": result.get("category"), "summary_domain_reason": result.get("summary_domain_reason"),
+           "asr_routing": args.asr_routing,
+           "routing_result": {k: result[k] for k in ("language_runs", "language_shares", "routing", "routing_fallback") if k in result},
            "run3_controlled": run3, "total_pipeline_seconds": round(t_end - t_run, 1), "startup": startup, "baseline_before_run": base, "steps": steps,
            "peak_working_set_mb": final["peak_working_set_mb"], "peak_commit_mb": final["peak_commit_mb"],
            "C1b": {"peak_ram_mb": peak, "pass": peak <= PEAK_RAM_LIMIT_MB},
@@ -183,7 +186,9 @@ def main(argv=None) -> dict:
     ap.add_argument("--json", default=None)
     ap.add_argument("--mode", choices=["loaded", "real-video"], default="loaded")
     ap.add_argument("--video", default=None, help="real-video mode: a video or audio file")
-    ap.add_argument("--language", default="auto", choices=["auto", "en", "bn"])
+    ap.add_argument("--language", default="auto", choices=["auto", "en", "bn", "mixed"])
+    ap.add_argument("--asr-routing", default="file", choices=["file", "segment"],
+                    help='real-video: config.ASR_ROUTING for this run; "mixed" needs "segment" (B1, per-segment language routing)')
     ap.add_argument("--no-release", action="store_true", help="real-video: keep the speech models loaded (A/B for the release step)")
     ap.add_argument("--category-model", default="multilingual_v1", choices=["legacy_nb", "multilingual_v1"])
     args = ap.parse_args(argv)

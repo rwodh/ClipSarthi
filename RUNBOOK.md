@@ -84,6 +84,45 @@ no other change is needed.** With `multilingual_v1` the app log shows
 
 ---
 
+## 2b. Mixed Bangla + English routing (the second flag; experimental)
+
+The flag is the line `ASR_ROUTING = "file"` in `config.py` (branch `product/b1-b3-routing`).
+
+| Value | Meaning |
+|---|---|
+| `"file"` (default) | nothing changes; the language radio has Auto, Bangla and English |
+| `"segment"` | the radio gains **Mixed Bangla + English (experimental)**. Auto is still never routed |
+
+With Mixed chosen, the audio is cut at pauses, Whisper gives each stretch a language, short runs are joined to their
+neighbours, English runs go to Whisper and Bangla runs to the XLS-R Bengali model, one model in memory at a time. If routing
+cannot decide, the whole file is transcribed with Auto and the result view says so. The knobs are `ROUTING_P_HIGH` (0.70),
+`ROUTING_MIN_RUN_S` (3.0), `ROUTING_MIN_SHARE` (0.10), `ROUTING_MIN_MASS` (0.20) and `ROUTING_DETECT_BATCH` (8), all in `config.py`.
+**Rollback is `ASR_ROUTING = "file"`; no other change is needed.**
+
+Words that switch language inside a sentence are not handled: they stay with whichever model got that stretch.
+
+Thresholds were set on synthetic clips (FLEURS Bengali + English joined at pauses). To rebuild and re-run them:
+
+```bat
+uv run --group research python scripts\routing_dev_clips.py all
+```
+
+The first run downloads the FLEURS English test shard (about 400 MB, CC-BY-4.0). Takes about 10 minutes. The audio goes to
+`research\data\b1_dev_clips\` (not in git); the results go to `docs\b1_routing\` (`dev_clips_report.md`, `dev_clip_results.json`).
+
+Real-video check of the routed path (one process per run; it needs a detached worktree of `main` for the flag-off comparison):
+
+```bat
+git worktree add --detach ..\clipsarthi_main 6c06ff0
+uv run --group research python scripts\run_b1_real_video.py --main-worktree ..\clipsarthi_main
+```
+
+Takes about 30 to 40 minutes; close other programs first. A single run:
+`uv run --group research python scripts\check_resources.py --mode real-video --video clip.mp4 --language mixed --asr-routing segment --json out.json`.
+Remove the worktree afterwards with `git worktree remove ..\clipsarthi_main`.
+
+---
+
 ## 3. Tests
 
 Whole repo (flag at the default `legacy_nb`):

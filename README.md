@@ -54,7 +54,7 @@ Status is based on measured results only. **Supported** means the whole feature 
 | --- | --- | --- | --- | --- |
 | English | **Supported** | **Supported** | **Supported** (category) | **Supported** |
 | Bangla | **Experimental** | **Experimental** | **Experimental** (topic) | Unsupported |
-| Bangla-English code-mixed speech | Unsupported (not supported yet) | Unsupported | Unsupported | Unsupported |
+| Bangla-English code-mixed speech | Unsupported by default. **Experimental** only through the optional Mixed choice (`ASR_ROUTING = "segment"`, off by default): each stretch between pauses goes to the Bangla or the English speech model | Unsupported | Unsupported | Unsupported |
 | Any other language | Unsupported (output is provided but may be unreliable) | Unsupported | Unsupported | Unsupported |
 
 **English** uses:
@@ -155,7 +155,7 @@ How it works:
 
 ## Known limitations
 
-* **Bangla-English code-mixed speech fails.** Code-mixed speech is not supported. We saw this in one manual test, not a systematic measurement: Auto routed the video to English and garbled the Bangla, and forcing Bangla gave scrambled mixed text ([notes](docs/manual_tests/2026-11-23_real_video_tests.md)). The research tested read speech only.
+* **Bangla-English code-mixed speech fails by default.** Code-mixed speech is not supported with Auto, Bangla or English chosen. An optional, experimental **Mixed** choice (off by default, `ASR_ROUTING = "segment"`, see [RUNBOOK](RUNBOOK.md) section 2b) sends each stretch between pauses to the Bangla or the English model. It cannot handle words that switch language inside a sentence, its thresholds were set on synthetic clips of read speech only ([dev clips](docs/b1_routing/dev_clips_report.md)), and on one real video it labelled a long non-speech stretch as Bangla and wrote Bengali-script garbage for it ([real-video check](docs/manual_tests/2026-11-30_b1_real_video.md)). Its benefit on real code-mixed speech has not been shown. The manual test below was done before this choice existed. We saw this in one manual test, not a systematic measurement: Auto routed the video to English and garbled the Bangla, and forcing Bangla gave scrambled mixed text ([notes](docs/manual_tests/2026-11-23_real_video_tests.md)). The research tested read speech only.
 * **Bangla transcripts are rough on spontaneous speech.** Observed in one manual test, not systematically measured: the transcript followed the speech but was rough ([notes](docs/manual_tests/2026-11-23_real_video_tests.md)). The speech model was measured on read speech only. Expect many wrong words on real conversations, noise or music.
 * **Bangla is Experimental.** Sentiment and topic were trained on single read sentences. The topic model is weak (macro-F1 0.492 on clean text), which is why it often says "Not sure".
 * **Language detection can be wrong for Bangla.** On read speech, Whisper `base` detected Bangla in only 81.3% (BanglaMUSE) and 88.7% (SIB-Fleurs) of recordings. If the result is in the wrong language, choose **Bangla** by hand and run it again.

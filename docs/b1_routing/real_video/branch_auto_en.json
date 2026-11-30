@@ -1,0 +1,177 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_en_10min.mp4",
+ "language_arg": "auto",
+ "analysis_breakdown": {
+  "chunking_s": 0.19,
+  "encoding_s": 1.53,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "en",
+ "duration_s": 600.0,
+ "word_count": 1173,
+ "primary_topic_category": "Not sure",
+ "summary_domain_reason": "format unknown -> default",
+ "asr_routing": "file",
+ "routing_result": {},
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 1119.6,
+  "video_submitted_at": "15:58:01",
+  "free_ram_mb_at_video_submit": 736.6,
+  "process_working_set_mb_at_analysis_start": 553.9,
+  "page_faults_during_analysis": 121283,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 180.9,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "15:57:47",
+  "warm_start_finished_at": "15:58:01",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 13.75,
+  "load_seconds": 13.75,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 860.5,
+  "after_working_set_mb": 860.5,
+  "after_peak_commit_mb": 2431.4,
+  "after_peak_ram_mb": 2431.4
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.5,
+  "working_set_mb": 300.5,
+  "peak_commit_mb": 637.6,
+  "peak_ram_mb": 637.6
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 860.5,
+   "peak_commit_mb_after": 2431.4,
+   "working_set_mb_at_start": 860.5,
+   "page_faults_during_step": 11,
+   "free_ram_mb_at_start": 736.6
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 2.78,
+   "peak_working_set_mb_after": 860.6,
+   "peak_commit_mb_after": 2431.4,
+   "working_set_mb_at_start": 860.6,
+   "page_faults_during_step": 36,
+   "free_ram_mb_at_start": 736.6
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 119.07,
+   "peak_working_set_mb_after": 860.6,
+   "peak_commit_mb_after": 2431.4,
+   "working_set_mb_at_start": 821.8,
+   "page_faults_during_step": 3453836,
+   "free_ram_mb_at_start": 985.8
+  },
+  {
+   "step": "Predicting content category...",
+   "seconds": 1.47,
+   "peak_working_set_mb_after": 1262.4,
+   "peak_commit_mb_after": 2907.9,
+   "working_set_mb_at_start": 553.9,
+   "page_faults_during_step": 121283,
+   "free_ram_mb_at_start": 717.7
+  },
+  {
+   "step": "Analysing sentiment...",
+   "seconds": 3.35,
+   "peak_working_set_mb_after": 1262.4,
+   "peak_commit_mb_after": 2907.9,
+   "working_set_mb_at_start": 618.9,
+   "page_faults_during_step": 62846,
+   "free_ram_mb_at_start": 790.3
+  },
+  {
+   "step": "Extracting keywords...",
+   "seconds": 1.93,
+   "peak_working_set_mb_after": 1262.4,
+   "peak_commit_mb_after": 3005.9,
+   "working_set_mb_at_start": 685.7,
+   "page_faults_during_step": 30847,
+   "free_ram_mb_at_start": 760.2
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 1262.4,
+   "peak_commit_mb_after": 3005.9,
+   "working_set_mb_at_start": 742.6,
+   "page_faults_during_step": 3,
+   "free_ram_mb_at_start": 813.1
+  },
+  {
+   "step": "Generating AI summary...",
+   "seconds": 52.29,
+   "peak_working_set_mb_after": 1262.4,
+   "peak_commit_mb_after": 3005.9,
+   "working_set_mb_at_start": 742.6,
+   "page_faults_during_step": 3822676,
+   "free_ram_mb_at_start": 815.1
+  }
+ ],
+ "peak_working_set_mb": 1512.6,
+ "peak_commit_mb": 4537.1,
+ "C1b": {
+  "peak_ram_mb": 4537.1,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 1.47,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "b1": {
+  "label": "branch_auto_en",
+  "code": "product/b1-b3-routing",
+  "free_ram_mb_before_process_start": 1575.8,
+  "wall_clock": "15:57:35",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    1338
+   ],
+   [
+    "claude.exe",
+    253
+   ],
+   [
+    "Code.exe",
+    208
+   ],
+   [
+    "Code.exe",
+    185
+   ],
+   [
+    "Code.exe",
+    177
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 209.9,
+  "srt_found": true,
+  "srt_sha256": "a2511ccb8a27cdaaa9bef77c8b1b8b1c9ae5bc3d3e6bae860d0add857b0aa476",
+  "srt_cues": 72,
+  "srt_bytes": 9612,
+  "stderr_tail": ""
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "mode": "real-video",
+ "run": "2 (C1b/C2b)",
+ "criteria": {
+  "C1b_peak_ram_mb_max": 6000.0,
+  "C2b_analysis_seconds_max": 10.0
+ },
+ "video": "c6_bn_10min.mp4",
+ "language_arg": "mixed",
+ "analysis_breakdown": {
+  "chunking_s": 0.14,
+  "encoding_s": 1.66,
+  "calls": 1
+ },
+ "category_model": "multilingual_v1",
+ "speech_models_released": true,
+ "success": true,
+ "detected_language": "bn",
+ "duration_s": 600.0,
+ "word_count": 962,
+ "primary_topic_category": "Arts, Entertainment and Media",
+ "summary_domain_reason": null,
+ "asr_routing": "segment",
+ "routing_result": {
+  "language_runs": [
+   {
+    "start": 0.0,
+    "end": 600.0,
+    "lang": "bn",
+    "p_bn": 0.9918
+   }
+  ],
+  "language_shares": {
+   "bn": 1.0
+  },
+  "routing": {
+   "mode": "segment",
+   "p_high": 0.7,
+   "min_run_s": 3.0,
+   "min_share": 0.1,
+   "segments": 43,
+   "silences": 4,
+   "uncertain_segments": 0,
+   "runs": 1
+  }
+ },
+ "run3_controlled": {
+  "free_ram_mb_before_warm_start": 1776.6,
+  "video_submitted_at": "16:18:01",
+  "free_ram_mb_at_video_submit": 1196.3,
+  "process_working_set_mb_at_analysis_start": 363.3,
+  "page_faults_during_analysis": 46956,
+  "note": "psutil num_page_faults on Windows counts all page faults (soft + hard), cumulative per process; working set is the whole process (the encoder cannot be separated from torch/transformers)."
+ },
+ "total_pipeline_seconds": 251.7,
+ "startup": {
+  "flag": "multilingual_v1",
+  "warm_start_submitted_at": "16:17:39",
+  "warm_start_finished_at": "16:18:01",
+  "warm_start_finished_before_video": true,
+  "wall_seconds": 22.0,
+  "load_seconds": 21.99,
+  "ready": true,
+  "error": null,
+  "after_peak_working_set_mb": 807.1,
+  "after_working_set_mb": 807.1,
+  "after_peak_commit_mb": 2431.8,
+  "after_peak_ram_mb": 2431.8
+ },
+ "baseline_before_run": {
+  "peak_working_set_mb": 300.8,
+  "working_set_mb": 300.8,
+  "peak_commit_mb": 637.8,
+  "peak_ram_mb": 637.8
+ },
+ "steps": [
+  {
+   "step": "run start",
+   "seconds": 0.0,
+   "peak_working_set_mb_after": 807.1,
+   "peak_commit_mb_after": 2431.8,
+   "working_set_mb_at_start": 807.1,
+   "page_faults_during_step": 13,
+   "free_ram_mb_at_start": 1196.3
+  },
+  {
+   "step": "Extracting audio...",
+   "seconds": 4.94,
+   "peak_working_set_mb_after": 807.2,
+   "peak_commit_mb_after": 2431.8,
+   "working_set_mb_at_start": 807.2,
+   "page_faults_during_step": 51,
+   "free_ram_mb_at_start": 1196.0
+  },
+  {
+   "step": "Transcribing audio with Whisper AI...",
+   "seconds": 244.65,
+   "peak_working_set_mb_after": 807.2,
+   "peak_commit_mb_after": 2431.8,
+   "working_set_mb_at_start": 682.6,
+   "page_faults_during_step": 14854569,
+   "free_ram_mb_at_start": 1316.8
+  },
+  {
+   "step": "Predicting content topics (experimental)...",
+   "seconds": 1.76,
+   "peak_working_set_mb_after": 1961.2,
+   "peak_commit_mb_after": 4015.4,
+   "working_set_mb_at_start": 363.3,
+   "page_faults_during_step": 46956,
+   "free_ram_mb_at_start": 1800.1
+  },
+  {
+   "step": "Analysing Bangla sentiment and topic (experimental)...",
+   "seconds": 0.3,
+   "peak_working_set_mb_after": 1961.2,
+   "peak_commit_mb_after": 4015.4,
+   "working_set_mb_at_start": 497.2,
+   "page_faults_during_step": 4731,
+   "free_ram_mb_at_start": 1579.7
+  },
+  {
+   "step": "Generating subtitles...",
+   "seconds": 0.01,
+   "peak_working_set_mb_after": 1961.2,
+   "peak_commit_mb_after": 4015.4,
+   "working_set_mb_at_start": 491.6,
+   "page_faults_during_step": 17,
+   "free_ram_mb_at_start": 1523.3
+  }
+ ],
+ "peak_working_set_mb": 1961.2,
+ "peak_commit_mb": 4015.4,
+ "C1b": {
+  "peak_ram_mb": 4015.4,
+  "pass": true
+ },
+ "C2b": {
+  "analysis_seconds_warm": 1.76,
+  "pass": true
+ },
+ "machine": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.13"
+ },
+ "b1": {
+  "label": "branch_mixed_bn",
+  "code": "product/b1-b3-routing",
+  "free_ram_mb_before_process_start": 2287.0,
+  "wall_clock": "16:17:24",
+  "largest_other_processes_mb": [
+   [
+    "MemCompression",
+    1604
+   ]
+  ],
+  "returncode": 0,
+  "wall_seconds": 290.7,
+  "srt_found": true,
+  "srt_sha256": "f7239728a005f20682283e1d9c98b188dd59fc1737e759eaa853fb7a2a3052e0",
+  "srt_cues": 141,
+  "srt_bytes": 20933,
+  "stderr_tail": ""
+ }
+}
