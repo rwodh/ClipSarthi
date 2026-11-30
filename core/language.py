@@ -33,6 +33,13 @@ def bangla_technical_notice() -> str:
     )
 
 
+MIXED_NOTICE = (
+    "Mixed Bangla and English (experimental): each stretch of speech was transcribed by the Bangla or the English speech "
+    "model, so the transcript may contain mistakes, especially where the language changes inside a sentence. Category, "
+    "sentiment, keywords and summary are not available for mixed audio yet."
+)
+
+
 def language_notice(code, status: str):
     """Returns the user-facing notice for a language status, or None if supported."""
     if status == "supported":
@@ -42,6 +49,9 @@ def language_notice(code, status: str):
 
     if status == "experimental" and norm == "bn":
         return BANGLA_NOTICE
+
+    if status == "experimental" and norm == "mixed":
+        return MIXED_NOTICE
 
     if status == "experimental":
         name = LANGUAGE_NAMES.get(norm) or (norm.upper() or "unknown")

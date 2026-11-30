@@ -95,7 +95,8 @@ def _set_batch_counters(index: int, total: int):
 def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
     """
     Runs the full processing pipeline from a video file path.
-    ``language`` is the user's choice ("auto", "bn" or "en"); "auto" is the original behaviour.
+    ``language`` is the user's choice ("auto", "bn" or "en", and "mixed" when config.ASR_ROUTING is "segment");
+    "auto" is the original behaviour.
     Returns a results dict on success, or {"success": False, "error": ...} on failure.
     """
 
@@ -215,6 +216,10 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
             "asr_model":       transcription_result.get("asr_model"),
         }
 
+    # What the routed (Mixed) transcription adds to the result: the language runs and shares, and the reason when it fell
+    # back to the file-level path. Absent for every other run, so a normal result keeps exactly its keys.
+    routing_extra = {k: transcription_result[k] for k in ("language_runs", "language_shares", "routing", "routing_fallback") if k in transcription_result}
+
     # STEP 5 — GENERATE SUBTITLES
     _set_step("Generating subtitles...")
     subtitle_path = os.path.join(str(OUTPUTS_SUBS), f"{video_name}.srt")
@@ -284,6 +289,7 @@ def run_pipeline(video_path: str, language: str = LANGUAGE_AUTO) -> dict:
         "nlp_skipped":     nlp_skipped,
         **bangla_extra,
         **v1_extra,
+        **routing_extra,
     }
 
 
