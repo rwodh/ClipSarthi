@@ -101,8 +101,28 @@ def cues_from_word_offsets(segment_words, max_words=8):
             group = words[k:k + max_words]
             start = min(max(group[0]["start"], seg["start"]), seg["end"])
             end = min(max(group[-1]["end"], seg["start"]), seg["end"])
-            start = max(start, prev_end)
-            end = max(end, start + MIN_CUE_SECONDS)
+            start, end = place_cue(start, end, prev_end)
             cues.append({"start": start, "end": end, "text": " ".join(w["text"] for w in group)})
             prev_end = end
     return cues
+
+
+def place_cue(start, end, prev_end):
+    """(start, end) of a cue that follows one ending at ``prev_end``: it starts no earlier than ``prev_end`` and lasts at
+    least MIN_CUE_SECONDS. The rule cues_from_word_offsets() has always applied, shared with merge_cues()."""
+    start = max(start, prev_end)
+    end = max(end, start + MIN_CUE_SECONDS)
+    return start, end
+
+
+def merge_cues(*cue_lists):
+    """Cues from several sources (for example English and Bangla runs) as one ordered list: sorted by start time, then placed
+    with place_cue() so none overlaps the previous one and every cue is at least MIN_CUE_SECONDS long. Other keys of a cue
+    (such as "lang") are kept; the inputs are not modified."""
+    merged = sorted((c for cues in cue_lists for c in cues), key=lambda c: (c["start"], c["end"]))
+    out, prev_end = [], 0.0
+    for cue in merged:
+        start, end = place_cue(cue["start"], cue["end"], prev_end)
+        out.append({**cue, "start": start, "end": end})
+        prev_end = end
+    return out
