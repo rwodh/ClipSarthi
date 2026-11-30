@@ -34,8 +34,8 @@ CONTENT_V1_DIR  = MODELS_DIR / "content_v1"   # heads, calibration, thresholds (
 
 # ── Language support ────────────────────────────────────────────────────
 # Any language code not listed here is "unsupported".
-LANGUAGE_SUPPORT = {"en": "supported", "bn": "experimental"}
-LANGUAGE_NAMES   = {"en": "English", "bn": "Bangla"}
+LANGUAGE_SUPPORT = {"en": "supported", "bn": "experimental", "mixed": "experimental"}   # "mixed": only produced by segment routing
+LANGUAGE_NAMES   = {"en": "English", "bn": "Bangla", "mixed": "Bangla and English (mixed)"}
 
 # ── Bangla pathway (experimental; research/m2 A6 decision, commit f7355fd) ────
 # Speech model: pinned to the full revision that A6 measured.
@@ -76,3 +76,26 @@ BANGLA_WER = {
 # Whisper transcribe as English.
 LANGUAGE_AUTO    = "auto"
 LANGUAGE_CHOICES = {"auto": "Auto-detect", "bn": "Bangla", "en": "English"}
+
+# ── Per-segment language routing (milestone item 4, B1; experimental) ─────────
+# "file" (default) = the behaviour described above, nothing changes and the UI has no "Mixed" option.
+# "segment" adds the "Mixed" choice: the audio is cut at silences, each segment gets a language (Bangla or
+# English) from Whisper, short stretches are smoothed into their neighbours, and each run of one language is
+# transcribed by that language's speech model (English: Whisper, Bangla: XLS-R). Auto is never routed.
+# Mixed is NOT a third speech model: code-switched ASR is a separate item (B5). Rollback = set back to "file".
+ASR_ROUTING       = "file"
+ASR_ROUTING_MODES = ("file", "segment")
+LANGUAGE_MIXED    = "mixed"
+ROUTING_P_HIGH       = 0.70   # Bangla share (renormalised over bn+en) at or above this: Bangla; at or below 1 - this: English
+ROUTING_MIN_RUN_S    = 3.0    # a run of one language shorter than this joins its neighbour across the smaller gap
+ROUTING_MIN_SHARE    = 0.10   # both languages need at least this share of the speech for the result to be "mixed"
+ROUTING_MIN_MASS     = 0.20   # P(bn) + P(en) below this (some other language or no speech): the segment is uncertain
+ROUTING_DETECT_BATCH = 8      # segments per Whisper language-detection call
+
+
+def language_choices() -> dict:
+    """The choices of the language radio: LANGUAGE_CHOICES, plus "Mixed" when segment routing is switched on."""
+    choices = dict(LANGUAGE_CHOICES)
+    if ASR_ROUTING == "segment":
+        choices[LANGUAGE_MIXED] = "Mixed Bangla + English (experimental)"
+    return choices
