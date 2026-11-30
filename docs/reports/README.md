@@ -4,7 +4,8 @@ Plans, reviews and engineering records, kept as PDFs. Newest first.
 
 | Date | Report | Type | Status |
 | --- | --- | --- | --- |
-| 2026-11-29 | [Stage C3/C4 topic model and C6 product integration](2026-11-29_stage-c3-c4-c6-topic-model-record.pdf) | Record, after implementation | Current; topic model behind a flag (off by default), not adopted until C2 |
+| 2026-11-29 | [Stage C3/C4 topic model and C6 product integration (v2)](2026-11-29_stage-c3-c4-c6-topic-model-record-v2.pdf) | Record, after implementation | Current (30 Nov: adds run 3, C2b 11 of 12); topic model behind a flag (off by default), not adopted until C2 |
+| 2026-11-29 | [Stage C3/C4 topic model and C6 product integration (v1)](2026-11-29_stage-c3-c4-c6-topic-model-record.pdf) | Record, after implementation | Superseded by v2 |
 | 2026-11-27 | [Stage C plan: multilingual category and sentiment (v3)](2026-11-27_stage-c-plan-v3.pdf) | Plan, before implementation | Current; includes the owner decisions of 27 Nov (D1, D4, D5, D11); other decisions pending (section 9) |
 | 2026-11-27 | [Stage C plan (v2)](2026-11-27_stage-c-plan-v2.pdf) | Plan, before implementation | Superseded by v3 |
 | 2026-11-26 | [Stage C plan (v1 draft)](2026-11-26_stage-c-plan-v1.pdf) | Plan, before implementation | Superseded by v2 |
