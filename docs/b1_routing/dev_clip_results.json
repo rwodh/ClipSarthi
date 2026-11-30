@@ -1,0 +1,498 @@
+{
+ "whisper_model": "base",
+ "tolerance_s": 2.0,
+ "min_mass": 0.2,
+ "rule1_literal_output": {
+  "p_high": 0.55,
+  "min_run_s": 2.0
+ },
+ "plateau_size": "20 of 20 settings",
+ "plan_proposal_inside_plateau": true,
+ "selection": "rule 1 (best tuning F1, ties: fewest false switches, segment-time accuracy, lowest p_high, lowest min_run_s) was written first; rule 2 (keep the plan's proposal if it lies inside the plateau) was added after the grid showed a plateau",
+ "chosen": {
+  "p_high": 0.7,
+  "min_run_s": 3.0
+ },
+ "config_default_in_force": {
+  "p_high": 0.7,
+  "min_run_s": 3.0
+ },
+ "tune_clips_chosen": {
+  "clips": 12,
+  "true_switches": 44,
+  "predicted_switches": 44,
+  "matched": 44,
+  "switch_recall": 1.0,
+  "switch_precision": 1.0,
+  "switch_f1": 1.0,
+  "false_switches": 0,
+  "missed_switches": 0,
+  "boundary_error_s": {
+   "median": 0.189,
+   "mean": 0.273,
+   "max": 0.804
+  },
+  "segment_time_accuracy": 1.0,
+  "raw_uncertain_share": 0.0151,
+  "raw_wrong_share": 0.0,
+  "fallback_clips": 0
+ },
+ "held_out_chosen": {
+  "clips": 8,
+  "true_switches": 19,
+  "predicted_switches": 19,
+  "matched": 18,
+  "switch_recall": 0.947,
+  "switch_precision": 0.947,
+  "switch_f1": 0.947,
+  "false_switches": 1,
+  "missed_switches": 1,
+  "boundary_error_s": {
+   "median": 0.239,
+   "mean": 0.286,
+   "max": 0.825
+  },
+  "segment_time_accuracy": 0.9973,
+  "raw_uncertain_share": 0.0341,
+  "raw_wrong_share": 0.0,
+  "fallback_clips": 0
+ },
+ "held_out_default_config": {
+  "clips": 8,
+  "true_switches": 19,
+  "predicted_switches": 19,
+  "matched": 18,
+  "switch_recall": 0.947,
+  "switch_precision": 0.947,
+  "switch_f1": 0.947,
+  "false_switches": 1,
+  "missed_switches": 1,
+  "boundary_error_s": {
+   "median": 0.239,
+   "mean": 0.286,
+   "max": 0.825
+  },
+  "segment_time_accuracy": 0.9973,
+  "raw_uncertain_share": 0.0341,
+  "raw_wrong_share": 0.0,
+  "fallback_clips": 0
+ },
+ "held_out_mixed_only_chosen": {
+  "clips": 5,
+  "true_switches": 19,
+  "predicted_switches": 19,
+  "matched": 18,
+  "switch_recall": 0.947,
+  "switch_precision": 0.947,
+  "switch_f1": 0.947,
+  "false_switches": 1,
+  "missed_switches": 1,
+  "boundary_error_s": {
+   "median": 0.239,
+   "mean": 0.286,
+   "max": 0.825
+  },
+  "segment_time_accuracy": 0.9965,
+  "raw_uncertain_share": 0.0342,
+  "raw_wrong_share": 0.0,
+  "fallback_clips": 0
+ },
+ "held_out_language_of_clip_(predicted, expected)": {
+  "mixed_held_09": [
+   "mixed",
+   "mixed"
+  ],
+  "mixed_held_10": [
+   "mixed",
+   "mixed"
+  ],
+  "mixed_held_11": [
+   "mixed",
+   "mixed"
+  ],
+  "mixed_held_12": [
+   "mixed",
+   "mixed"
+  ],
+  "mixed_held_13": [
+   "mixed",
+   "mixed"
+  ],
+  "single_en_held_03": [
+   "en",
+   "en"
+  ],
+  "single_bn_held_04": [
+   "bn",
+   "bn"
+  ],
+  "single_en_held_05": [
+   "en",
+   "en"
+  ]
+ },
+ "grid_tune": [
+  {
+   "p_high": 0.55,
+   "min_run_s": 2.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.55,
+   "min_run_s": 3.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.55,
+   "min_run_s": 4.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.55,
+   "min_run_s": 5.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.6,
+   "min_run_s": 2.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.6,
+   "min_run_s": 3.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.6,
+   "min_run_s": 4.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.6,
+   "min_run_s": 5.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.7,
+   "min_run_s": 2.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.7,
+   "min_run_s": 3.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.7,
+   "min_run_s": 4.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.7,
+   "min_run_s": 5.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.8,
+   "min_run_s": 2.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.8,
+   "min_run_s": 3.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.8,
+   "min_run_s": 4.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.8,
+   "min_run_s": 5.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.9,
+   "min_run_s": 2.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.9,
+   "min_run_s": 3.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.9,
+   "min_run_s": 4.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  },
+  {
+   "p_high": 0.9,
+   "min_run_s": 5.0,
+   "switch_f1": 1.0,
+   "switch_recall": 1.0,
+   "switch_precision": 1.0,
+   "false_switches": 0,
+   "segment_time_accuracy": 1.0,
+   "fallback_clips": 0
+  }
+ ],
+ "grid_held_out": {
+  "0.55/2.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.55/3.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.55/4.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.55/5.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.6/2.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.6/3.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.6/4.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.6/5.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.7/2.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.7/3.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.7/4.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.7/5.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.8/2.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.8/3.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.8/4.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.8/5.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.9/2.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.9/3.0": {
+   "switch_f1": 0.947,
+   "switch_recall": 0.947,
+   "switch_precision": 0.947,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.9/4.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  },
+  "0.9/5.0": {
+   "switch_f1": 0.889,
+   "switch_recall": 0.842,
+   "switch_precision": 0.941,
+   "false_switches": 1,
+   "segment_time_accuracy": 0.9973
+  }
+ },
+ "probability_mass_bn_plus_en": {
+  "min": 0.0579,
+  "p05": 0.2575,
+  "median": 0.9333,
+  "share_below_min_mass": 0.04
+ },
+ "p_bn_by_true_language": {
+  "en": {
+   "n_segments": 109,
+   "median": 0.0,
+   "p10": 0.0,
+   "p90": 0.0
+  },
+  "bn": {
+   "n_segments": 166,
+   "median": 0.997,
+   "p10": 0.88,
+   "p90": 1.0
+  }
+ }
+}
